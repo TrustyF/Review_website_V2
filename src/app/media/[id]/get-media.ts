@@ -9,6 +9,7 @@ import { mediaCacheTag } from "@/server/cache/media-cache-tag";
 function queryMediaCore(mediaId: number) {
 	return db.media.findUnique({
 		where: { id: mediaId },
+		// originCountry deliberately not included: nothing on the page reads it.
 		include: {
 			movie: true,
 			tvShow: true,
@@ -17,7 +18,6 @@ function queryMediaCore(mediaId: number) {
 			game: true,
 			book: true,
 			review: true,
-			originCountry: true,
 		},
 	});
 }
@@ -62,7 +62,14 @@ export const getMediaCredits = cache((mediaId: number) =>
 		() =>
 			db.credit.findMany({
 				where: { mediaId },
-				include: { person: true, company: true, role: true },
+				// Only the columns credits-section.tsx reads.
+				select: {
+					order: true,
+					character: true,
+					person: { select: { id: true, name: true, photoPath: true } },
+					company: { select: { id: true, name: true } },
+					role: { select: { name: true } },
+				},
 				orderBy: { order: "asc" },
 			}),
 		["media-credits", String(mediaId)],

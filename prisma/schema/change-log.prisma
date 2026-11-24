@@ -13,4 +13,6 @@ model MediaChangeLog {
 
   @@index([mediaId])
   @@index([deletedAt])
+  // Activity feeds: newest-first scan, filtering field/deletedAt as it goes.
+  @@index([createdAt])
 }

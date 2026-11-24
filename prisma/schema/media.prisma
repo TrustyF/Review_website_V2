@@ -73,6 +73,8 @@ model Media {
   // which rides along on almost every public-facing Media query, plus the
   // plain enrichmentStatus-only scans in the list/global search actions.
   @@index([enrichmentStatus, isDeleted])
+  // Country list page and similar-media's per-country count.
+  @@index([countryId])
 }
 
 enum MediaType {
