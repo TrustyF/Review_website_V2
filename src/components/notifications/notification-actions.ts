@@ -112,16 +112,6 @@ async function requireUserId(): Promise<string> {
 	return session.user.id;
 }
 
-// Centralized so future write sites need one-line call, not duplicated db.notification.create
-export async function createNotification(input: {
-	type: NotificationType;
-	userId: string;
-	listId?: number;
-	mediaId?: number;
-}): Promise<void> {
-	await db.notification.create({ data: { ...input, readAt: null } });
-}
-
 const PAGE_SIZE = 50;
 
 // Most-recent-first, capped not paginated (same tradeoff as searchMediaBrowser/getActivityFeed). Personal site's per-user volume never needs pagination.

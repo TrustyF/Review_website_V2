@@ -6,10 +6,22 @@ import { Link } from "@/components/ui/link";
 import { useDictionary } from "@/lib/i18n/i18n-context";
 import styles from "./login-page.module.sass";
 
+// Same-origin paths only: blocks open redirects and javascript: URLs.
+function safeCallbackUrl(raw: string | null): string {
+	if (
+		!raw ||
+		!raw.startsWith("/") ||
+		raw.startsWith("//") ||
+		raw.startsWith("/\\")
+	)
+		return "/";
+	return raw;
+}
+
 export function LoginPage() {
 	const dict = useDictionary();
 	const searchParams = useSearchParams();
-	const callbackUrl = searchParams.get("callbackUrl") || "/";
+	const callbackUrl = safeCallbackUrl(searchParams.get("callbackUrl"));
 
 	const [email, setEmail] = useState("");
 	const [password, setPassword] = useState("");

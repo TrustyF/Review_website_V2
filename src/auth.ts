@@ -25,7 +25,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
 			authorize: async (credentials) => {
 				const email =
 					typeof credentials?.email === "string"
-						? credentials.email
+						? credentials.email.trim()
 						: undefined;
 				const password =
 					typeof credentials?.password === "string"
@@ -33,7 +33,10 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
 						: undefined;
 				if (!email || !password) return null;
 
-				const user = await db.user.findUnique({ where: { email } });
+				// Case-insensitive: signUp lowercases, but older/OAuth rows may not be.
+				const user = await db.user.findFirst({
+					where: { email: { equals: email, mode: "insensitive" } },
+				});
 				// No passwordHash means this account only has a Google login —
 				// nothing to compare against here.
 				if (!user?.passwordHash) return null;
@@ -55,6 +58,14 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
 		}),
 	],
 	events: {
+		// Google proved ownership of the email; drop any password set by an unverified signup (pre-hijack defense).
+		async linkAccount({ user, account }) {
+			if (account.provider !== "google" || !user.id) return;
+			await db.user.updateMany({
+				where: { id: user.id, passwordHash: { not: null } },
+				data: { passwordHash: null },
+			});
+		},
 		// Only fires for adapter-created users (OAuth) — signUp() handles the
 		// credentials path itself since it bypasses the adapter.
 		async createUser({ user }) {

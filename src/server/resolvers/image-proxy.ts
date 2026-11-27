@@ -21,9 +21,15 @@ export function resolveProxiedImageUrl(token: string): URL {
 		throw new Error("Malformed image proxy token");
 	}
 
+	assertAllowedImageUrl(url);
+	return url;
+}
+
+export function assertAllowedImageUrl(url: URL): void {
+	if (url.protocol !== "https:" && url.protocol !== "http:") {
+		throw new Error(`Unsupported image protocol: ${url.protocol}`);
+	}
 	if (!ALLOWED_IMAGE_HOSTS.includes(url.hostname)) {
 		throw new Error(`Image host not allowlisted: ${url.hostname}`);
 	}
-
-	return url;
 }

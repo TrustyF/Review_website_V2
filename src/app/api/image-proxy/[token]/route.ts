@@ -1,6 +1,31 @@
 import { NextResponse } from "next/server";
-import { resolveProxiedImageUrl } from "@/server/resolvers/image-proxy";
+import {
+	assertAllowedImageUrl,
+	resolveProxiedImageUrl,
+} from "@/server/resolvers/image-proxy";
 import { recordInvocation } from "@/server/dev/invocation-tracker";
+
+const MAX_REDIRECTS = 3;
+
+// Follows redirects by hand so every hop is re-checked against the host allowlist.
+async function fetchAllowlisted(start: URL): Promise<Response> {
+	// One shared timeout so a slow upstream can't hold the request open indefinitely.
+	const signal = AbortSignal.timeout(10_000);
+	let url = start;
+	for (let hop = 0; hop <= MAX_REDIRECTS; hop++) {
+		const res = await fetch(url, {
+			headers: { Accept: "image/*" },
+			redirect: "manual",
+			signal,
+		});
+		const location = res.headers.get("location");
+		if (res.status < 300 || res.status >= 400 || !location) return res;
+		await res.body?.cancel();
+		url = new URL(location, url);
+		assertAllowedImageUrl(url);
+	}
+	throw new Error("Too many redirects");
+}
 
 export async function GET(
 	_req: Request,
@@ -21,16 +46,11 @@ export async function GET(
 
 	let upstream: Response;
 	try {
-		upstream = await fetch(url, {
-			headers: { Accept: "image/*" },
-			// Without timeout, slow upstream leaves request open indefinitely,
-			// keeping browser spinner going even after page renders.
-			signal: AbortSignal.timeout(10_000),
-		});
+		upstream = await fetchAllowlisted(url);
 	} catch {
 		return NextResponse.json(
-			{ error: "Upstream image fetch timed out" },
-			{ status: 504 },
+			{ error: "Upstream image fetch failed" },
+			{ status: 502 },
 		);
 	}
 	if (!upstream.ok || !upstream.body) {

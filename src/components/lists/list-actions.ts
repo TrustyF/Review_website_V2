@@ -9,7 +9,7 @@ import {
 } from "@/server/resolvers/list-thumbnail-resolver";
 import { readCroppedFile } from "@/server/resolvers/image-crop-resolver";
 import { requireAdmin } from "@/lib/auth/require-admin";
-import { createNotification } from "@/components/notifications/notification-actions";
+import { createNotification } from "@/server/notifications/create-notification";
 
 type ListInput = {
 	title: string;
