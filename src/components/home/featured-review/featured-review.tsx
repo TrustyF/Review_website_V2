@@ -286,6 +286,7 @@ function FeaturedReviewCard({
 								paragraphClassName={styles.excerpt_line}
 								// The whole card is already a Link — a spoiler's click-to-reveal would fight that navigation, so clicks fall through untouched.
 								spoilersInteractive={false}
+								linksAsText
 								imageClassName={styles.excerpt_image}
 							/>
 						</ReviewSpoilerProvider>

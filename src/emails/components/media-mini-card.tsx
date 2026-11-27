@@ -7,7 +7,9 @@ type Props = {
 	mediaUrl: string;
 	posterSrc: string;
 	rating: number | null;
-	// Anticipated releases (no rating line below) can afford a second title line instead of clipping to one.
+	// Shown where the rating would be, e.g. "in 2 months".
+	releaseLabel?: string | null;
+	// Anticipated releases can afford a second title line instead of clipping to one.
 	wrapTitle?: boolean;
 };
 
@@ -18,6 +20,7 @@ export function MediaMiniCard({
 	mediaUrl,
 	posterSrc,
 	rating,
+	releaseLabel,
 	wrapTitle,
 }: Props) {
 	return (
@@ -44,7 +47,7 @@ export function MediaMiniCard({
 							? {
 									display: "-webkit-box",
 									WebkitBoxOrient: "vertical",
-									WebkitLineClamp: 3,
+									WebkitLineClamp: 2,
 									overflow: "hidden",
 									lineHeight: 1.5,
 								}
@@ -56,6 +59,11 @@ export function MediaMiniCard({
 			{rating != null && (
 				<Text className="m-0 text-[12px] leading-none text-fg-3">
 					{formatRating(rating)} <StarGlyph size={12} />
+				</Text>
+			)}
+			{releaseLabel && (
+				<Text className="m-0 text-[12px] leading-none text-fg-3">
+					{releaseLabel}
 				</Text>
 			)}
 		</Column>

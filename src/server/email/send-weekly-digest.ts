@@ -58,6 +58,15 @@ export async function sendWeeklyDigest(): Promise<WeeklyDigestResult> {
 	}
 
 	if (!anyProps) return { sent: false };
+
+	// Same anticipated set for every locale; stamped so next week's digest rotates past them.
+	if (sentCount > 0 && anyProps.anticipatedMediaIds.length > 0) {
+		await db.media.updateMany({
+			where: { id: { in: anyProps.anticipatedMediaIds } },
+			data: { digestFeaturedAt: new Date() },
+		});
+	}
+
 	return {
 		sent: true,
 		recipientCount: sentCount,

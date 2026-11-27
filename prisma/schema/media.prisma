@@ -43,6 +43,9 @@ model Media {
   enrichmentStatus EnrichmentStatus @default(PENDING)
   lastEnrichedAt   DateTime?
 
+  // Last real weekly digest that showed this in "Anticipated releases" (previews don't set it).
+  digestFeaturedAt DateTime?
+
   mediaGenres    MediaGenre[]
   mediaKeywords  MediaKeyword[]
   listItems      ListItem[]

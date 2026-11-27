@@ -685,6 +685,7 @@ export const fr = {
 		latestReviews: "Dernières critiques",
 		recentActivity: "Activité récente",
 		seeMore: "Voir plus",
+		outNow: "Disponible maintenant",
 		subscribedFooter:
 			"Vous recevez cet e-mail parce que vous avez demandé à recevoir les nouvelles d'Arthur's Corner.",
 		manageSubscription: "Gérer votre abonnement",

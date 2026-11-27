@@ -673,6 +673,8 @@ export const en = {
 		latestReviews: "Latest reviews",
 		recentActivity: "Recent activity",
 		seeMore: "See more",
+		// Section of watchlisted titles released in the last few weeks.
+		outNow: "Out now",
 		subscribedFooter:
 			"You're getting this because you signed up for updates from Arthur's Corner.",
 		manageSubscription: "Manage your subscription",

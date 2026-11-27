@@ -36,6 +36,8 @@ type WatchProps = {
 	mediaUrl: string;
 	posterSrc: string;
 	rating: number | null;
+	// Anticipated releases only: "in 2 months".
+	releaseLabel?: string | null;
 };
 
 type Props = {
@@ -46,10 +48,16 @@ type Props = {
 	latestReviews: ReviewProps[];
 	recentWatches: WatchProps[];
 	anticipatedReleases: WatchProps[];
+	outNowReleases: WatchProps[];
 	activityUrl: string;
 	accountUrl: string;
 	unsubscribeUrl: string;
 };
+
+// Tighter gap between consecutive poster rows than after the review cards.
+function rowGapClass(prevRows: boolean, prevReviews: boolean) {
+	return prevRows ? "mt-6" : prevReviews ? "mt-12" : undefined;
+}
 
 const SECTION_LABEL_CLASS =
 	"m-0 mb-2 text-left text-[13px] uppercase tracking-[0.03em] font-bold text-fg-3";
@@ -80,6 +88,8 @@ export default function LatestActivityEmail({
 	latestReviews,
 	recentWatches,
 	anticipatedReleases,
+	// Older preview-data JSON predates this field.
+	outNowReleases = [],
 	activityUrl,
 	accountUrl,
 	unsubscribeUrl,
@@ -140,13 +150,33 @@ export default function LatestActivityEmail({
 									</>
 								)}
 
+								{outNowReleases.length > 0 && (
+									<Section
+										className={rowGapClass(
+											recentWatches.length > 0,
+											latestReviews.length > 0,
+										)}>
+										<Text className={SECTION_LABEL_CLASS}>
+											{dict.digest.outNow}
+										</Text>
+										<Row align="left" width="auto">
+											{outNowReleases.map((movie) => (
+												<MediaMiniCard
+													key={movie.mediaUrl}
+													{...movie}
+													wrapTitle
+												/>
+											))}
+										</Row>
+									</Section>
+								)}
+
 								{anticipatedReleases.length > 0 && (
 									<Section
-										className={
-											latestReviews.length > 0 || recentWatches.length > 0
-												? "mt-12"
-												: undefined
-										}>
+										className={rowGapClass(
+											recentWatches.length > 0 || outNowReleases.length > 0,
+											latestReviews.length > 0,
+										)}>
 										<Text className={SECTION_LABEL_CLASS}>
 											{dict.home.anticipatedReleases}
 										</Text>

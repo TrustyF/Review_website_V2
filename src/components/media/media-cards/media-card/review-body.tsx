@@ -206,6 +206,7 @@ function splitReviewBody(
 	text: string,
 	spoilersInteractive: boolean,
 	showImages: boolean,
+	linksAsText: boolean,
 	onNoticeFit: ((fits: boolean) => void) | undefined,
 ): ReviewBodyBlock[] {
 	const blocks: ReviewBodyBlock[] = [];
@@ -284,7 +285,9 @@ function splitReviewBody(
 		} else {
 			const linkText = match[6]!;
 			const url = match[7]!;
-			if (isSafeUrl(url)) {
+			if (linksAsText) {
+				currentNodes.push(linkText);
+			} else if (isSafeUrl(url)) {
 				const external = !url.startsWith("/");
 				currentNodes.push(
 					<a
@@ -318,6 +321,8 @@ type ReviewBodyProps = {
 	spoilersInteractive?: boolean | undefined;
 	// false for clamped excerpts, where an image would eat the whole preview.
 	showImages?: boolean | undefined;
+	// Inside a navigating <Link>: [text](url) renders as plain text, since <a> can't nest in <a>.
+	linksAsText?: boolean | undefined;
 	// Replaces the default image styling, e.g. to cap height inside a clamped excerpt.
 	imageClassName?: string | undefined;
 	// Explains the first spoiler: in-bar overlay, else SpoilerNotice above its paragraph. Needs a ReviewSpoilerProvider.
@@ -330,6 +335,7 @@ export function ReviewBody({
 	paragraphClassName,
 	spoilersInteractive = true,
 	showImages = true,
+	linksAsText = false,
 	imageClassName,
 	spoilerNotice = false,
 }: ReviewBodyProps) {
@@ -339,6 +345,7 @@ export function ReviewBody({
 		text,
 		spoilersInteractive,
 		showImages,
+		linksAsText,
 		spoilerNotice ? setOverlayFits : undefined,
 	);
 	const noticeBlockKey =

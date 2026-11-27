@@ -13,6 +13,7 @@ import {
 	EnrichmentStatus,
 	MediaStatus,
 	MediaType,
+	type Prisma,
 	UserRole,
 } from "@prisma/client";
 import type { Locale } from "@/lib/i18n/get-locale";
@@ -24,9 +25,14 @@ const DIGEST_WINDOW_MS = 7 * 24 * 60 * 60 * 1000;
 const MAX_RECENT_WATCHES = 6;
 const MAX_LATEST_REVIEWS = 3;
 const MAX_ANTICIPATED_RELEASES = 6;
-// Duplicated from home-page windows (selects different fields).
-const ANTICIPATED_RECENT_MONTHS = 5;
+const ANTICIPATED_RELEASED_WEEKS = 4;
 const ANTICIPATED_SOON_MONTHS = 2;
+// Shown this recently → only used as filler. Just under 3 weeks to absorb cron jitter.
+const ANTICIPATED_REPEAT_COOLDOWN_DAYS = 20;
+const ANTICIPATED_POOL_SIZE = 50;
+// ~2 lines on the 100px card; many mail clients ignore CSS line-clamp, so cut server-side.
+const ANTICIPATED_TITLE_MAX_CHARS = 28;
+const DAY_MS = 24 * 60 * 60 * 1000;
 const SCREEN_MEDIA_TYPES: MediaType[] = [
 	MediaType.MOVIE,
 	MediaType.SHORT,
@@ -102,45 +108,94 @@ function formatDigestDate(date: Date, locale: Locale): string {
 	});
 }
 
-// Admin watchlist: UPCOMING within ANTICIPATED_SOON_MONTHS or ANTICIPATED_RECENT_MONTHS, not rated.
-async function getAnticipatedReleases(): Promise<MediaSelection[]> {
-	const cutoff = new Date();
-	cutoff.setMonth(cutoff.getMonth() - ANTICIPATED_RECENT_MONTHS);
-	const soonCutoff = new Date();
+// Cuts at the last word boundary that fits, falling back to a hard cut for one long word.
+function capTitle(title: string, max: number): string {
+	if (title.length <= max) return title;
+	const cut = title.slice(0, max - 1);
+	const lastSpace = cut.lastIndexOf(" ");
+	return `${(lastSpace > max / 2 ? cut.slice(0, lastSpace) : cut).trimEnd()}…`;
+}
+
+// Upcoming only: "in 3 days" / "next week" / "in 2 months".
+function releaseLabel(releaseDate: Date | null, locale: Locale): string | null {
+	if (!releaseDate) return null;
+	const days = Math.ceil((releaseDate.getTime() - Date.now()) / DAY_MS);
+	const rtf = new Intl.RelativeTimeFormat(locale, { numeric: "auto" });
+	if (days < 7) return rtf.format(days, "day");
+	if (days < 30) return rtf.format(Math.round(days / 7), "week");
+	return rtf.format(Math.round(days / 30.44), "month");
+}
+
+// Admin watchlist, unrated. upcoming: UPCOMING within ANTICIPATED_SOON_MONTHS; outNow: released within ANTICIPATED_RELEASED_WEEKS.
+// Each: not featured recently first, then closest release date to today.
+async function getAnticipatedReleases(): Promise<{
+	upcoming: MediaSelection[];
+	outNow: MediaSelection[];
+}> {
+	const now = new Date();
+	const releasedCutoff = new Date(now);
+	releasedCutoff.setDate(
+		releasedCutoff.getDate() - ANTICIPATED_RELEASED_WEEKS * 7,
+	);
+	const soonCutoff = new Date(now);
 	soonCutoff.setMonth(soonCutoff.getMonth() + ANTICIPATED_SOON_MONTHS);
+	const cooldownCutoff =
+		now.getTime() - ANTICIPATED_REPEAT_COOLDOWN_DAYS * DAY_MS;
 
-	const items = await db.watchlistItem.findMany({
-		where: {
-			user: { role: UserRole.ADMIN },
-			media: {
-				type: { in: SCREEN_MEDIA_TYPES },
-				enrichmentStatus: EnrichmentStatus.DONE,
-				isAdult: false,
-				isDeleted: false,
-				OR: [
-					{
-						status: MediaStatus.UPCOMING,
-						releaseDate: { gte: new Date(), lte: soonCutoff },
-					},
-					{ releaseDate: { gte: cutoff } },
-				],
-				NOT: { review: { rating: { not: null } } },
+	const findPool = (releaseFilter: Prisma.MediaWhereInput) =>
+		db.watchlistItem.findMany({
+			where: {
+				user: { role: UserRole.ADMIN },
+				media: {
+					type: { in: SCREEN_MEDIA_TYPES },
+					enrichmentStatus: EnrichmentStatus.DONE,
+					isAdult: false,
+					isDeleted: false,
+					...releaseFilter,
+					NOT: { review: { rating: { not: null } } },
+				},
 			},
-		},
-		include: { media: { select: MEDIA_SELECT } },
-		orderBy: { media: { releaseDate: { sort: "asc", nulls: "last" } } },
-		take: MAX_ANTICIPATED_RELEASES,
-		distinct: ["mediaId"],
-	});
+			include: {
+				media: { select: { ...MEDIA_SELECT, digestFeaturedAt: true } },
+			},
+			take: ANTICIPATED_POOL_SIZE,
+			distinct: ["mediaId"],
+		});
+	const [upcomingItems, outNowItems] = await Promise.all([
+		findPool({
+			status: MediaStatus.UPCOMING,
+			releaseDate: { gt: now, lte: soonCutoff },
+		}),
+		findPool({ releaseDate: { gte: releasedCutoff, lte: now } }),
+	]);
 
-	return items.map((item) => item.media);
+	const recentlyFeatured = (m: { digestFeaturedAt: Date | null }) =>
+		m.digestFeaturedAt !== null &&
+		m.digestFeaturedAt.getTime() > cooldownCutoff;
+	const distance = (m: { releaseDate: Date | null }) =>
+		Math.abs((m.releaseDate?.getTime() ?? 0) - now.getTime());
+
+	const pick = (items: typeof upcomingItems) =>
+		items
+			.map((item) => item.media)
+			.sort(
+				(a, b) =>
+					Number(recentlyFeatured(a)) - Number(recentlyFeatured(b)) ||
+					distance(a) - distance(b),
+			)
+			.slice(0, MAX_ANTICIPATED_RELEASES);
+
+	return { upcoming: pick(upcomingItems), outNow: pick(outNowItems) };
 }
 
 // Per-recipient URL (signed with recipient's user id), built by caller
 export type DigestEmailProps = Omit<
 	Parameters<typeof LatestActivityEmail>[0],
 	"unsubscribeUrl"
->;
+> & {
+	// Not rendered; the real send stamps these with digestFeaturedAt.
+	anticipatedMediaIds: number[];
+};
 
 // null when no rating/review activity past week (digest skipped; preview has nothing real to render). Same admin-content scope as activity-actions.ts's getActivityFeed.
 // persistBanner: sends store the banner (emails link to it); previews inline it, leaving no files.
@@ -189,15 +244,19 @@ export async function buildDigestEmailProps(
 
 	if (latestReviewed.length === 0 && recentlyRated.length === 0) return null;
 
-	const anticipatedReleasesRaw = await getAnticipatedReleases();
-	const anticipatedReleases = await Promise.all(
-		anticipatedReleasesRaw.map(async (media) => ({
-			title: localizedTitle(media, locale),
-			mediaUrl: toAbsoluteUrl(`/media/${media.id}`),
-			posterSrc: await toPosterSrc(media),
-			rating: null,
-		})),
-	);
+	const dict = getDictionaryForLocale(locale);
+	const anticipatedRaw = await getAnticipatedReleases();
+	const toReleaseCard = async (media: MediaSelection, withLabel: boolean) => ({
+		title: capTitle(localizedTitle(media, locale), ANTICIPATED_TITLE_MAX_CHARS),
+		mediaUrl: toAbsoluteUrl(`/media/${media.id}`),
+		posterSrc: await toPosterSrc(media),
+		rating: null,
+		releaseLabel: withLabel ? releaseLabel(media.releaseDate, locale) : null,
+	});
+	const [anticipatedReleases, outNowReleases] = await Promise.all([
+		Promise.all(anticipatedRaw.upcoming.map((m) => toReleaseCard(m, true))),
+		Promise.all(anticipatedRaw.outNow.map((m) => toReleaseCard(m, false))),
+	]);
 
 	const latestReviews = await Promise.all(
 		latestReviewed.map(async (review) => ({
@@ -239,7 +298,6 @@ export async function buildDigestEmailProps(
 			? await toBannerSrc(featuredMedia)
 			: null;
 
-	const dict = getDictionaryForLocale(locale);
 	const dateLabel = formatDigestDate(new Date(), locale);
 	const bannerContent = {
 		bannerSrc,
@@ -263,6 +321,11 @@ export async function buildDigestEmailProps(
 		latestReviews,
 		recentWatches,
 		anticipatedReleases,
+		outNowReleases,
+		anticipatedMediaIds: [
+			...anticipatedRaw.upcoming,
+			...anticipatedRaw.outNow,
+		].map((media) => media.id),
 		activityUrl: toAbsoluteUrl("/activity"),
 		accountUrl: toAbsoluteUrl("/account/settings"),
 	};

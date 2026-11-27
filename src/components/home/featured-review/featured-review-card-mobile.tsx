@@ -128,6 +128,7 @@ export function FeaturedReviewCardMobile({
 								text={body!}
 								paragraphClassName={styles.excerpt_line}
 								spoilersInteractive={false}
+								linksAsText
 								imageClassName={styles.excerpt_image}
 							/>
 						</ReviewSpoilerProvider>
