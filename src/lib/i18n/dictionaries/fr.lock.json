@@ -399,6 +399,18 @@
 		"en": "2ac5f5b15373edfb",
 		"fr": "211165bf855e2b74"
 	},
+	"home.countdown.in": {
+		"en": "12917c7fd0e8e838",
+		"fr": "e1e3fb63deac1f3e"
+	},
+	"home.countdown.outNow": {
+		"en": "1c5d8dbb24959294",
+		"fr": "e3969bd488a7db0b"
+	},
+	"home.countdown.tomorrow": {
+		"en": "cde189ce451b9018",
+		"fr": "47363918f477c910"
+	},
 	"home.directorSpotlight": {
 		"en": "16b37d5d2aa1377d",
 		"fr": "c568a9c00111c47f"
@@ -410,6 +422,14 @@
 	"home.eyebrowNew": {
 		"en": "ec3145126b9e3c9a",
 		"fr": "0f2e061f7864742a"
+	},
+	"home.favoritesSeen": {
+		"en": "f7c91b3c39eb918d",
+		"fr": "324b723a16601d19"
+	},
+	"home.forYou": {
+		"en": "0daced6e03b78547",
+		"fr": "ba5e8dffd47da1a1"
 	},
 	"home.movieSpotlight": {
 		"en": "d137cf4d9d4b2d8b",
@@ -474,6 +494,10 @@
 	"home.subtitles.directorSpotlight": {
 		"en": "8196baf8543b8490",
 		"fr": "d57ccd9658ef91e3"
+	},
+	"home.subtitles.forYou": {
+		"en": "bad69fa13c4491fd",
+		"fr": "23a807c4af2ec7e4"
 	},
 	"home.subtitles.movieSpotlight": {
 		"en": "a14d22a4f387f1fa",

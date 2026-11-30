@@ -1,0 +1,25 @@
+.progress
+  display: flex
+  align-items: center
+  gap: 0.8rem
+  padding-top: 0.75rem
+
+.progress_text
+  flex-shrink: 0
+  font-size: 0.8rem
+  color: var(--accent3)
+
+.bar
+  position: relative
+  flex: 1
+  max-width: 14rem
+  height: 0.3rem
+  border-radius: 999px
+  background: var(--surface-border)
+  overflow: hidden
+
+.bar_fill
+  position: absolute
+  inset: 0 auto 0 0
+  border-radius: inherit
+  background: var(--brand)

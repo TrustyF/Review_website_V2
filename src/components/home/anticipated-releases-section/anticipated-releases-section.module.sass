@@ -1,0 +1,89 @@
+@use "@/app/styles/variables" as *
+
+// Three wide tiles; scrolls sideways on mobile instead of shrinking them.
+.grid
+  display: grid
+  grid-template-columns: repeat(3, minmax(0, 1fr))
+  gap: 1rem
+
+  @media (max-width: $mobile-breakpoint)
+    grid-template-columns: none
+    grid-auto-flow: column
+    grid-auto-columns: 75%
+    gap: 0.75rem
+    overflow-x: auto
+    scroll-snap-type: x mandatory
+    scrollbar-width: none
+
+    > *
+      scroll-snap-align: start
+
+// Banner on top, title and date underneath it.
+.tile
+  display: flex
+  flex-flow: column
+  gap: 0.15rem
+  color: var(--foreground)
+  text-decoration: none
+
+  &:hover .title
+    text-decoration: underline
+
+// Banner frame; the poster sits inset over its left side.
+.media
+  position: relative
+  aspect-ratio: 16 / 9
+  margin-bottom: 0.4rem
+  border-radius: 0.5rem
+  overflow: hidden
+  background: var(--surface)
+
+.poster
+  --inset: 0.5rem
+  position: absolute
+  top: var(--inset)
+  left: var(--inset)
+  z-index: 1
+  height: calc(100% - 2 * var(--inset))
+  width: auto
+  aspect-ratio: 2 / 3
+  object-fit: cover
+  border-radius: 0.3rem
+  box-shadow: 0 4px 14px var(--overlay-backdrop)
+
+.banner
+  position: absolute
+  inset: 0
+
+.art
+  object-fit: cover
+
+// Scaled up to hide the blur's soft edges.
+.art_blurred
+  filter: blur(14px) brightness(0.75)
+  scale: 1.2
+
+.countdown
+  position: absolute
+  top: 0.5rem
+  right: 0.5rem
+  padding: 0.15rem 0.55rem 0.25rem
+  border-radius: 999px
+  background: var(--overlay-scrim)
+  font-size: 0.75rem
+  font-weight: 600
+
+.countdown_out
+  background: var(--brand)
+  color: var(--on-brand)
+
+.title
+  font-size: 0.95rem
+  font-weight: 600
+  white-space: nowrap
+  overflow: hidden
+  text-overflow: ellipsis
+
+.date
+  font-size: 0.75rem
+  color: var(--accent2)

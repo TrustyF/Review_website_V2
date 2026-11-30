@@ -347,6 +347,15 @@ export const en = {
 		actorSpotlight: "Actor spotlight",
 		personSummary: (count: number, avg: string) =>
 			`${count} rated ${count === 1 ? "film" : "films"} · ${avg}/10 average`,
+		// Chip on anticipated-release tiles.
+		countdown: {
+			outNow: "Out now",
+			tomorrow: "Tomorrow",
+			in: (time: string) => `In ${time}`,
+		},
+		forYou: "Picked for you",
+		favoritesSeen: (seen: number, total: number) =>
+			`You've seen ${seen} of my ${total} favorites`,
 		recommendationCtaTitle: "Not sure what to watch next?",
 		recommendationCtaButton: "Ask for a recommendation",
 		// One-line descriptions under each section title.
@@ -364,6 +373,7 @@ export const en = {
 			newLists: "Freshly curated picks",
 			directorSpotlight: "Films from this director",
 			actorSpotlight: "Films with this actor",
+			forYou: "Rated 8+ by me, not on your radar yet",
 		},
 	},
 	watchlist: {

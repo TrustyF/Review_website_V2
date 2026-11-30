@@ -357,6 +357,14 @@ export const fr = {
 		actorSpotlight: "Acteur à l'honneur",
 		personSummary: (count: number, avg: string) =>
 			`${count} ${count === 1 ? "film noté" : "films notés"} · ${avg}/10 de moyenne`,
+		countdown: {
+			outNow: "Déjà sorti",
+			tomorrow: "Demain",
+			in: (time: string) => `Dans ${time}`,
+		},
+		forYou: "Sélectionnés pour vous",
+		favoritesSeen: (seen: number, total: number) =>
+			`Vous avez vu ${seen} de mes ${total} favoris`,
 		recommendationCtaTitle: "Vous ne savez pas quoi regarder ensuite ?",
 		recommendationCtaButton: "Demander une recommandation",
 		subtitles: {
@@ -373,6 +381,7 @@ export const fr = {
 			newLists: "Sélections récentes",
 			directorSpotlight: "Films de ce réalisateur",
 			actorSpotlight: "Films avec cet acteur",
+			forYou: "Notés 8 ou plus par moi, et que vous n'avez pas encore repérés",
 		},
 	},
 	watchlist: {

@@ -19,6 +19,8 @@ import { RecommendationCta } from "@/components/home/recommendation-cta/recommen
 import { RandomPickSection } from "@/components/home/random-pick/random-pick-section";
 import { MovieSpotlightSection } from "@/components/home/movie-spotlight-section/movie-spotlight-section";
 import { PersonSpotlightSection } from "@/components/home/person-spotlight-section/person-spotlight-section";
+import { ForYouSection } from "@/components/home/for-you-section/for-you-section";
+import { sample } from "@/components/home/home-rotation";
 import {
 	EnrichmentStatus,
 	MediaStatus,
@@ -35,7 +37,7 @@ const RECENT_REVIEWS_COUNT = 6;
 const RECENT_MOVIES_COUNT = 6;
 const RECENTLY_WATCHED_COUNT = 6;
 const MY_WATCHLIST_COUNT = 6;
-const ANTICIPATED_RELEASES_COUNT = 6;
+const ANTICIPATED_RELEASES_COUNT = 3;
 // How far back "recent" reaches for getRecentMovies.
 const RECENT_MOVIES_MONTHS = 2;
 // How far back an already-released title still counts as "in theaters" for getAnticipatedReleases.
@@ -44,6 +46,10 @@ const ANTICIPATED_RELEASED_WEEKS = 3;
 const ANTICIPATED_SOON_MONTHS = 2;
 // Floor below which the date filter is dropped, so the section doesn't look sparse after a quiet stretch.
 const MIN_RECENT_MOVIES = 6;
+
+// Spotlights that take turns: ROTATING_SHOWN of them per visit, in random order.
+const ROTATING_SECTIONS = ["archive", "movie", "person"] as const;
+const ROTATING_SHOWN = 2;
 
 // Every type-specific relation toMediaRecord might need — the reviewed feed spans all media types.
 const EVERY_TYPE_RELATION = {
@@ -294,6 +300,7 @@ export default async function HomePage() {
 	]);
 	const userId = session?.user?.id;
 	const isAdmin = session?.user?.role === UserRole.ADMIN;
+	const rotating = sample([...ROTATING_SECTIONS], ROTATING_SHOWN);
 
 	const reviewedList = reviewed.map(toMediaRecord);
 	const recentMovies = recentMoviesRaw.map(toMediaRecord);
@@ -304,9 +311,14 @@ export default async function HomePage() {
 			<RecentMoviesSection items={recentMovies} />
 			{/* The admin's own watchlist already shows as MyWatchlistSection. */}
 			{userId && !isAdmin && (
-				<Suspense>
-					<YourWatchlistSection userId={userId} />
-				</Suspense>
+				<>
+					<Suspense>
+						<YourWatchlistSection userId={userId} />
+					</Suspense>
+					<Suspense>
+						<ForYouSection userId={userId} />
+					</Suspense>
+				</>
 			)}
 			<Suspense>
 				<RecentlyWatchedRow recentlyWatched={recentlyWatchedPromise} />
@@ -315,17 +327,17 @@ export default async function HomePage() {
 				<AnticipatedRow anticipated={anticipatedPromise} />
 			</Suspense>
 			<Suspense>
-				<RandomPickSection excludeIds={archiveExcludeIds} />
-			</Suspense>
-			<Suspense>
 				<FeaturedListsSection />
 			</Suspense>
-			<Suspense>
-				<MovieSpotlightSection />
-			</Suspense>
-			<Suspense>
-				<PersonSpotlightSection />
-			</Suspense>
+			{rotating.map((section) => (
+				<Suspense key={section}>
+					{section === "archive" && (
+						<RandomPickSection excludeIds={archiveExcludeIds} />
+					)}
+					{section === "movie" && <MovieSpotlightSection />}
+					{section === "person" && <PersonSpotlightSection />}
+				</Suspense>
+			))}
 			{/* Lazily fetched client-side on scroll. */}
 			{RECENT_MEDIA_GROUP_KEYS.map((group) => (
 				<LazyRecentMediaSection key={group} group={group} />
