@@ -77,6 +77,7 @@ export async function addMovieFromTmdb(data: TmdbMovieResponse) {
 						imdbID: data.imdb_id,
 						originalLanguage: data.original_language,
 						popularity: data.popularity,
+						voteCount: data.vote_count ?? null,
 						collectionId,
 					},
 				},
@@ -156,6 +157,7 @@ export async function updateMovieFromTmdb(data: TmdbMovieResponse) {
 							existing.movie?.originalLanguage ?? data.original_language,
 						// Refreshed every re-enrich, not just filled in once (see media.prisma).
 						popularity: data.popularity,
+						voteCount: data.vote_count ?? null,
 						collectionId,
 					},
 				},

@@ -1,14 +1,8 @@
 const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
 
-// Weeks since the epoch — the shared seed for the home page's weekly spotlights.
+// Weeks since the epoch; keys the person spotlight's weekly candidate cache.
 export function currentWeekIndex(): number {
 	return Math.floor(Date.now() / WEEK_MS);
-}
-
-// Stable pick for the week; candidates must already be in a deterministic order.
-export function pickForWeek<T>(candidates: T[], week: number): T | undefined {
-	if (candidates.length === 0) return undefined;
-	return candidates[week % candidates.length];
 }
 
 // Partial Fisher-Yates — only the first `count` slots get shuffled.

@@ -415,6 +415,10 @@
 		"en": "16b37d5d2aa1377d",
 		"fr": "c568a9c00111c47f"
 	},
+	"home.eyebrowArchive": {
+		"en": "4e1622ea7013d043",
+		"fr": "151f9854a66162eb"
+	},
 	"home.eyebrowFeatured": {
 		"en": "61ce2271d241ab72",
 		"fr": "f65270b50589db8f"
@@ -431,13 +435,33 @@
 		"en": "0daced6e03b78547",
 		"fr": "ba5e8dffd47da1a1"
 	},
-	"home.movieSpotlight": {
-		"en": "d137cf4d9d4b2d8b",
-		"fr": "fdb40ea1b293ffa8"
+	"home.lens.collectionSubtitle": {
+		"en": "e609c09d262f3509",
+		"fr": "f52453d7bd063396"
 	},
-	"home.newLists": {
-		"en": "184927884fe613f5",
-		"fr": "d195c197d5bf224f"
+	"home.lens.decade": {
+		"en": "7820418a2da01266",
+		"fr": "6ec7bf2171668c1c"
+	},
+	"home.lens.gems": {
+		"en": "5f217822ab9e142c",
+		"fr": "673c0d8f727e835e"
+	},
+	"home.lens.gemsSubtitle": {
+		"en": "f882e66826b1a08d",
+		"fr": "222da4b0f1364117"
+	},
+	"home.lens.genre": {
+		"en": "ee1c5328c4569cff",
+		"fr": "088c8df3e0844848"
+	},
+	"home.lens.goodSubtitle": {
+		"en": "ca696082915298ab",
+		"fr": "a7d6f664cfd174fb"
+	},
+	"home.lists": {
+		"en": "a2be8f2fb4eea962",
+		"fr": "b176080daec0cb55"
 	},
 	"home.personSummary": {
 		"en": "47af82294d59dd90",
@@ -499,17 +523,13 @@
 		"en": "bad69fa13c4491fd",
 		"fr": "23a807c4af2ec7e4"
 	},
-	"home.subtitles.movieSpotlight": {
-		"en": "a14d22a4f387f1fa",
-		"fr": "31f69f694b1220a9"
+	"home.subtitles.lists": {
+		"en": "c5cc9e0b93dcce40",
+		"fr": "65724086b5546447"
 	},
 	"home.subtitles.myWatchlist": {
 		"en": "5df97c0285b954a7",
 		"fr": "09ab176367279eae"
-	},
-	"home.subtitles.newLists": {
-		"en": "90c97b15d7d3ec7d",
-		"fr": "4dccc64343364812"
 	},
 	"home.subtitles.randomPick": {
 		"en": "982504eb31fcb981",

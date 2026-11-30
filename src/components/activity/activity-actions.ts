@@ -50,7 +50,8 @@ export type ActivityFeedEntry = {
 
 const PAGE_SIZE = 100;
 const CHANGE_LOG_PREVIEW_SIZE = 6;
-const CHANGE_LOG_PREVIEW_DAYS = 7;
+// Home preview window; rating changes are sparse (a handful a month), so a week often came back empty.
+const CHANGE_LOG_PREVIEW_DAYS = 30;
 
 // Same fallback as asset-paths.ts's toPosterSrc for a posterPath-less media row.
 const PLACEHOLDER_POSTER_SRC = "/posters/placeholder.jpg";

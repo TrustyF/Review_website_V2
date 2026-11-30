@@ -5,7 +5,10 @@
   margin: 0 auto 5rem auto
   display: flex
   flex-flow: column
-  gap: 2.5rem
+  gap: 4rem
+
+  @media (max-width: $mobile-breakpoint)
+    gap: 3rem
 
 // Activity feed beside the recommendation CTA; stacks below the mobile breakpoint.
 .split
@@ -23,3 +26,7 @@
   flex-flow: column
   gap: 2rem
   min-width: 0
+
+  // Activity can render nothing; the CTA then takes the whole row instead of the feed's column.
+  &:only-child
+    grid-column: 1 / -1

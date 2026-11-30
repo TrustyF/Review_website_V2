@@ -1,6 +1,6 @@
 @use "@/app/styles/variables" as *
 
-// 2x2 grid of picks; stacked below the mobile breakpoint.
+// 2x2 grid of picks; stacked below the mobile breakpoint, where only the first two show so the section doesn't dominate the scroll.
 .grid
   display: grid
   grid-template-columns: repeat(2, minmax(0, 1fr))
@@ -10,6 +10,9 @@
   @media (max-width: $mobile-breakpoint)
     grid-template-columns: minmax(0, 1fr)
     gap: 2rem
+
+    > :nth-child(n + 3)
+      display: none
 
 .item
   display: grid

@@ -6,11 +6,7 @@ import {
 	toMediaCardRecord,
 	toMediaRecord,
 } from "@/components/media/types";
-import {
-	currentWeekIndex,
-	pickForWeek,
-	sample,
-} from "@/components/home/home-rotation";
+import { currentWeekIndex, sample } from "@/components/home/home-rotation";
 import { toPersonPhotoSrc } from "@/server/resolvers/asset-paths";
 import { PERSON_SPOTLIGHT_TAG } from "@/server/cache/media-cache-tag";
 
@@ -147,12 +143,6 @@ async function loadPool() {
 		...directors.map((personId) => ({ role: "DIRECTOR" as const, personId })),
 		...actors.map((personId) => ({ role: "ACTOR" as const, personId })),
 	].sort((a, b) => a.personId - b.personId || a.role.localeCompare(b.role));
-}
-
-// Rotates weekly through the combined director/actor pool.
-export async function loadWeeklyPersonSpotlight() {
-	const pick = pickForWeek(await loadPool(), currentWeekIndex());
-	return pick ? loadSpotlight(pick.role, pick.personId) : null;
 }
 
 // "Spin again": any other qualifying director or actor.

@@ -337,16 +337,26 @@ export const en = {
 		showFeaturedReview: (title: string) => `Show featured review: ${title}`,
 		eyebrowFeatured: "Featured review",
 		eyebrowNew: "New review",
+		// Hero label for an older review rotated in from the archive.
+		eyebrowArchive: "From the archive",
 		seeAll: "See all →",
 		yourWatchlist: "Your watchlist",
-		newLists: "New lists",
+		lists: "Lists",
 		randomPick: "From the archive",
 		spinAgain: "Spin again",
-		movieSpotlight: "Movie spotlight",
 		directorSpotlight: "Director spotlight",
 		actorSpotlight: "Actor spotlight",
 		personSummary: (count: number, avg: string) =>
 			`${count} rated ${count === 1 ? "film" : "films"} · ${avg}/10 average`,
+		// Home's rotating themed row.
+		lens: {
+			genre: (name: string) => `Best of ${name}`,
+			decade: (decade: number) => `Best of the ${decade}s`,
+			goodSubtitle: "Rated 7 or higher",
+			collectionSubtitle: "Every entry I've rated, in order",
+			gems: "Hidden gems",
+			gemsSubtitle: "Rated 7+ and barely known",
+		},
 		// Chip on anticipated-release tiles.
 		countdown: {
 			outNow: "Out now",
@@ -362,7 +372,6 @@ export const en = {
 		subtitles: {
 			anticipatedReleases: "Coming to theaters soon",
 			randomPick: "Past reviews",
-			movieSpotlight: "Selection of good movies",
 			activity: "Latest changes",
 			recentReleases: "Out in the last few months",
 			recentlyWatched: "Latest movies and shows seen",
@@ -370,7 +379,7 @@ export const en = {
 			recentlyPlayed: "Latest games played",
 			yourWatchlist: "Saved for later",
 			myWatchlist: "What I plan on watching",
-			newLists: "Freshly curated picks",
+			lists: "Hand-picked collections",
 			directorSpotlight: "Films from this director",
 			actorSpotlight: "Films with this actor",
 			forYou: "Rated 8+ by me, not on your radar yet",

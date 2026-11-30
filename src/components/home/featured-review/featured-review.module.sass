@@ -6,17 +6,17 @@ $card-transition-duration: 0.35s
 $card-enter-opacity-duration: 0.2s
 $card-transition-easing: ease-out
 
+// Space between the navbar and the hero on desktop.
+$top-gap: 1rem
+
 // Matches content-wrapper's hardcoded padding-inline (variables.sass) — .banner below cancels it out so the banner ignores the page's side padding.
 $page-padding: 1.25rem
 
 .wrapper
   position: relative
-  // Cancels main's padding-top so the banner sits flush right below the
-  // navbar (touching it, not behind it). --navbar-height (globals.sass) is a
-  // smaller nominal value main's padding-top is built on, undercounting the
-  // real fixed navbar box ($navbar-real-height) — this corrects for that gap
-  // on top of canceling --content-gap.
-  margin-top: calc(#{$navbar-real-height} - var(--navbar-height) - var(--content-gap))
+  // Cancels main's padding-top so the banner sits $top-gap below the navbar (not behind it).
+  // --navbar-height (globals.sass) undercounts the real fixed navbar ($navbar-real-height), so this corrects for that too.
+  margin-top: calc(#{$navbar-real-height} - var(--navbar-height) - var(--content-gap) + #{$top-gap})
 
   // Below $navbar-breakpoint the navbar is position: relative instead
   // (nav-bar.module.sass) and already occupies its own real height in flow,

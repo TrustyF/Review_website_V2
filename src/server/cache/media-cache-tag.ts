@@ -5,3 +5,6 @@ export function mediaCacheTag(mediaId: number) {
 
 // The home page's person spotlight candidate list; cleared whenever a rating changes.
 export const PERSON_SPOTLIGHT_TAG = "person-spotlight";
+
+// The home page's themed-row candidate pool; cleared whenever a rating changes.
+export const HOME_LENS_TAG = "home-lens";

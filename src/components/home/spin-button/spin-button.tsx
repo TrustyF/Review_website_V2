@@ -32,7 +32,7 @@ export function SpinButton({ onSpin, pending }: Props) {
 				className={styles.icon}
 				style={{ transform: `rotate(${rotation}deg)` }}
 			/>
-			{dict.home.spinAgain}
+			<span className={styles.label}>{dict.home.spinAgain}</span>
 		</Clickable>
 	);
 }

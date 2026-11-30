@@ -8,10 +8,18 @@ type EyebrowVariant = {
 	icon?: LucideIcon;
 };
 
+// Older than this, a non-featured review is labelled as coming from the archive.
+const NEW_REVIEW_DAYS = 30;
+const DAY_MS = 24 * 60 * 60 * 1000;
+
 export function eyebrowFor(
 	review: NonNullable<MediaRecord["review"]>,
 	dict: Dictionary,
 ): EyebrowVariant {
 	if (review.featured) return { label: dict.home.eyebrowFeatured, icon: Heart };
+	const written = review.reviewDate ?? review.createDate;
+	if (Date.now() - written.getTime() > NEW_REVIEW_DAYS * DAY_MS) {
+		return { label: dict.home.eyebrowArchive };
+	}
 	return { label: dict.home.eyebrowNew, icon: Sparkles };
 }

@@ -1,15 +1,15 @@
 @use "@/app/styles/variables" as *
 
-// One row of cards; scrolls sideways on mobile instead of wrapping.
+// Three stacks side by side; scrolls sideways on mobile instead of shrinking them.
 .grid
   display: grid
-  grid-template-columns: repeat(4, minmax(0, 1fr))
+  grid-template-columns: repeat(3, minmax(0, 1fr))
   gap: 1.5rem
 
   @media (max-width: $mobile-breakpoint)
     grid-template-columns: none
     grid-auto-flow: column
-    grid-auto-columns: 42%
+    grid-auto-columns: 85%
     gap: 0.75rem
     overflow-x: auto
     scroll-snap-type: x mandatory
@@ -18,50 +18,41 @@
     > *
       scroll-snap-align: start
 
-.card
+.list
   display: flex
   flex-flow: column
-  gap: 0.4rem
-  color: inherit
+  gap: 0.15rem
+  min-width: 0
+  color: var(--foreground)
   text-decoration: none
 
   &:hover .title
     text-decoration: underline
 
-// Posters fan out from the center; --i is each poster's index, --mid the middle one's.
-.collage
-  --mid: 1
-  --spread: 1
-  position: relative
-  aspect-ratio: 16 / 11
-  border-radius: 8px
-  background: var(--surface)
-  overflow: hidden
-
-  &[data-count="2"]
-    --mid: 0.5
-
-.card:hover .collage
-  --spread: 1.35
+// Overlapping posters left to right, the first full size and on top, each next smaller and dimmer
+// (--d, --scale set per poster). --poster is the first one, matching the rows' poster width.
+.stack
+  --poster: 47.5%
+  // How much of the poster before it each next poster covers, as a share of the first one.
+  --overlap: 0.6
+  display: flex
+  align-items: center
+  margin-bottom: 0.4rem
 
 .poster
-  position: absolute
-  left: 50%
-  bottom: -12%
-  width: 38%
+  flex-shrink: 0
+  width: calc(var(--poster) * var(--scale))
   height: auto
   aspect-ratio: 2 / 3
   object-fit: cover
-  border-radius: 4px
-  box-shadow: 0 4px 12px var(--overlay-backdrop)
-  transform-origin: 50% 100%
-  transform: translateX(calc(-50% + (var(--i) - var(--mid)) * var(--spread) * 55%)) rotate(calc((var(--i) - var(--mid)) * var(--spread) * 9deg))
-  transition: transform 0.3s ease
-  // Middle poster sits on top.
-  z-index: calc(10 - (var(--i) - var(--mid)) * (var(--i) - var(--mid)) * 4)
+  border-radius: 0.2rem
+  box-shadow: 4px 0 12px var(--overlay-backdrop)
+  z-index: calc(10 - var(--d))
+  // Brightness (not opacity) so the poster behind can't show through.
+  filter: brightness(calc(1 - var(--d) * 0.22))
 
-  @media (prefers-reduced-motion: reduce)
-    transition: none
+  & + &
+    margin-left: calc(var(--poster) * var(--overlap) * -1)
 
 .title
   font-size: 0.95rem
@@ -70,12 +61,12 @@
   overflow: hidden
   text-overflow: ellipsis
 
-  @media (max-width: $mobile-breakpoint)
-    font-size: 0.75rem
-
-.count
-  font-size: 0.75rem
-  color: var(--accent2)
-
-  @media (max-width: $mobile-breakpoint)
-    font-size: 0.65rem
+// Clamped so every list in the row stays the same height.
+.description
+  font-size: 0.8rem
+  line-height: 1.35
+  color: var(--accent3)
+  display: -webkit-box
+  -webkit-line-clamp: 2
+  -webkit-box-orient: vertical
+  overflow: hidden

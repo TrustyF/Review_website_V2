@@ -21,6 +21,7 @@ export const TmdbMovieResponseSchema = type({
 	imdb_id: "string | null",
 	original_language: "string | null",
 	vote_average: "number | null",
+	"vote_count?": "number | null",
 	popularity: "number | null",
 	origin_country: "string[]",
 	belongs_to_collection: type({ id: "number", name: "string" }).or("null"),

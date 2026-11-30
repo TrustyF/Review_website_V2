@@ -17,7 +17,9 @@ import { ActivitySection } from "@/components/home/activity-section/activity-sec
 import { FeaturedListsSection } from "@/components/home/featured-lists-section/featured-lists-section";
 import { RecommendationCta } from "@/components/home/recommendation-cta/recommendation-cta";
 import { RandomPickSection } from "@/components/home/random-pick/random-pick-section";
-import { MovieSpotlightSection } from "@/components/home/movie-spotlight-section/movie-spotlight-section";
+import { loadRandomPicks } from "@/components/home/random-pick/random-pick-query";
+import { LensRow } from "@/components/home/lens-section/lens-row";
+import { loadRandomLensRow } from "@/components/home/lens-section/lens-query";
 import { PersonSpotlightSection } from "@/components/home/person-spotlight-section/person-spotlight-section";
 import { ForYouSection } from "@/components/home/for-you-section/for-you-section";
 import { sample } from "@/components/home/home-rotation";
@@ -32,10 +34,15 @@ import styles from "./page.module.sass";
 
 // Extra reviewed items in FeaturedReview's picker strip, beyond the featured one itself.
 const RECENT_REVIEWS_COUNT = 6;
+// Newest non-featured reviews always in the hero; the remaining slots rotate through older ones.
+const HERO_NEWEST = 3;
+const HERO_SIZE = 1 + RECENT_REVIEWS_COUNT;
 // OneRowMediaGrid shows at most 6 (its $max-columns); fetching more would hide cards that
 // "From the archive" still excludes.
 const RECENT_MOVIES_COUNT = 6;
 const RECENTLY_WATCHED_COUNT = 6;
+// Titles the hero and "Recently watched" can show above "Recent releases", which overfetches by this much.
+const SHOWN_ABOVE_MAX = HERO_SIZE + RECENTLY_WATCHED_COUNT;
 const MY_WATCHLIST_COUNT = 6;
 const ANTICIPATED_RELEASES_COUNT = 3;
 // How far back "recent" reaches for getRecentMovies.
@@ -46,10 +53,6 @@ const ANTICIPATED_RELEASED_WEEKS = 3;
 const ANTICIPATED_SOON_MONTHS = 2;
 // Floor below which the date filter is dropped, so the section doesn't look sparse after a quiet stretch.
 const MIN_RECENT_MOVIES = 6;
-
-// Spotlights that take turns: ROTATING_SHOWN of them per visit, in random order.
-const ROTATING_SECTIONS = ["archive", "movie", "person"] as const;
-const ROTATING_SHOWN = 2;
 
 // Every type-specific relation toMediaRecord might need — the reviewed feed spans all media types.
 const EVERY_TYPE_RELATION = {
@@ -73,35 +76,42 @@ const SCREEN_MEDIA_TYPES: MediaType[] = [
 ];
 
 // Recent releases *you've rated* — not just "what's new" (that's RecentMediaListPage's job). Scoped to RECENT_MOVIES_MONTHS, but the date filter drops entirely below MIN_RECENT_MOVIES rather than showing a half-empty section.
-async function getRecentMovies() {
+// excludeIds (the hero's and "Recently watched" titles) is applied after an overfetch, so this query doesn't wait on theirs.
+async function getRecentMovies(excludeIds: Promise<number[]>) {
 	const cutoff = new Date();
 	cutoff.setMonth(cutoff.getMonth() - RECENT_MOVIES_MONTHS);
+	const where: Prisma.MediaWhereInput = {
+		type: { in: SCREEN_MEDIA_TYPES },
+		enrichmentStatus: EnrichmentStatus.DONE,
+		isAdult: false,
+		review: { rating: { not: null } },
+	};
+	const include = { movie: true, tvShow: true, review: true } as const;
 
-	const recent = await dbPublic.media.findMany({
-		where: {
-			type: { in: SCREEN_MEDIA_TYPES },
-			enrichmentStatus: EnrichmentStatus.DONE,
-			releaseDate: { gte: cutoff },
-			isAdult: false,
-			review: { rating: { not: null } },
-		},
-		include: { movie: true, tvShow: true, review: true },
-		orderBy: { releaseDate: "desc" },
-		take: RECENT_MOVIES_COUNT,
-	});
-	if (recent.length >= MIN_RECENT_MOVIES) return recent;
+	const [recent, exclude] = await Promise.all([
+		dbPublic.media.findMany({
+			where: { ...where, releaseDate: { gte: cutoff } },
+			include,
+			orderBy: { releaseDate: "desc" },
+			take: RECENT_MOVIES_COUNT + SHOWN_ABOVE_MAX,
+		}),
+		excludeIds,
+	]);
+	const excluded = new Set(exclude);
+	const fresh = recent.filter((m) => !excluded.has(m.id));
+	if (fresh.length >= MIN_RECENT_MOVIES) {
+		return fresh.slice(0, RECENT_MOVIES_COUNT);
+	}
 
-	return dbPublic.media.findMany({
-		where: {
-			type: { in: SCREEN_MEDIA_TYPES },
-			enrichmentStatus: EnrichmentStatus.DONE,
-			isAdult: false,
-			review: { rating: { not: null } },
-		},
-		include: { movie: true, tvShow: true, review: true },
+	const fallback = await dbPublic.media.findMany({
+		where,
+		include,
 		orderBy: { releaseDate: "desc" },
-		take: MIN_RECENT_MOVIES,
+		take: MIN_RECENT_MOVIES + SHOWN_ABOVE_MAX,
 	});
+	return fallback
+		.filter((m) => !excluded.has(m.id))
+		.slice(0, MIN_RECENT_MOVIES);
 }
 
 // What's on the ADMIN account's watchlist (not an aggregate of visitor watchlists) that's worth anticipating: UPCOMING with a confirmed date within ANTICIPATED_SOON_MONTHS, or released within ANTICIPATED_RELEASED_WEEKS ("in theaters"), and not yet rated. Excludes older backlog.
@@ -141,7 +151,7 @@ async function getAnticipatedReleases() {
 	return items.map((item) => item.media);
 }
 
-// Watched (rated) but not yet written up — mirror of getFeaturedReviewItems' REVIEWED_WHERE. excludeIds prevents overlap with "Recent releases", since both are otherwise just "screen media with a rating".
+// Latest rated screen media. excludeIds drops what the hero already shows.
 async function getRecentlyWatchedMovies(excludeIds: number[]) {
 	const recentlyWatched = await dbPublic.media.findMany({
 		where: {
@@ -198,34 +208,48 @@ const REVIEWED_ORDER_BY: Prisma.MediaOrderByWithRelationInput[] = [
 	{ review: { createDate: "desc" } },
 ];
 
-// Featured first, then recent non-featured (2x-overfetched); merged then sorted newest review first.
+// Featured first, then the newest few non-featured (2x-overfetched); the rest of the strip is filled at random from older written reviews, so the hero changes between visits.
 async function getFeaturedReviewItems() {
-	const take = 1 + RECENT_REVIEWS_COUNT;
-	const [featured, recent] = await Promise.all([
+	const take = HERO_SIZE;
+	const include = { ...EVERY_TYPE_RELATION, review: true } as const;
+	const [featured, recent, pool] = await Promise.all([
 		dbPublic.media.findMany({
 			where: {
 				...REVIEWED_WHERE,
 				review: { ...REVIEWED_REVIEW_WHERE, featured: true },
 			},
-			include: { ...EVERY_TYPE_RELATION, review: true },
+			include,
 			orderBy: REVIEWED_ORDER_BY,
 			take,
 		}),
 		dbPublic.media.findMany({
 			where: REVIEWED_WHERE,
-			include: { ...EVERY_TYPE_RELATION, review: true },
+			include,
 			orderBy: REVIEWED_ORDER_BY,
 			take: take * 2,
 		}),
+		dbPublic.media.findMany({ where: REVIEWED_WHERE, select: { id: true } }),
 	]);
 
 	const featuredIds = new Set(featured.map((m) => m.id));
-	const merged = [
+	const head = [
 		...featured,
-		...recent.filter((m) => !featuredIds.has(m.id)),
+		...recent.filter((m) => !featuredIds.has(m.id)).slice(0, HERO_NEWEST),
 	].slice(0, take);
+	const headIds = new Set(head.map((m) => m.id));
+	const randomIds = sample(
+		pool.map((m) => m.id).filter((id) => !headIds.has(id)),
+		take - head.length,
+	);
+	const random =
+		randomIds.length > 0
+			? await dbPublic.media.findMany({
+					where: { id: { in: randomIds } },
+					include,
+				})
+			: [];
 
-	return merged.sort(compareReviewRecency);
+	return [...head, ...random].sort(compareReviewRecency);
 }
 
 // Comparator to re-sort merged pool with same precedence as REVIEWED_ORDER_BY
@@ -254,13 +278,13 @@ async function AnticipatedRow({
 	);
 }
 
-async function RecentlyWatchedRow({
-	recentlyWatched,
+async function LensRowSection({
+	lens,
 }: {
-	recentlyWatched: ReturnType<typeof getRecentlyWatchedMovies>;
+	lens: ReturnType<typeof loadRandomLensRow>;
 }) {
-	const raw = await recentlyWatched;
-	return <RecentlyWatchedSection items={raw.map(toMediaRecord)} />;
+	const initial = await lens;
+	return initial ? <LensRow initial={initial} /> : null;
 }
 
 async function MyWatchlistRow({
@@ -278,37 +302,64 @@ type AnticipatedMedia = Awaited<
 >[number];
 
 export default async function HomePage() {
-	// dbPublic excludes soft-deleted media. Only the hero and Recent releases block the first paint;
-	// anticipated starts now but is awaited inside its own (and the watchlist's) Suspense boundary.
-	const recentMoviesPromise = getRecentMovies();
-	const anticipatedPromise = getAnticipatedReleases();
-	// Excludes Recent releases, so it can't start until those are in.
-	const recentlyWatchedPromise = recentMoviesPromise.then((recent) =>
-		getRecentlyWatchedMovies(recent.map((m) => m.id)),
-	);
+	// dbPublic excludes soft-deleted media. The hero, "Recently watched" and "Recent releases" block the first paint;
+	// everything else starts now but is awaited inside its own Suspense boundary.
 	const reviewedPromise = getFeaturedReviewItems();
-	// Everything shown above "From the archive", so it doesn't repeat them. Anticipated is unrated, so it can't overlap.
+	const heroIds = reviewedPromise.then((items) => items.map((m) => m.id));
+	// Each row skips titles already shown in the rows above it.
+	const recentlyWatchedPromise = heroIds.then(getRecentlyWatchedMovies);
+	const recentMoviesPromise = getRecentMovies(
+		Promise.all([heroIds, recentlyWatchedPromise]).then(([hero, watched]) => [
+			...hero,
+			...watched.map((m) => m.id),
+		]),
+	);
+	const anticipatedPromise = getAnticipatedReleases();
+	// Everything above "From the archive". Anticipated is unrated, so it can't overlap.
 	const archiveExcludeIds = Promise.all([
 		reviewedPromise,
-		recentMoviesPromise,
 		recentlyWatchedPromise,
-	]).then((sections) => sections.flat().map((m) => m.id));
-	const [reviewed, recentMoviesRaw, session] = await Promise.all([
-		reviewedPromise,
 		recentMoviesPromise,
-		auth(),
-	]);
+	]).then((sections) => sections.flat().map((m) => m.id));
+	const archivePicksPromise = archiveExcludeIds.then(loadRandomPicks);
+	// The themed row sits below the archive, so it skips that too.
+	const lensPromise = Promise.all([
+		archiveExcludeIds,
+		archivePicksPromise,
+	]).then(([above, picks]) =>
+		loadRandomLensRow(null, [...above, ...picks.map((m) => m.id)]),
+	);
+	const [reviewed, recentlyWatchedRaw, recentMoviesRaw, session] =
+		await Promise.all([
+			reviewedPromise,
+			recentlyWatchedPromise,
+			recentMoviesPromise,
+			auth(),
+		]);
 	const userId = session?.user?.id;
 	const isAdmin = session?.user?.role === UserRole.ADMIN;
-	const rotating = sample([...ROTATING_SECTIONS], ROTATING_SHOWN);
 
 	const reviewedList = reviewed.map(toMediaRecord);
 	const recentMovies = recentMoviesRaw.map(toMediaRecord);
+	const recentlyWatched = recentlyWatchedRaw.map(toMediaRecord);
 
 	return (
 		<div className={styles.wrapper}>
 			<FeaturedReview items={reviewedList} />
+			<RecentlyWatchedSection items={recentlyWatched} />
 			<RecentMoviesSection items={recentMovies} />
+			<Suspense>
+				<AnticipatedRow anticipated={anticipatedPromise} />
+			</Suspense>
+			<Suspense>
+				<RandomPickSection
+					excludeIds={archiveExcludeIds}
+					picks={archivePicksPromise}
+				/>
+			</Suspense>
+			<Suspense>
+				<LensRowSection lens={lensPromise} />
+			</Suspense>
 			{/* The admin's own watchlist already shows as MyWatchlistSection. */}
 			{userId && !isAdmin && (
 				<>
@@ -321,23 +372,11 @@ export default async function HomePage() {
 				</>
 			)}
 			<Suspense>
-				<RecentlyWatchedRow recentlyWatched={recentlyWatchedPromise} />
-			</Suspense>
-			<Suspense>
-				<AnticipatedRow anticipated={anticipatedPromise} />
-			</Suspense>
-			<Suspense>
 				<FeaturedListsSection />
 			</Suspense>
-			{rotating.map((section) => (
-				<Suspense key={section}>
-					{section === "archive" && (
-						<RandomPickSection excludeIds={archiveExcludeIds} />
-					)}
-					{section === "movie" && <MovieSpotlightSection />}
-					{section === "person" && <PersonSpotlightSection />}
-				</Suspense>
-			))}
+			<Suspense>
+				<PersonSpotlightSection />
+			</Suspense>
 			{/* Lazily fetched client-side on scroll. */}
 			{RECENT_MEDIA_GROUP_KEYS.map((group) => (
 				<LazyRecentMediaSection key={group} group={group} />
