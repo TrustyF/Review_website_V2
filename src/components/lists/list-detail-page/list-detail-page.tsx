@@ -67,6 +67,8 @@ export async function ListDetailPage({ id }: Props) {
 	if (list.targetUserId) {
 		const isRecipient = session?.user?.id === list.targetUserId;
 		if (!isRecipient && !isAdmin) notFound();
+		// Empty = still being put together; the first item announces it to the recipient.
+		if (!isAdmin && list.items.length === 0) notFound();
 	}
 
 	const liveItems = list.items.filter((item) => !item.media.isDeleted);
@@ -124,7 +126,11 @@ export async function ListDetailPage({ id }: Props) {
 			</div>
 
 			{media.length === 0 ? (
-				<p className={styles.empty}>{dict.lists.emptyMedia}</p>
+				<p className={styles.empty}>
+					{isAdmin && list.targetUser && list.items.length === 0
+						? `Hidden from ${displayName(list.targetUser)} until you add something — the first item notifies them.`
+						: dict.lists.emptyMedia}
+				</p>
 			) : (
 				<MediaSelectionProvider>
 					<MediaGridControls>

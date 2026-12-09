@@ -22,7 +22,9 @@ export type MyRecommendationRequest = {
 
 // One PENDING request per user at a time; app-level check, not a DB
 // constraint — a race is harmless at this app's scale.
-export async function createRecommendationRequest(message: string): Promise<void> {
+export async function createRecommendationRequest(
+	message: string,
+): Promise<void> {
 	const userId = await requireUserId();
 	const trimmed = message.trim();
 	if (!trimmed) throw new Error("Message is required");
@@ -47,7 +49,9 @@ export async function createRecommendationRequest(message: string): Promise<void
 	revalidatePath("/account/recommendation-request");
 }
 
-export async function getMyRecommendationRequests(): Promise<MyRecommendationRequest[]> {
+export async function getMyRecommendationRequests(): Promise<
+	MyRecommendationRequest[]
+> {
 	const userId = await requireUserId();
 	return db.recommendationRequest.findMany({
 		where: { userId },
@@ -67,7 +71,14 @@ export type AdminRecommendationRequest = {
 	message: string;
 	status: RecommendationRequestStatus;
 	createdAt: Date;
-	user: { id: string; username: string | null; name: string | null; email: string | null };
+	// Set as soon as a list is started for the request, even while still PENDING.
+	fulfilledListId: number | null;
+	user: {
+		id: string;
+		username: string | null;
+		name: string | null;
+		email: string | null;
+	};
 };
 
 export async function getRecommendationRequestsForAdmin(
@@ -82,6 +93,7 @@ export async function getRecommendationRequestsForAdmin(
 			message: true,
 			status: true,
 			createdAt: true,
+			fulfilledListId: true,
 			user: { select: { id: true, username: true, name: true, email: true } },
 		},
 	});
@@ -101,16 +113,23 @@ export async function dismissRecommendationRequest(id: number): Promise<void> {
 	revalidatePath("/admin/recommendation-requests");
 }
 
-// Called by the new-list flow when reached via a request's "Create list for
-// this user" shortcut (see new-list/page.tsx's requestId handling).
-export async function fulfillRecommendationRequestWithList(
+// Called by the new-list flow when reached via a request's "Create list for this
+// user" shortcut. Stays PENDING: the list's first item marks it FULFILLED (see addMediaToList).
+export async function linkRecommendationRequestToList(
 	id: number,
 	listId: number,
 ): Promise<void> {
 	await requireAdmin();
-	await db.recommendationRequest.update({
-		where: { id },
-		data: { status: "FULFILLED", resolvedAt: new Date(), fulfilledListId: listId },
+	// Only link a list made for the requester themselves.
+	const { count } = await db.recommendationRequest.updateMany({
+		where: {
+			id,
+			status: "PENDING",
+			user: { recommendationLists: { some: { id: listId } } },
+		},
+		data: { fulfilledListId: listId },
 	});
+	if (count === 0)
+		throw new Error("Request not found or not for this list's user");
 	revalidatePath("/admin/recommendation-requests");
 }

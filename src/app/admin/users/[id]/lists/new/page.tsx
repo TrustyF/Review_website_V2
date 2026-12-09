@@ -3,11 +3,11 @@ import { Suspense, use } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { ListForm } from "@/components/lists/list-form/list-form";
 import { createList } from "@/components/lists/list-actions";
-import { fulfillRecommendationRequestWithList } from "@/components/recommendations/recommendation-request-actions";
+import { linkRecommendationRequestToList } from "@/components/recommendations/recommendation-request-actions";
 import styles from "./new-list.module.sass";
 
 // Also reachable via ?requestId=… (recommendation-requests-panel.tsx's
-// "Create list for this user"), which also fulfills that request on submit.
+// "Create list for this user"), which links that request to the new list.
 // useSearchParams needs its own Suspense boundary, split out like /login.
 function NewUserListForm({ id }: { id: string }) {
 	const router = useRouter();
@@ -44,11 +44,10 @@ function NewUserListForm({ id }: { id: string }) {
 					targetUserId: id,
 				});
 				if (requestId) {
-					await fulfillRecommendationRequestWithList(Number(requestId), listId);
-					router.push("/admin/recommendation-requests");
-					return;
+					await linkRecommendationRequestToList(Number(requestId), listId);
 				}
-				router.push(`/admin/users/${id}/lists`);
+				// Straight to the list to fill it; the user can't see it until it has an item.
+				router.push(`/lists/${listId}`);
 			}}
 		/>
 	);

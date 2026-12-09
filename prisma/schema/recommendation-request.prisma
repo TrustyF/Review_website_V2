@@ -6,10 +6,9 @@ enum RecommendationRequestStatus {
 
 // A user asking the admin for a recommendation, with a free-text message
 // describing what they're in the mood for. Fulfillment normally happens by
-// an admin creating a targeted List for the requester (see
-// recommendation-request-actions.ts's fulfillRecommendationRequestWithList) —
-// that already fires the existing LIST_CREATED notification, so this model
-// doesn't need its own NotificationType.
+// an admin creating a targeted List for the requester and adding its first
+// item (see list-actions.ts's announceListAddition) — that fires the existing
+// LIST_CREATED notification, so this model doesn't need its own NotificationType.
 model RecommendationRequest {
   id         Int                         @id @default(autoincrement())
   message    String
@@ -20,9 +19,9 @@ model RecommendationRequest {
   userId String
   user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
 
-  // Set only when fulfilled via the "create list" shortcut. SetNull rather
-  // than Cascade — deleting the list later shouldn't delete the historical
-  // request record, just its link.
+  // Set by the "create list" shortcut while still PENDING; the list's first
+  // item flips status to FULFILLED. SetNull rather than Cascade — deleting the
+  // list later shouldn't delete the historical request record, just its link.
   fulfilledListId Int?
   fulfilledList   List? @relation(fields: [fulfilledListId], references: [id], onDelete: SetNull)
 

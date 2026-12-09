@@ -52,13 +52,8 @@ export async function createList(input: ListInput): Promise<number> {
 		},
 	});
 
-	if (input.targetUserId) {
-		await createNotification({
-			type: "LIST_CREATED",
-			userId: input.targetUserId,
-			listId: list.id,
-		});
-	}
+	// No LIST_CREATED here: a recommendation list stays hidden from its recipient
+	// until its first item, which announces it (see announceListAddition).
 
 	revalidatePath("/lists");
 	revalidatePath("/activity");
@@ -206,6 +201,37 @@ export async function getListPickerData(
 	};
 }
 
+// Not exported: "use server" would make it a callable action. The first addition
+// to a recipient's list also announces the list and completes its pending request.
+async function announceListAddition(
+	listId: number,
+	userId: string,
+	mediaId: number,
+): Promise<void> {
+	// Keyed on the recipient, so a list retargeted to someone new gets announced to them too.
+	const announced = await db.notification.findFirst({
+		where: { listId, userId, type: "LIST_CREATED" },
+		select: { id: true },
+	});
+	if (!announced) {
+		await createNotification({ type: "LIST_CREATED", userId, listId });
+		const { count } = await db.recommendationRequest.updateMany({
+			where: { fulfilledListId: listId, userId, status: "PENDING" },
+			data: { status: "FULFILLED", resolvedAt: new Date() },
+		});
+		if (count > 0) {
+			revalidatePath("/admin/recommendation-requests");
+			revalidatePath("/account/recommendation-request");
+		}
+	}
+	await createNotification({
+		type: "LIST_ITEM_ADDED",
+		userId,
+		listId,
+		mediaId,
+	});
+}
+
 export async function addMediaToList(
 	listId: number,
 	mediaId: number,
@@ -217,7 +243,7 @@ export async function addMediaToList(
 		_max: { rank: true },
 	});
 
-	await db.listItem.createMany({
+	const { count } = await db.listItem.createMany({
 		data: [{ listId, mediaId, rank: (_max.rank ?? -1) + 1 }],
 		skipDuplicates: true,
 	});
@@ -227,13 +253,8 @@ export async function addMediaToList(
 		where: { id: listId },
 		select: { targetUserId: true },
 	});
-	if (list?.targetUserId) {
-		await createNotification({
-			type: "LIST_ITEM_ADDED",
-			userId: list.targetUserId,
-			listId,
-			mediaId,
-		});
+	if (count > 0 && list?.targetUserId) {
+		await announceListAddition(listId, list.targetUserId, mediaId);
 	}
 
 	revalidatePath(`/lists/${listId}`);

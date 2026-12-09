@@ -24,7 +24,9 @@ export function RecommendationRequestsPanel({
 	const [tab, setTab] = useState<Tab>("PENDING");
 	const [pendingId, setPendingId] = useState<number | null>(null);
 
-	const visible = requests.filter((r) => tab === "ALL" || r.status === "PENDING");
+	const visible = requests.filter(
+		(r) => tab === "ALL" || r.status === "PENDING",
+	);
 	const pendingCount = requests.filter((r) => r.status === "PENDING").length;
 
 	async function handleDismiss(id: number) {
@@ -75,11 +77,20 @@ export function RecommendationRequestsPanel({
 							<p className={styles.message}>{request.message}</p>
 							{request.status === "PENDING" && (
 								<div className={styles.actions}>
-									<Link
-										href={`/admin/users/${request.user.id}/lists/new?requestId=${request.id}`}
-										className={styles.create_list_link}>
-										Create list for this user
-									</Link>
+									{/* A started list stays hidden from the user until it has an item. */}
+									{request.fulfilledListId ? (
+										<Link
+											href={`/lists/${request.fulfilledListId}`}
+											className={styles.create_list_link}>
+											Continue list (sent once it has an item)
+										</Link>
+									) : (
+										<Link
+											href={`/admin/users/${request.user.id}/lists/new?requestId=${request.id}`}
+											className={styles.create_list_link}>
+											Create list for this user
+										</Link>
+									)}
 									<Clickable
 										className={styles.dismiss_button}
 										disabled={pendingId === request.id}
@@ -91,6 +102,15 @@ export function RecommendationRequestsPanel({
 							{request.status !== "PENDING" && (
 								<span className={styles.status_label}>
 									{request.status === "FULFILLED" ? "Fulfilled" : "Dismissed"}
+									{request.status === "FULFILLED" &&
+										request.fulfilledListId && (
+											<>
+												{" · "}
+												<Link href={`/lists/${request.fulfilledListId}`}>
+													View list
+												</Link>
+											</>
+										)}
 								</span>
 							)}
 						</li>

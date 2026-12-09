@@ -14,7 +14,8 @@ export async function MyListsPage() {
 	const [dict, locale] = await Promise.all([getDictionary(), getLocale()]);
 
 	const lists = await db.list.findMany({
-		where: { targetUserId: session.user.id },
+		// Empty ones are still being put together (see list-detail-page.tsx).
+		where: { targetUserId: session.user.id, items: { some: {} } },
 		include: { _count: { select: { items: true } } },
 		orderBy: { createDate: "desc" },
 	});
@@ -37,7 +38,9 @@ export async function MyListsPage() {
 							key={list.id}
 							id={list.id}
 							// Falls back to English when untranslated, like Review.bodyFr.
-							title={locale === "fr" ? (list.titleFr ?? list.title) : list.title}
+							title={
+								locale === "fr" ? (list.titleFr ?? list.title) : list.title
+							}
 							description={
 								locale === "fr"
 									? (list.descriptionFr ?? list.description)

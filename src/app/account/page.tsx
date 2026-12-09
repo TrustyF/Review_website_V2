@@ -65,7 +65,8 @@ export default async function AccountPage() {
 	// Admin-curated lists targeted at this user; capped to 4 (2x2) as a preview, not the full set.
 	const MAX_VISIBLE_LISTS = 4;
 	const recommendationListsAll = await db.list.findMany({
-		where: { targetUserId: session.user.id },
+		// Empty ones are still being put together (see list-detail-page.tsx).
+		where: { targetUserId: session.user.id, items: { some: {} } },
 		include: { _count: { select: { items: true } } },
 		orderBy: { createDate: "desc" },
 	});

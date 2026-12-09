@@ -118,7 +118,8 @@ export function RecommendationRequestPageClient({
 								</span>
 							</div>
 							<p className={styles.history_message}>{request.message}</p>
-							{request.fulfilledListId && (
+							{/* A dismissed request can still point at a list started but never sent. */}
+							{request.status === "FULFILLED" && request.fulfilledListId && (
 								<Link
 									href={`/lists/${request.fulfilledListId}`}
 									className={styles.history_list_link}>
