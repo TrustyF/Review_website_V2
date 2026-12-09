@@ -5,7 +5,8 @@ const colors = {
 	bg: "#ffffff",
 	"bg-2": "#f5f5f5", // --surface — card background
 	fg: "#1a1a1a", // --ticket-ink — doubles as the email's foreground on white
-	"fg-2": "#333333", // darker for white contrast; "fg-3": "#666666", // --accent1, unchanged
+	"fg-2": "#333333", // darker for white contrast
+	"fg-3": "#666666", // --accent1, unchanged
 	stroke: "#e0e0e0", // --surface-border
 	brand: "#ff860d", // --brand
 	// --brand at ~2.4:1 contrast fails white text (WCAG needs 3:1+); its own

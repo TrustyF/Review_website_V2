@@ -699,6 +699,19 @@ export const en = {
 		manageSubscription: "Manage your subscription",
 		unsubscribe: "Unsubscribe",
 	},
+	// Batched email for additions to a recommendation list made for the reader.
+	listAdditionEmail: {
+		subjectOneList: (listTitle: string) => `New picks in “${listTitle}”`,
+		subjectManyLists: "New picks in your lists",
+		subjectNewList: (listTitle: string) => `A new list for you: ${listTitle}`,
+		intro: (count: number) =>
+			`I added ${count} new pick${count === 1 ? "" : "s"} for you.`,
+		introNewListOnly: "I made a new list for you.",
+		newListBadge: "New list",
+		moreItems: (count: number) => `+${count} more`,
+		footer:
+			"You're getting this because recommendation updates are turned on in your settings.",
+	},
 };
 
 export type Dictionary = typeof en;

@@ -707,4 +707,18 @@ export const fr = {
 		manageSubscription: "Gérer votre abonnement",
 		unsubscribe: "Se désabonner",
 	},
+	listAdditionEmail: {
+		subjectOneList: (listTitle: string) =>
+			`Nouvelles suggestions dans « ${listTitle} »`,
+		subjectManyLists: "Nouvelles suggestions dans vos listes",
+		subjectNewList: (listTitle: string) =>
+			`Une nouvelle liste pour vous : ${listTitle}`,
+		intro: (count: number) =>
+			`J'ai ajouté ${count} nouvelle${count === 1 ? "" : "s"} suggestion${count === 1 ? "" : "s"} pour vous.`,
+		introNewListOnly: "J'ai créé une nouvelle liste pour vous.",
+		newListBadge: "Nouvelle liste",
+		moreItems: (count: number) => `+${count} autre${count === 1 ? "" : "s"}`,
+		footer:
+			"Vous recevez cet e-mail car les notifications de recommandations sont activées dans vos paramètres.",
+	},
 } satisfies Dictionary;

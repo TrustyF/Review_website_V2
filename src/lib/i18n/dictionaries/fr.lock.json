@@ -559,6 +559,38 @@
 		"en": "6fbc0eb065490ce4",
 		"fr": "f91b06db6034592b"
 	},
+	"listAdditionEmail.footer": {
+		"en": "1e27a664ef776fa7",
+		"fr": "e248c71306b136ed"
+	},
+	"listAdditionEmail.intro": {
+		"en": "2228a6b4318ac20d",
+		"fr": "97cffda0c936fb87"
+	},
+	"listAdditionEmail.introNewListOnly": {
+		"en": "548c097bce477268",
+		"fr": "d126f724f53b286e"
+	},
+	"listAdditionEmail.moreItems": {
+		"en": "deb503ed3fee1efa",
+		"fr": "49558a81b4663f43"
+	},
+	"listAdditionEmail.newListBadge": {
+		"en": "d066b22864b99259",
+		"fr": "1b22cee7bf5e9f9b"
+	},
+	"listAdditionEmail.subjectManyLists": {
+		"en": "436df39911927061",
+		"fr": "985e8f5ff3620b61"
+	},
+	"listAdditionEmail.subjectNewList": {
+		"en": "b0fc040ef47b7ff6",
+		"fr": "51fda51532718cf3"
+	},
+	"listAdditionEmail.subjectOneList": {
+		"en": "d53166beeca7bf53",
+		"fr": "d9ff66dfaf234d16"
+	},
 	"lists.empty": {
 		"en": "220a00ec85ee489a",
 		"fr": "579126564c12716f"
