@@ -14,6 +14,8 @@ import type { MediaType, NotificationType } from "@prisma/client";
 
 // A user's batch goes out once this long has passed since their newest pending addition.
 export const LIST_ADDITION_DEBOUNCE_MS = 5 * 60 * 1000;
+// ...or once the oldest has waited this long, so steady adding can't hold the email back forever.
+export const LIST_ADDITION_MAX_WAIT_MS = 30 * 60 * 1000;
 // Older unsent rows are ignored, so turning the setting on never mails a backlog.
 const LOOKBACK_MS = 24 * 60 * 60 * 1000;
 // After a failed send, leave that user alone this long instead of retrying every tick.
@@ -166,8 +168,8 @@ async function sendBatch(
 	return `${displayName(user)}: ${itemCount} item(s) in ${groups.map((g) => `"${g.title}"`).join(", ")}`;
 }
 
-// Emails each opted-in user one batch of their unread list notifications, once
-// they've been quiet for LIST_ADDITION_DEBOUNCE_MS. Called every minute by the scheduler.
+// Emails each opted-in user one batch of their unread list notifications, once they've been
+// quiet for LIST_ADDITION_DEBOUNCE_MS or waited LIST_ADDITION_MAX_WAIT_MS. Run every minute.
 export async function sendDueListAdditionEmails({
 	now = new Date(),
 	send = sendEmail,
@@ -205,8 +207,12 @@ export async function sendDueListAdditionEmails({
 	const sent: string[] = [];
 	const failed: string[] = [];
 	for (const [userId, userRows] of byUser) {
+		// Rows are oldest-first.
+		const oldest = userRows[0]!.createdAt.getTime();
 		const newest = userRows[userRows.length - 1]!.createdAt.getTime();
-		if (now.getTime() - newest < LIST_ADDITION_DEBOUNCE_MS) continue;
+		const quiet = now.getTime() - newest >= LIST_ADDITION_DEBOUNCE_MS;
+		const overdue = now.getTime() - oldest >= LIST_ADDITION_MAX_WAIT_MS;
+		if (!quiet && !overdue) continue;
 		if ((retryAfterByUser.get(userId) ?? 0) > now.getTime()) continue;
 
 		try {
