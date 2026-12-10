@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { loginHref } from "@/lib/auth/return-to";
 import { auth } from "@/auth";
 import { Link } from "@/components/ui/link";
 import { db } from "@/server/db/client";
@@ -10,7 +11,7 @@ import styles from "./my-lists-page.module.sass";
 // Server Component for /account/lists: every recommendation list targeting the signed-in user; the click-through for account/page.tsx's recommendations panel.
 export async function MyListsPage() {
 	const session = await auth();
-	if (!session?.user?.id) redirect("/login");
+	if (!session?.user?.id) redirect(loginHref("/account/lists"));
 	const [dict, locale] = await Promise.all([getDictionary(), getLocale()]);
 
 	const lists = await db.list.findMany({

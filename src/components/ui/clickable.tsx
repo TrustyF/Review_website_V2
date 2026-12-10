@@ -11,6 +11,8 @@ type Props = {
 	"aria-label"?: string;
 	"aria-pressed"?: boolean;
 	"aria-current"?: boolean | "true" | "false";
+	// Hidden until the parent grid item is hovered (see lazy-media-grid.module.sass).
+	"data-reveal-on-hover"?: boolean;
 };
 
 // Avoids button's browser defaults; role=button + Enter/Space keeps it keyboard-operable

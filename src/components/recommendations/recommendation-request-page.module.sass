@@ -118,3 +118,35 @@
   background: var(--brand-muted)
   color: var(--brand)
   font-size: 0.8rem
+
+.chars_left
+  align-self: flex-end
+  color: var(--accent1)
+  font-size: 0.8rem
+
+.pending_actions
+  display: flex
+  flex-wrap: wrap
+  align-items: center
+  gap: 0.5rem 1rem
+  font-size: 0.9rem
+
+.small_button
+  padding: 0.3rem 0.8rem
+  border-radius: 0.4rem
+  background: var(--brand-muted)
+  color: var(--brand)
+  font-size: 0.85rem
+  cursor: pointer
+
+  &[aria-disabled="true"]
+    opacity: 0.5
+    cursor: default
+
+.text_button
+  color: var(--accent2)
+  font-size: 0.85rem
+  cursor: pointer
+
+  &:hover
+    color: var(--foreground)

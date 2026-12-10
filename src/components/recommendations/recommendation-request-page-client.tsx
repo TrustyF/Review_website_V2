@@ -1,11 +1,15 @@
 "use client";
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { Link } from "@/components/ui/link";
 import { Clickable } from "@/components/ui/clickable";
 import {
+	cancelMyRecommendationRequest,
 	createRecommendationRequest,
 	MyRecommendationRequest,
+	updateMyRecommendationRequest,
 } from "@/components/recommendations/recommendation-request-actions";
+import { MAX_REQUEST_MESSAGE_LENGTH } from "@/components/recommendations/recommendation-request-limits";
 import { useDictionary, useLocale } from "@/lib/i18n/i18n-context";
 import type { Dictionary } from "@/lib/i18n/dictionaries/en";
 import { listDateFormatterFor } from "@/lib/format-list-date";
@@ -23,7 +27,21 @@ function statusLabel(
 			return dict.recommendationRequest.statusFulfilled;
 		case "DISMISSED":
 			return dict.recommendationRequest.statusDismissed;
+		case "CANCELLED":
+			return dict.recommendationRequest.statusCancelled;
 	}
+}
+
+// Only shown near the limit, so it doesn't clutter normal-length messages.
+function CharactersLeft({ length }: { length: number }) {
+	const dict = useDictionary();
+	const left = MAX_REQUEST_MESSAGE_LENGTH - length;
+	if (left > 300) return null;
+	return (
+		<span className={styles.chars_left}>
+			{dict.recommendationRequest.charactersLeft(left)}
+		</span>
+	);
 }
 
 export function RecommendationRequestPageClient({
@@ -32,6 +50,7 @@ export function RecommendationRequestPageClient({
 	initialRequests: MyRecommendationRequest[];
 }) {
 	const dict = useDictionary();
+	const router = useRouter();
 	const locale = useLocale();
 	const dateFormatter = listDateFormatterFor(locale);
 
@@ -39,6 +58,10 @@ export function RecommendationRequestPageClient({
 	const [message, setMessage] = useState("");
 	const [isSubmitting, setIsSubmitting] = useState(false);
 	const [error, setError] = useState<string | null>(null);
+	// Pending request's edit draft (null = not editing) and withdraw confirm step.
+	const [draft, setDraft] = useState<string | null>(null);
+	const [confirmingWithdraw, setConfirmingWithdraw] = useState(false);
+	const [isChanging, setIsChanging] = useState(false);
 
 	const pending = requests.find((r) => r.status === "PENDING") ?? null;
 	const history = requests.filter((r) => r !== pending);
@@ -50,7 +73,7 @@ export function RecommendationRequestPageClient({
 		setError(null);
 		try {
 			const result = await createRecommendationRequest(trimmed);
-			if (result?.error === "alreadyPending") {
+			if ("error" in result) {
 				// e.g. sent from another tab: swap the form for that request and say why.
 				const { pending: existing } = result;
 				setRequests((prev) => [
@@ -61,17 +84,7 @@ export function RecommendationRequestPageClient({
 				setIsSubmitting(false);
 				return;
 			}
-			setRequests((prev) => [
-				{
-					id: -Date.now(),
-					message: trimmed,
-					status: "PENDING",
-					createdAt: new Date(),
-					fulfilledListId: null,
-					responseNote: null,
-				},
-				...prev,
-			]);
+			setRequests((prev) => [result.created, ...prev]);
 			setMessage("");
 		} catch {
 			setError(dict.recommendationRequest.submitFailed);
@@ -81,6 +94,62 @@ export function RecommendationRequestPageClient({
 		setIsSubmitting(false);
 	}
 
+	// Shared by Save and Withdraw: both fail the same way if the admin got there first.
+	async function changePending(
+		action: () => Promise<{ error: "notPending" } | undefined>,
+		onDone: () => void,
+		failure: string,
+	) {
+		setIsChanging(true);
+		try {
+			const result = await action();
+			if (result?.error === "notPending") {
+				showError(dict.recommendationRequest.noLongerPending);
+				setDraft(null);
+				setConfirmingWithdraw(false);
+				router.refresh();
+				return;
+			}
+			onDone();
+		} catch {
+			showError(failure);
+		} finally {
+			setIsChanging(false);
+		}
+	}
+
+	function handleSave(request: MyRecommendationRequest) {
+		const trimmed = draft?.trim();
+		if (!trimmed) return;
+		void changePending(
+			() => updateMyRecommendationRequest(request.id, trimmed),
+			() => {
+				setRequests((prev) =>
+					prev.map((r) =>
+						r.id === request.id ? { ...r, message: trimmed } : r,
+					),
+				);
+				setDraft(null);
+			},
+			dict.recommendationRequest.editFailed,
+		);
+	}
+
+	function handleWithdraw(request: MyRecommendationRequest) {
+		void changePending(
+			() => cancelMyRecommendationRequest(request.id),
+			() => {
+				setRequests((prev) =>
+					prev.map((r) =>
+						r.id === request.id ? { ...r, status: "CANCELLED" } : r,
+					),
+				);
+				setConfirmingWithdraw(false);
+			},
+			dict.recommendationRequest.withdrawFailed,
+		);
+	}
+
 	return (
 		<>
 			{pending ? (
@@ -88,7 +157,68 @@ export function RecommendationRequestPageClient({
 					<p className={styles.pending_label}>
 						{dict.account.askForRecommendationPending}
 					</p>
-					<p className={styles.pending_message}>{pending.message}</p>
+					{draft === null ? (
+						<p className={styles.pending_message}>{pending.message}</p>
+					) : (
+						<>
+							<textarea
+								className={styles.textarea}
+								value={draft}
+								onChange={(e) => setDraft(e.target.value)}
+								aria-label={dict.recommendationRequest.messageLabel}
+								maxLength={MAX_REQUEST_MESSAGE_LENGTH}
+								autoFocus
+							/>
+							<CharactersLeft length={draft.length} />
+						</>
+					)}
+					<div className={styles.pending_actions}>
+						{draft !== null ? (
+							<>
+								<Clickable
+									className={styles.small_button}
+									disabled={isChanging || !draft.trim()}
+									onClick={() => handleSave(pending)}>
+									{isChanging
+										? dict.recommendationRequest.saving
+										: dict.common.save}
+								</Clickable>
+								<Clickable
+									className={styles.text_button}
+									onClick={() => setDraft(null)}>
+									{dict.common.cancel}
+								</Clickable>
+							</>
+						) : confirmingWithdraw ? (
+							<>
+								<span>{dict.recommendationRequest.withdrawConfirm}</span>
+								<Clickable
+									className={styles.small_button}
+									disabled={isChanging}
+									onClick={() => handleWithdraw(pending)}>
+									{dict.recommendationRequest.withdrawConfirmYes}
+								</Clickable>
+								<Clickable
+									className={styles.text_button}
+									onClick={() => setConfirmingWithdraw(false)}>
+									{dict.common.cancel}
+								</Clickable>
+							</>
+						) : (
+							<>
+								<Clickable
+									className={styles.small_button}
+									onClick={() => setDraft(pending.message)}>
+									{dict.recommendationRequest.edit}
+								</Clickable>
+								<Clickable
+									className={styles.text_button}
+									onClick={() => setConfirmingWithdraw(true)}>
+									{dict.recommendationRequest.withdraw}
+								</Clickable>
+							</>
+						)}
+					</div>
 				</div>
 			) : (
 				<div className={styles.form}>
@@ -97,8 +227,11 @@ export function RecommendationRequestPageClient({
 						value={message}
 						onChange={(e) => setMessage(e.target.value)}
 						// placeholder={dict.recommendationRequest.messagePlaceholder}
+						aria-label={dict.recommendationRequest.messageLabel}
+						maxLength={MAX_REQUEST_MESSAGE_LENGTH}
 						autoFocus
 					/>
+					<CharactersLeft length={message.length} />
 					{error && <div className={styles.error}>{error}</div>}
 					<Clickable
 						className={styles.submit_button}

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
+import { loginHref } from "@/lib/auth/return-to";
 import { Link } from "@/components/ui/link";
 import { auth } from "@/auth";
 import { getMyRecommendationRequests } from "@/components/recommendations/recommendation-request-actions";
@@ -14,7 +15,8 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function RecommendationRequestPage() {
 	const session = await auth();
-	if (!session?.user?.id) redirect("/login");
+	if (!session?.user?.id)
+		redirect(loginHref("/account/recommendation-request"));
 
 	const [requests, dict] = await Promise.all([
 		getMyRecommendationRequests(),

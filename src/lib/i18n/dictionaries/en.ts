@@ -221,6 +221,9 @@ export const en = {
 			runtime: "Runtime",
 			genres: "Genres",
 			difficulty: "Difficulty",
+			hideSeen: "Hide what I've seen",
+			// First of the media-type tabs on the watchlist and Seen pages.
+			allTypes: "All",
 			clearFilters: "Clear filters",
 			noMatches: "No media matches the current filter.",
 			difficultyLevels: { easy: "Easy", medium: "Medium", hard: "Hard" },
@@ -229,6 +232,9 @@ export const en = {
 			rating: "Rating",
 			releaseDate: "Release date",
 			watchedDate: "Watch date",
+			title: "Title",
+			dateAdded: "Date added",
+			dateSeen: "Date seen",
 		},
 		selection: {
 			select: "Select multiple",
@@ -402,6 +408,16 @@ export const en = {
 		addToWatchlist: "Add to watchlist",
 		removeFromWatchlist: (title: string) => `Remove ${title} from watchlist`,
 	},
+	// /seen: everything the user has marked as seen.
+	seen: {
+		title: "Seen",
+		backToAccount: "← Account",
+		empty: "Nothing marked as seen yet — use the eye button on any title.",
+		unmark: (title: string) => `Unmark ${title} as seen`,
+		// Account page card linking to /seen.
+		cardTitle: "Seen",
+		cardCount: (n: number) => (n === 1 ? "1 title" : `${n} titles`),
+	},
 	unsubscribed: {
 		title: "You're unsubscribed",
 		titleInvalid: "Link invalid or expired",
@@ -463,6 +479,19 @@ export const en = {
 		viewList: "View list →",
 		// Label above the admin's optional note on a dismissed request.
 		replyLabel: "Reply",
+		// Screen-reader label for the request text box (it has no visible label).
+		messageLabel: "What you're in the mood for",
+		charactersLeft: (n: number) => `${n} characters left`,
+		edit: "Edit",
+		saving: "Saving…",
+		editFailed: "Couldn't save your changes. Try again.",
+		withdraw: "Withdraw request",
+		withdrawConfirm: "Withdraw this request?",
+		withdrawConfirmYes: "Withdraw",
+		withdrawFailed: "Couldn't withdraw the request. Try again.",
+		// Shown when the request was handled while the user was editing or withdrawing it.
+		noLongerPending: "This request has already been handled.",
+		statusCancelled: "Withdrawn",
 	},
 	// Browser-tab titles for pages whose <h1> isn't already a dictionary string.
 	pageTitles: {

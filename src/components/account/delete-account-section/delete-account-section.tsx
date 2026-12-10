@@ -94,6 +94,7 @@ export function DeleteAccountSection({ hasPassword }: Props) {
 								<input
 									className={styles.input}
 									type="password"
+									autoComplete="current-password"
 									value={password}
 									onChange={(e) => setPassword(e.target.value)}
 								/>

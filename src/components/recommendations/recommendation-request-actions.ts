@@ -5,6 +5,8 @@ import { db } from "@/server/db/client";
 import { requireAdmin } from "@/lib/auth/require-admin";
 import { sendRecommendationRequestAlert } from "@/server/email/send-recommendation-request-alert";
 import type { RecommendationRequestStatus } from "@prisma/client";
+// The form enforces the same limit, so this only trips on crafted requests.
+import { MAX_REQUEST_MESSAGE_LENGTH } from "./recommendation-request-limits";
 
 async function requireUserId(): Promise<string> {
 	const session = await auth();
@@ -33,21 +35,27 @@ const MY_REQUEST_SELECT = {
 
 const MAX_NOTE_LENGTH = 1000;
 
+function cleanMessage(message: string): string {
+	const trimmed = String(message ?? "").trim();
+	if (!trimmed) throw new Error("Message is required");
+	if (trimmed.length > MAX_REQUEST_MESSAGE_LENGTH)
+		throw new Error("Message is too long");
+	return trimmed;
+}
+
 // Returned, not thrown: production builds mask thrown server action messages.
 // Carries the existing request so the page can show it in place of the form.
-export type CreateRecommendationRequestError = {
-	error: "alreadyPending";
-	pending: MyRecommendationRequest;
-};
+export type CreateRecommendationRequestResult =
+	| { error: "alreadyPending"; pending: MyRecommendationRequest }
+	| { created: MyRecommendationRequest };
 
 // One PENDING request per user at a time; app-level check, not a DB
 // constraint — a race is harmless at this app's scale.
 export async function createRecommendationRequest(
 	message: string,
-): Promise<CreateRecommendationRequestError | undefined> {
+): Promise<CreateRecommendationRequestResult> {
 	const userId = await requireUserId();
-	const trimmed = message.trim();
-	if (!trimmed) throw new Error("Message is required");
+	const trimmed = cleanMessage(message);
 
 	const existingPending = await db.recommendationRequest.findFirst({
 		where: { userId, status: "PENDING" },
@@ -58,6 +66,7 @@ export async function createRecommendationRequest(
 
 	const request = await db.recommendationRequest.create({
 		data: { userId, message: trimmed },
+		select: MY_REQUEST_SELECT,
 	});
 
 	// Best-effort — a failed alert email shouldn't fail the user's submission.
@@ -68,7 +77,7 @@ export async function createRecommendationRequest(
 	}
 
 	revalidatePath("/account/recommendation-request");
-	return undefined;
+	return { created: request };
 }
 
 export async function getMyRecommendationRequests(): Promise<
@@ -80,6 +89,37 @@ export async function getMyRecommendationRequests(): Promise<
 		orderBy: { createdAt: "desc" },
 		select: MY_REQUEST_SELECT,
 	});
+}
+
+// Returned when the admin resolved the request while the user was editing it.
+export type MyRequestChangeResult = { error: "notPending" } | undefined;
+
+export async function updateMyRecommendationRequest(
+	id: number,
+	message: string,
+): Promise<MyRequestChangeResult> {
+	const userId = await requireUserId();
+	const { count } = await db.recommendationRequest.updateMany({
+		where: { id, userId, status: "PENDING" },
+		data: { message: cleanMessage(message) },
+	});
+	if (count === 0) return { error: "notPending" };
+	revalidatePath("/admin/recommendation-requests");
+	return undefined;
+}
+
+export async function cancelMyRecommendationRequest(
+	id: number,
+): Promise<MyRequestChangeResult> {
+	const userId = await requireUserId();
+	const { count } = await db.recommendationRequest.updateMany({
+		where: { id, userId, status: "PENDING" },
+		data: { status: "CANCELLED", resolvedAt: new Date() },
+	});
+	if (count === 0) return { error: "notPending" };
+	revalidatePath("/admin/recommendation-requests");
+	revalidatePath("/account/recommendation-request");
+	return undefined;
 }
 
 export type AdminRecommendationRequest = {

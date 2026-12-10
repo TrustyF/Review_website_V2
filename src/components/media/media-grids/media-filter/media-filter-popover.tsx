@@ -1,5 +1,6 @@
 "use client";
 import { useMemo, useRef, useState } from "react";
+import { useSession } from "next-auth/react";
 import { Filter } from "lucide-react";
 import { MediaCardRecord } from "@/components/media/types";
 import {
@@ -22,6 +23,8 @@ type Props = {
 	media: MediaCardRecord[];
 	filter: MediaFilterState;
 	onChange: (next: MediaFilterState) => void;
+	// Off where it can't help (the Seen and Watchlist pages); otherwise shown to signed-in viewers.
+	allowHideSeen?: boolean | undefined;
 };
 
 // Rating scale matches the review editor's rating input — 0-10, half-point steps.
@@ -44,8 +47,15 @@ function formatRuntimeLabel(value: number): string {
 }
 
 // Generic filter trigger + popover for any media grid; the caller owns filter state and applies matchesMediaFilter itself.
-export function MediaFilterPopover({ media, filter, onChange }: Props) {
+export function MediaFilterPopover({
+	media,
+	filter,
+	onChange,
+	allowHideSeen = true,
+}: Props) {
 	const dict = useDictionary();
+	const { status } = useSession();
+	const showHideSeen = allowHideSeen && status === "authenticated";
 	const [isOpen, setIsOpen] = useState(false);
 	const containerRef = useRef<HTMLDivElement>(null);
 
@@ -60,7 +70,8 @@ export function MediaFilterPopover({ media, filter, onChange }: Props) {
 		(filter.maxRating != null ? 1 : 0) +
 		(filter.minRuntime != null ? 1 : 0) +
 		(filter.maxRuntime != null ? 1 : 0) +
-		filter.includedDifficulties.size;
+		filter.includedDifficulties.size +
+		(filter.hideSeen ? 1 : 0);
 
 	function toggleGenre(genre: string) {
 		const next = new Set(filter.includedGenres);
@@ -94,6 +105,21 @@ export function MediaFilterPopover({ media, filter, onChange }: Props) {
 			</Hitbox>
 			{isOpen && (
 				<div className={styles.popover}>
+					{showHideSeen && (
+						<div className={styles.section}>
+							<label className={styles.label}>
+								<input
+									type="checkbox"
+									checked={filter.hideSeen}
+									onChange={(e) =>
+										onChange({ ...filter, hideSeen: e.target.checked })
+									}
+								/>
+								{dict.media.filter.hideSeen}
+							</label>
+						</div>
+					)}
+
 					{availableFields.has("rating") && (
 						<div className={styles.section}>
 							<div className={styles.section_title}>

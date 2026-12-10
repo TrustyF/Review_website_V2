@@ -2,6 +2,8 @@ enum RecommendationRequestStatus {
   PENDING
   FULFILLED
   DISMISSED
+  // Withdrawn by the requester before it was handled.
+  CANCELLED
 }
 
 // A user asking the admin for a recommendation, with a free-text message

@@ -4,24 +4,13 @@ import { signIn } from "next-auth/react";
 import { useSearchParams } from "next/navigation";
 import { Link } from "@/components/ui/link";
 import { useDictionary } from "@/lib/i18n/i18n-context";
+import { safeReturnPath, signupHref } from "@/lib/auth/return-to";
 import styles from "./login-page.module.sass";
-
-// Same-origin paths only: blocks open redirects and javascript: URLs.
-function safeCallbackUrl(raw: string | null): string {
-	if (
-		!raw ||
-		!raw.startsWith("/") ||
-		raw.startsWith("//") ||
-		raw.startsWith("/\\")
-	)
-		return "/";
-	return raw;
-}
 
 export function LoginPage() {
 	const dict = useDictionary();
 	const searchParams = useSearchParams();
-	const callbackUrl = safeCallbackUrl(searchParams.get("callbackUrl"));
+	const callbackUrl = safeReturnPath(searchParams.get("callbackUrl")) ?? "/";
 
 	const [email, setEmail] = useState("");
 	const [password, setPassword] = useState("");
@@ -65,6 +54,8 @@ export function LoginPage() {
 					<input
 						className={styles.input}
 						type="email"
+						name="email"
+						autoComplete="username"
 						value={email}
 						onChange={(e) => setEmail(e.target.value)}
 						required
@@ -76,6 +67,8 @@ export function LoginPage() {
 					<input
 						className={styles.input}
 						type="password"
+						name="password"
+						autoComplete="current-password"
 						value={password}
 						onChange={(e) => setPassword(e.target.value)}
 						required
@@ -89,7 +82,7 @@ export function LoginPage() {
 					{isSubmitting ? dict.auth.signingIn : dict.auth.signIn}
 				</button>
 			</form>
-			<Link href="/signup" className={styles.switch_link}>
+			<Link href={signupHref(callbackUrl)} className={styles.switch_link}>
 				{dict.auth.needAccount}
 			</Link>
 		</div>

@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
+import { loginHref } from "@/lib/auth/return-to";
 import { Link } from "@/components/ui/link";
-import { LayoutGrid, MailPlus, Settings } from "lucide-react";
+import { Eye, LayoutGrid, MailPlus, Settings } from "lucide-react";
 import { auth } from "@/auth";
 import { db } from "@/server/db/client";
 import { toMediaRecord } from "@/components/media/types";
@@ -24,7 +25,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function AccountPage() {
 	const session = await auth();
-	if (!session?.user?.id) redirect("/login");
+	if (!session?.user?.id) redirect(loginHref("/account"));
 	const [dict, locale] = await Promise.all([getDictionary(), getLocale()]);
 
 	// image/username read from DB (not session) since avatar/settings updates write DB directly without refreshing the JWT.
@@ -32,7 +33,7 @@ export default async function AccountPage() {
 		where: { id: session.user.id },
 		select: { image: true, username: true },
 	});
-	if (!user) redirect("/login");
+	if (!user) redirect(loginHref("/account"));
 
 	const heading = displayName({
 		username: user.username,
@@ -57,6 +58,9 @@ export default async function AccountPage() {
 				},
 			},
 		},
+	});
+	const seenCount = await db.watchedItem.count({
+		where: { userId: session.user.id, media: { isDeleted: false } },
 	});
 	const watchlistMedia = watchlistItems
 		.filter((item) => !item.media.isDeleted)
@@ -173,6 +177,15 @@ export default async function AccountPage() {
 						)}
 					</Link>
 				</Tip>
+				<Link href="/seen" className={styles.seen}>
+					<span className={styles.section_title}>
+						<Eye size={18} className={styles.section_icon} />
+						{dict.seen.cardTitle}
+					</span>
+					<span className={styles.seen_count}>
+						{dict.seen.cardCount(seenCount)} →
+					</span>
+				</Link>
 			</div>
 
 			<div className={styles.sign_out}>

@@ -1,0 +1,36 @@
+@use "@/app/styles/variables" as *
+
+.wrapper
+  @include content-wrapper
+  margin: 0 auto 2rem auto
+  display: flex
+  flex-flow: column
+  gap: 1.5rem
+
+.back_link
+  color: var(--accent1)
+  font-size: 0.85rem
+  align-self: flex-start
+
+.empty
+  @include empty-text
+
+// Same corner badge as the watchlist's; flex-centred since Clickable is a div, not a button.
+.remove_button
+  position: absolute
+  top: 0.25rem
+  right: 0.25rem
+  width: 1.4rem
+  height: 1.4rem
+  border-radius: 50%
+  border: none
+  background: var(--overlay-scrim)
+  color: var(--foreground)
+  font-size: 1rem
+  line-height: 1
+  display: flex
+  align-items: center
+  justify-content: center
+  cursor: pointer
+  opacity: 0
+  visibility: hidden

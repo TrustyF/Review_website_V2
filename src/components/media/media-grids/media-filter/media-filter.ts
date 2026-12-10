@@ -10,6 +10,8 @@ export type MediaFilterState = {
 	maxRuntime: number | null;
 	// Same whitelist idea as includedGenres, over Review.difficulty's 0/1/2 domain.
 	includedDifficulties: Set<number>;
+	// Signed-in only: drops whatever the viewer has marked as seen.
+	hideSeen: boolean;
 };
 
 export const EMPTY_MEDIA_FILTER: MediaFilterState = {
@@ -19,6 +21,7 @@ export const EMPTY_MEDIA_FILTER: MediaFilterState = {
 	minRuntime: null,
 	maxRuntime: null,
 	includedDifficulties: new Set(),
+	hideSeen: false,
 };
 
 // Fixed three-option list, unlike genres, so no collectDifficulties() derivation is needed.
@@ -38,7 +41,8 @@ export function isFilterActive(filter: MediaFilterState): boolean {
 		filter.maxRating != null ||
 		filter.minRuntime != null ||
 		filter.maxRuntime != null ||
-		filter.includedDifficulties.size > 0
+		filter.includedDifficulties.size > 0 ||
+		filter.hideSeen
 	);
 }
 
@@ -53,7 +57,10 @@ function getRuntimeMinutes(media: MediaCardRecord): number | null {
 export function matchesMediaFilter(
 	media: MediaCardRecord,
 	filter: MediaFilterState,
+	seenIds?: ReadonlySet<number>,
 ): boolean {
+	if (filter.hideSeen && seenIds?.has(media.id)) return false;
+
 	if (
 		filter.includedGenres.size > 0 &&
 		!media.genres.some((genre) => filter.includedGenres.has(genre))
@@ -136,6 +143,7 @@ export function mediaFilterFromSearchParams(
 		includedDifficulties: new Set(
 			difficulties ? difficulties.split(",").map(Number) : [],
 		),
+		hideSeen: params.get("unseen") === "1",
 	};
 }
 
@@ -166,4 +174,6 @@ export function applyMediaFilterToSearchParams(
 	} else {
 		params.delete("difficulties");
 	}
+	if (filter.hideSeen) params.set("unseen", "1");
+	else params.delete("unseen");
 }

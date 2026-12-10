@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 import { MediaRecord } from "@/components/media/types";
-import { LazyMediaGrid } from "@/components/media/media-grids/lazy-media-grid/lazy-media-grid";
+import { PersonalMediaGrid } from "@/components/media/media-grids/personal-media-grid/personal-media-grid";
 import { MediaCardDisplayProvider } from "@/components/media/media-card-display-context";
 import { removeFromWatchlist } from "@/components/watchlist/watchlist-actions";
 import { useDictionary } from "@/lib/i18n/i18n-context";
@@ -30,8 +30,9 @@ export function WatchlistGrid({ media }: Props) {
 
 	return (
 		<MediaCardDisplayProvider showWatchlistPill={false}>
-			<LazyMediaGrid
-				items={media}
+			<PersonalMediaGrid
+				media={media}
+				addedLabel={dict.media.sort.dateAdded}
 				renderOverlay={(item) => (
 					<button
 						type="button"

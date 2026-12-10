@@ -1,13 +1,17 @@
 "use client";
 import { FormEvent, useState } from "react";
 import { signIn } from "next-auth/react";
+import { useSearchParams } from "next/navigation";
 import { Link } from "@/components/ui/link";
 import { signUp } from "@/components/auth/auth-actions";
 import { useDictionary } from "@/lib/i18n/i18n-context";
+import { loginHref, safeReturnPath } from "@/lib/auth/return-to";
 import styles from "./signup-page.module.sass";
 
 export function SignupPage() {
 	const dict = useDictionary();
+	// Where they were headed before signing up; onboarding sends them there at the end.
+	const returnTo = safeReturnPath(useSearchParams().get("callbackUrl"));
 	const [name, setName] = useState("");
 	const [email, setEmail] = useState("");
 	const [password, setPassword] = useState("");
@@ -28,8 +32,9 @@ export function SignupPage() {
 			// Signs in immediately (see auth-actions.ts's note) so they don't bounce to /login.
 			await signIn("credentials", { email, password, redirect: false });
 			// Hard navigation, not router.push/refresh — see login-page.tsx's comment.
-			// eslint-disable-next-line @next/next/no-location-assign-relative-destination
-			window.location.href = "/onboarding";
+			window.location.href = returnTo
+				? `/onboarding?next=${encodeURIComponent(returnTo)}`
+				: "/onboarding";
 		} catch (err) {
 			console.error(err);
 			setError(dict.auth.signupFailed);
@@ -46,6 +51,8 @@ export function SignupPage() {
 					<input
 						className={styles.input}
 						type="text"
+						name="name"
+						autoComplete="name"
 						value={name}
 						onChange={(e) => setName(e.target.value)}
 						autoFocus
@@ -56,6 +63,8 @@ export function SignupPage() {
 					<input
 						className={styles.input}
 						type="email"
+						name="email"
+						autoComplete="email"
 						value={email}
 						onChange={(e) => setEmail(e.target.value)}
 						required
@@ -66,6 +75,8 @@ export function SignupPage() {
 					<input
 						className={styles.input}
 						type="password"
+						name="new-password"
+						autoComplete="new-password"
 						value={password}
 						onChange={(e) => setPassword(e.target.value)}
 						required
@@ -82,7 +93,7 @@ export function SignupPage() {
 						: dict.auth.createAccountButton}
 				</button>
 			</form>
-			<Link href="/login" className={styles.switch_link}>
+			<Link href={loginHref(returnTo)} className={styles.switch_link}>
 				{dict.auth.haveAccount}
 			</Link>
 		</div>

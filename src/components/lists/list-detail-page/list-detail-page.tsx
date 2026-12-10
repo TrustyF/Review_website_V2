@@ -1,4 +1,5 @@
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
+import { loginHref } from "@/lib/auth/return-to";
 import { auth } from "@/auth";
 import { db } from "@/server/db/client";
 import { toMediaRecord } from "@/components/media/types";
@@ -63,8 +64,10 @@ export async function ListDetailPage({ id }: Props) {
 			? (list.descriptionFr ?? list.description)
 			: list.description;
 
-	// A recommendation list is only visible to its recipient and admins; notFound() (not a login redirect) so a probing visitor can't tell "no such list" from "not yours."
+	// A recommendation list is only visible to its recipient and admins. Signed-out visitors
+	// (e.g. from the email link) are sent to sign in; a signed-in non-recipient gets a 404.
 	if (list.targetUserId) {
+		if (!session?.user) redirect(loginHref(`/lists/${id}`));
 		const isRecipient = session?.user?.id === list.targetUserId;
 		if (!isRecipient && !isAdmin) notFound();
 		// Empty = still being put together; the first item announces it to the recipient.

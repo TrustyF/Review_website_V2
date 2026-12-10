@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
+import { loginHref } from "@/lib/auth/return-to";
 import { Link } from "@/components/ui/link";
 import { auth } from "@/auth";
 import { db } from "@/server/db/client";
@@ -15,7 +16,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function AccountSettingsPage() {
 	const session = await auth();
-	if (!session?.user?.id) redirect("/login");
+	if (!session?.user?.id) redirect(loginHref("/account/settings"));
 
 	// Reads from DB, not session, since updateAccountSettings writes DB directly without refreshing the JWT.
 	const [user, dict] = await Promise.all([
@@ -32,7 +33,7 @@ export default async function AccountSettingsPage() {
 		}),
 		getDictionary(),
 	]);
-	if (!user) redirect("/login");
+	if (!user) redirect(loginHref("/account/settings"));
 
 	return (
 		<div className={styles.wrapper}>

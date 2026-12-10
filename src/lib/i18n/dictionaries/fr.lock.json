@@ -643,6 +643,10 @@
 		"en": "78272e467beaf02f",
 		"fr": "872ff3ee472731e4"
 	},
+	"media.filter.allTypes": {
+		"en": "663175a9c461a96d",
+		"fr": "9879f5c3c7405d9b"
+	},
 	"media.filter.clearFilters": {
 		"en": "cac110655a27b59a",
 		"fr": "8eeb3e5f1cb983bd"
@@ -666,6 +670,10 @@
 	"media.filter.genres": {
 		"en": "a121d04a1c8ae0a3",
 		"fr": "a121d04a1c8ae0a3"
+	},
+	"media.filter.hideSeen": {
+		"en": "0958ad0eede65d9e",
+		"fr": "fb545f466b11ebe4"
 	},
 	"media.filter.noMatches": {
 		"en": "0c244ea46ec81a38",
@@ -767,6 +775,14 @@
 		"en": "02bd34029ba020ff",
 		"fr": "52810c6f70b7cbe8"
 	},
+	"media.sort.dateAdded": {
+		"en": "de5e56e86db05740",
+		"fr": "b174ba682abc1133"
+	},
+	"media.sort.dateSeen": {
+		"en": "74723711b4967c7a",
+		"fr": "265603b9ed16a2ae"
+	},
 	"media.sort.rating": {
 		"en": "dc8880b9272dc093",
 		"fr": "a267073a51431756"
@@ -774,6 +790,10 @@
 	"media.sort.releaseDate": {
 		"en": "05bbbb0c58769ba3",
 		"fr": "2a66893fbb4933f9"
+	},
+	"media.sort.title": {
+		"en": "4be9d4f1daabdb03",
+		"fr": "5d579435980ea584"
 	},
 	"media.sort.watchedDate": {
 		"en": "5b3dbad22fe320ee",
@@ -1443,6 +1463,18 @@
 		"en": "03c750790b255f52",
 		"fr": "aa51ad901a2c6c0f"
 	},
+	"recommendationRequest.charactersLeft": {
+		"en": "260c63272f203272",
+		"fr": "718a274b6280d234"
+	},
+	"recommendationRequest.edit": {
+		"en": "f7e6729d30cf78fb",
+		"fr": "919b2137ead192c9"
+	},
+	"recommendationRequest.editFailed": {
+		"en": "030c478ef225f9d0",
+		"fr": "056e23d34ce7b69e"
+	},
 	"recommendationRequest.historyEmpty": {
 		"en": "ea0a61881be60800",
 		"fr": "ddf1fa93fd55a21b"
@@ -1451,13 +1483,29 @@
 		"en": "d5f5d8215a946254",
 		"fr": "7b42029a4cc95ca8"
 	},
+	"recommendationRequest.messageLabel": {
+		"en": "f9da2ebffccf9792",
+		"fr": "12103f96aab9b780"
+	},
 	"recommendationRequest.messagePlaceholder": {
 		"en": "8f7f62d5c6855126",
 		"fr": "63167ccd4acf2ab1"
 	},
+	"recommendationRequest.noLongerPending": {
+		"en": "fe3755e9739b2f0a",
+		"fr": "3b2126fb4772496c"
+	},
 	"recommendationRequest.replyLabel": {
 		"en": "5601c71a3668000f",
 		"fr": "804e3ba8c6f58f24"
+	},
+	"recommendationRequest.saving": {
+		"en": "4e65400e023b52a3",
+		"fr": "2593f8e3e6148cce"
+	},
+	"recommendationRequest.statusCancelled": {
+		"en": "a7b163a81097f1cc",
+		"fr": "29d3d5f696368a5d"
 	},
 	"recommendationRequest.statusDismissed": {
 		"en": "143ad1c67d9aef3f",
@@ -1495,6 +1543,22 @@
 		"en": "2b8f4106001bb336",
 		"fr": "013161cecf14fd74"
 	},
+	"recommendationRequest.withdraw": {
+		"en": "2ef287bc4e9a71b3",
+		"fr": "3c1e70cb4f124f7c"
+	},
+	"recommendationRequest.withdrawConfirm": {
+		"en": "79066d7c0ff9b8ca",
+		"fr": "992e5814206a9984"
+	},
+	"recommendationRequest.withdrawConfirmYes": {
+		"en": "be45fe4becb48f8a",
+		"fr": "21b75daac1cc0345"
+	},
+	"recommendationRequest.withdrawFailed": {
+		"en": "ab50782be748aeed",
+		"fr": "4f62abc64cd79568"
+	},
 	"searchPage.noMatches": {
 		"en": "7f0d177caf14a51a",
 		"fr": "5d62b1ad2e678f7d"
@@ -1510,6 +1574,30 @@
 	"searchPage.titlesSection": {
 		"en": "a66f185dbbfbb29a",
 		"fr": "d8ad69109d5626e3"
+	},
+	"seen.backToAccount": {
+		"en": "03c750790b255f52",
+		"fr": "aa51ad901a2c6c0f"
+	},
+	"seen.cardCount": {
+		"en": "70b63dc8f53026ad",
+		"fr": "04ecd3908b255dec"
+	},
+	"seen.cardTitle": {
+		"en": "4b5c220e61d3b975",
+		"fr": "6517ee0b0e5c5bc2"
+	},
+	"seen.empty": {
+		"en": "900ddfe3273c1806",
+		"fr": "efde1858f914cf3c"
+	},
+	"seen.title": {
+		"en": "4b5c220e61d3b975",
+		"fr": "6517ee0b0e5c5bc2"
+	},
+	"seen.unmark": {
+		"en": "c517ff316093dd90",
+		"fr": "7bca45549b388c90"
 	},
 	"stats.mediaByDecade.tick": {
 		"en": "e2672c2f154efdd1",

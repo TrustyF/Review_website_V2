@@ -138,3 +138,22 @@
 // Last thing on the page, kept apart from the cards above.
 .sign_out
   align-self: flex-end
+
+// Slim full-width row under the two cards, linking to /seen.
+.seen
+  grid-column: 1 / -1
+  display: flex
+  align-items: center
+  justify-content: space-between
+  gap: 1rem
+  padding: 0.9rem 1.2rem
+  border: 1px solid var(--surface-border)
+  border-radius: 0.5rem
+  transition: border-color 0.15s ease
+
+  &:hover
+    border-color: var(--accent2)
+
+.seen_count
+  color: var(--accent1)
+  font-size: 0.9rem

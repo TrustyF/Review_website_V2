@@ -223,6 +223,8 @@ export const fr = {
 			runtime: "Durée",
 			genres: "Genres",
 			difficulty: "Difficulté",
+			hideSeen: "Masquer ce que j'ai vu",
+			allTypes: "Tous",
 			clearFilters: "Effacer les filtres",
 			noMatches: "Aucun média ne correspond au filtre actuel.",
 			difficultyLevels: {
@@ -235,6 +237,9 @@ export const fr = {
 			rating: "Note",
 			releaseDate: "Date de sortie",
 			watchedDate: "Date de visionnage",
+			title: "Titre",
+			dateAdded: "Date d'ajout",
+			dateSeen: "Vu le",
 		},
 		selection: {
 			select: "Sélection multiple",
@@ -410,6 +415,15 @@ export const fr = {
 		removeFromWatchlist: (title: string) =>
 			`Retirer ${title} de la liste à voir`,
 	},
+	seen: {
+		title: "Vus",
+		backToAccount: "← Compte",
+		empty:
+			"Rien n'est encore marqué comme vu — utilisez le bouton en forme d'œil sur n'importe quel titre.",
+		unmark: (title: string) => `Marquer ${title} comme non vu`,
+		cardTitle: "Vus",
+		cardCount: (n: number) => (n === 1 ? "1 titre" : `${n} titres`),
+	},
 	unsubscribed: {
 		title: "Désinscription effectuée",
 		titleInvalid: "Lien invalide ou expiré",
@@ -472,6 +486,18 @@ export const fr = {
 		statusDismissed: "Écartée",
 		viewList: "Voir la liste →",
 		replyLabel: "Réponse",
+		messageLabel: "Ce qui vous ferait envie",
+		charactersLeft: (n: number) =>
+			`${n} ${n > 1 ? "caractères restants" : "caractère restant"}`,
+		edit: "Modifier",
+		saving: "Enregistrement…",
+		editFailed: "Impossible d'enregistrer vos modifications. Réessayez.",
+		withdraw: "Retirer la demande",
+		withdrawConfirm: "Retirer cette demande ?",
+		withdrawConfirmYes: "Retirer",
+		withdrawFailed: "Impossible de retirer la demande. Réessayez.",
+		noLongerPending: "Cette demande a déjà été traitée.",
+		statusCancelled: "Retirée",
 	},
 	pageTitles: {
 		account: "Compte",

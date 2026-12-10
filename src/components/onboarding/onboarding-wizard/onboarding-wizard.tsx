@@ -30,6 +30,8 @@ type Props = {
 	};
 	avatarGroups: AvatarGroup[];
 	initialStep: number;
+	// Page they were headed to before signing up; Finish goes there instead of /account.
+	returnTo: string | null;
 };
 
 type StepAction = { label: string; onClick: () => void; disabled?: boolean };
@@ -86,6 +88,7 @@ export function OnboardingWizard({
 	initial,
 	avatarGroups,
 	initialStep,
+	returnTo,
 }: Props) {
 	const contextDict = useDictionary();
 	const router = useRouter();
@@ -106,8 +109,15 @@ export function OnboardingWizard({
 		return () => window.removeEventListener("popstate", onPopState);
 	}, []);
 
+	// Keeps ?next= (the return address) in the URL across steps and refreshes.
+	function stepUrl(n: number): string {
+		return returnTo
+			? `?step=${n}&next=${encodeURIComponent(returnTo)}`
+			: `?step=${n}`;
+	}
+
 	function goForward(next: number) {
-		window.history.pushState(null, "", `?step=${next}`);
+		window.history.pushState(null, "", stepUrl(next));
 		setStep(next);
 	}
 
@@ -118,7 +128,7 @@ export function OnboardingWizard({
 		}
 		// Landed directly on a later step (e.g. refresh) — no earlier entry to pop.
 		const prev = step - 1;
-		window.history.replaceState(null, "", `?step=${prev}`);
+		window.history.replaceState(null, "", stepUrl(prev));
 		entryStepRef.current = prev;
 		setStep(prev);
 	}
@@ -329,7 +339,7 @@ export function OnboardingWizard({
 					leftAction={{ label: dict.common.back, onClick: goBack }}
 					rightAction={{
 						label: dict.onboarding.finish,
-						onClick: () => router.push("/account"),
+						onClick: () => router.push(returnTo ?? "/account"),
 					}}>
 					{/* Same stroke handling as the navbar, so lucide and custom icons match. */}
 					<LucideProvider strokeWidth={1.5} absoluteStrokeWidth>

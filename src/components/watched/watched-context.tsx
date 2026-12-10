@@ -23,6 +23,8 @@ type WatchedContextValue = {
 	// False until the first fetch lands; callers fall back to server-rendered state meanwhile.
 	ready: boolean;
 	isWatched: (mediaId: number) => boolean;
+	// Same data as isWatched, for filters that need the whole set (e.g. "hide what I've seen").
+	watchedIds: ReadonlySet<number>;
 	toggle: (mediaId: number) => void;
 	// Adds only (never removes); resolves once saved, rejects (after reverting) on failure.
 	markMany: (mediaIds: number[]) => Promise<void>;
@@ -137,7 +139,14 @@ export function WatchedProvider({ children }: { children: ReactNode }) {
 
 	return (
 		<WatchedContext.Provider
-			value={{ ready, isWatched, toggle, markMany, unmarkMany }}>
+			value={{
+				ready,
+				isWatched,
+				watchedIds: mediaIds,
+				toggle,
+				markMany,
+				unmarkMany,
+			}}>
 			{children}
 		</WatchedContext.Provider>
 	);

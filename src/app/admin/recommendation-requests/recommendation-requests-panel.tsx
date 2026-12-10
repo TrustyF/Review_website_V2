@@ -19,6 +19,13 @@ const DateFormatter = listDateFormatterFor("en");
 
 type Tab = "PENDING" | "ALL";
 
+const RESOLVED_LABEL: Record<AdminRecommendationRequest["status"], string> = {
+	PENDING: "Pending",
+	FULFILLED: "Fulfilled",
+	DISMISSED: "Dismissed",
+	CANCELLED: "Withdrawn by user",
+};
+
 export function RecommendationRequestsPanel({
 	initialRequests,
 }: {
@@ -235,9 +242,7 @@ export function RecommendationRequestsPanel({
 								{request.status !== "PENDING" && (
 									<div className={styles.resolved}>
 										<span className={styles.status_label}>
-											{request.status === "FULFILLED"
-												? "Fulfilled"
-												: "Dismissed"}
+											{RESOLVED_LABEL[request.status]}
 											{request.status === "FULFILLED" &&
 												request.fulfilledListId && (
 													<>

@@ -6,6 +6,7 @@ import { db } from "@/server/db/client";
 import { getAvatarGroups } from "@/server/avatars/avatar-catalog";
 import { OnboardingWizard } from "@/components/onboarding/onboarding-wizard/onboarding-wizard";
 import { parseOnboardingStep } from "@/components/onboarding/onboarding-step";
+import { loginHref, safeReturnPath } from "@/lib/auth/return-to";
 
 export async function generateMetadata(): Promise<Metadata> {
 	const dict = await getDictionary();
@@ -13,12 +14,12 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 type Props = {
-	searchParams: Promise<{ step?: string }>;
+	searchParams: Promise<{ step?: string; next?: string }>;
 };
 
 export default async function OnboardingPage({ searchParams }: Props) {
 	const session = await auth();
-	if (!session?.user?.id) redirect("/login");
+	if (!session?.user?.id) redirect(loginHref("/onboarding"));
 
 	// Read from DB, not session, since avatar/onboarding actions write DB directly without refreshing the JWT.
 	const user = await db.user.findUnique({
@@ -32,8 +33,9 @@ export default async function OnboardingPage({ searchParams }: Props) {
 			listAddEmailOptIn: true,
 		},
 	});
-	if (!user) redirect("/login");
+	if (!user) redirect(loginHref("/onboarding"));
 
+	const { step, next } = await searchParams;
 	return (
 		<OnboardingWizard
 			initial={{
@@ -45,7 +47,8 @@ export default async function OnboardingPage({ searchParams }: Props) {
 				listAddEmailOptIn: user.listAddEmailOptIn,
 			}}
 			avatarGroups={getAvatarGroups()}
-			initialStep={parseOnboardingStep((await searchParams).step)}
+			initialStep={parseOnboardingStep(step)}
+			returnTo={safeReturnPath(next)}
 		/>
 	);
 }

@@ -4,6 +4,7 @@ import { NotificationBell } from "@/components/notifications/notification-bell";
 import { NavLink } from "@/components/navbar/nav-link";
 import { NavAccountAvatar } from "@/components/navbar/nav-account-avatar";
 import { useDictionary } from "@/lib/i18n/i18n-context";
+import { loginHref } from "@/lib/auth/return-to";
 import barStyle from "./nav-bar.module.sass";
 import style from "./nav-account-menu.module.sass";
 
@@ -32,7 +33,7 @@ export function NavAccountMenu({
 	if (!signedIn) {
 		return (
 			<NavLink
-				href="/login"
+				href={loginHref(pathname)}
 				icon={LogIn}
 				className={style.sign_out_button}
 				pathname={pathname}>

@@ -1,5 +1,5 @@
 "use client";
-import { useRef, useState } from "react";
+import { ReactNode, useRef, useState } from "react";
 import { ArrowUpDown } from "lucide-react";
 import {
 	MediaSortOption,
@@ -11,24 +11,31 @@ import { Hitbox } from "@/components/ui/hitbox";
 import { useDictionary } from "@/lib/i18n/i18n-context";
 import styles from "./media-sort-popover.module.sass";
 
-type Props = {
-	sort: MediaSortOption;
-	onChange: (next: MediaSortOption) => void;
+type SortPopoverOption<T extends string> = {
+	value: T;
+	label: string;
+	icon: ReactNode;
+};
+
+type SortPopoverProps<T extends string> = {
+	sort: T;
+	onChange: (next: T) => void;
+	options: SortPopoverOption<T>[];
+	// The dot on the trigger marks "not this one".
+	defaultValue: T;
 };
 
 // Sibling to MediaFilterPopover, but single-select: no clear affordance or count badge, just a dot marking "not the default".
-export function MediaSortPopover({ sort, onChange }: Props) {
-	const dict = useDictionary();
+export function SortPopover<T extends string>({
+	sort,
+	onChange,
+	options,
+	defaultValue,
+}: SortPopoverProps<T>) {
 	const [isOpen, setIsOpen] = useState(false);
 	const containerRef = useRef<HTMLDivElement>(null);
 
 	useOutsideClick(containerRef, () => setIsOpen(false), { enabled: isOpen });
-
-	const sortLabels: Record<MediaSortOption, string> = {
-		rating: dict.media.sort.rating,
-		releaseDate: dict.media.sort.releaseDate,
-		watchedDate: dict.media.sort.watchedDate,
-	};
 
 	return (
 		<div className={styles.wrapper} ref={containerRef}>
@@ -41,12 +48,12 @@ export function MediaSortPopover({ sort, onChange }: Props) {
 						isOpen ? `${styles.trigger} ${styles.trigger_open}` : styles.trigger
 					}>
 					<ArrowUpDown size={16} />
-					{sort !== "rating" && <span className={styles.active_dot} />}
+					{sort !== defaultValue && <span className={styles.active_dot} />}
 				</div>
 			</Hitbox>
 			{isOpen && (
 				<div className={styles.popover}>
-					{SORT_OPTIONS.map((option) => {
+					{options.map((option) => {
 						function select() {
 							onChange(option.value);
 							setIsOpen(false);
@@ -64,13 +71,40 @@ export function MediaSortPopover({ sort, onChange }: Props) {
 									e.preventDefault();
 									select();
 								}}>
-								<MediaSortIcon option={option.value} />
-								{sortLabels[option.value]}
+								{option.icon}
+								{option.label}
 							</span>
 						);
 					})}
 				</div>
 			)}
 		</div>
+	);
+}
+
+type Props = {
+	sort: MediaSortOption;
+	onChange: (next: MediaSortOption) => void;
+};
+
+// The catalog pages' sort: rating tiers, or grouped by year.
+export function MediaSortPopover({ sort, onChange }: Props) {
+	const dict = useDictionary();
+	const sortLabels: Record<MediaSortOption, string> = {
+		rating: dict.media.sort.rating,
+		releaseDate: dict.media.sort.releaseDate,
+		watchedDate: dict.media.sort.watchedDate,
+	};
+	return (
+		<SortPopover
+			sort={sort}
+			onChange={onChange}
+			defaultValue="rating"
+			options={SORT_OPTIONS.map((option) => ({
+				value: option.value,
+				label: sortLabels[option.value],
+				icon: <MediaSortIcon option={option.value} />,
+			}))}
+		/>
 	);
 }

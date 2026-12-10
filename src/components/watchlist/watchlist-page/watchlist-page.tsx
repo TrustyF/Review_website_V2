@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { loginHref } from "@/lib/auth/return-to";
 import { auth } from "@/auth";
 import { Link } from "@/components/ui/link";
 import { db } from "@/server/db/client";
@@ -7,11 +8,10 @@ import { WatchlistGrid } from "@/components/watchlist/watchlist-grid/watchlist-g
 import { getDictionary } from "@/lib/i18n/get-dictionary";
 import styles from "./watchlist-page.module.sass";
 
-// Same shape as ListDetailPage, but scoped to the signed-in user and always
-// newest-first, so no sortMode/RankedList branch is needed.
+// Same shape as ListDetailPage, but scoped to the signed-in user; newest-first, re-sortable client-side.
 export async function WatchlistPage() {
 	const session = await auth();
-	if (!session?.user) redirect("/login");
+	if (!session?.user) redirect(loginHref("/watchlist"));
 	const dict = await getDictionary();
 
 	const items = await db.watchlistItem.findMany({
