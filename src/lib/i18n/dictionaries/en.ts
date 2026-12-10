@@ -368,8 +368,8 @@ export const en = {
 			`${count} rated ${count === 1 ? "film" : "films"} · ${avg}/10 average`,
 		// Home's per-category suggestion stacks.
 		finder: {
-			title: "What are you in the mood for?",
-			subtitle: "A few of my favorites to start with",
+			title: "Let's get you started",
+			subtitle: "A few of my favorites",
 			type: {
 				MOVIE: "Movies",
 				TVSHOW: "Shows",
@@ -391,6 +391,12 @@ export const en = {
 			outNow: "Out now",
 			tomorrow: "Tomorrow",
 			in: (time: string) => `In ${time}`,
+		},
+		// Home page section pointing to /explore.
+		explorePromo: {
+			title: "Not sure what to watch?",
+			pitch: "A few picks based on your mood",
+			cta: "Find a movie",
 		},
 		forYou: "Picked for you",
 		favoritesSeen: (seen: number, total: number) =>
@@ -431,6 +437,55 @@ export const en = {
 		// Account page card linking to /seen.
 		cardTitle: "Seen",
 		cardCount: (n: number) => (n === 1 ? "1 title" : `${n} titles`),
+	},
+	// /explore: three quick questions, then a few movie suggestions.
+	explore: {
+		metaTitle: "Find a movie",
+		title: "Find a movie",
+		questions: {
+			mood: "What are you in the mood for?",
+			time: "How much time do you have?",
+			effort: "How much effort are you up for?",
+		},
+		moods: {
+			funny: "Funny",
+			feelgood: "Feel-good",
+			thrilling: "Thrilling",
+			scary: "Scary",
+			mindbending: "Mind-bending",
+			epic: "Epic",
+		},
+		times: {
+			short: "A quick one",
+			regular: "A regular evening",
+			long: "All night",
+		},
+		timeHints: {
+			short: "Under 1h40",
+			regular: "1h40 – 2h10",
+			long: "Over 2h10",
+		},
+		// Matches Review.difficulty's Accessible / Requires attention / Experimental levels.
+		efforts: {
+			easy: "Easy watch",
+			medium: "Pay attention",
+			hard: "Challenge me",
+		},
+		effortHints: {
+			easy: "Just enjoy it",
+			medium: "Rewards your focus",
+			hard: "Experimental or demanding",
+		},
+		skip: "Skip",
+		surprise: "Surprise me",
+		startOver: "Start over",
+		picksTitle: "Try one of these",
+		matchCount: (n: number, min: number) =>
+			n === 1
+				? `1 movie fits, rated ${min}+ by me`
+				: `${n} movies fit, all rated ${min}+ by me`,
+		noMatches: "Nothing fits all of that. Try another mood or length.",
+		showFewer: "Show fewer",
 	},
 	unsubscribed: {
 		title: "You're unsubscribed",

@@ -19,6 +19,7 @@ const STATIC_ROUTES = [
 	"/manga",
 	"/reviews",
 	"/stats",
+	"/explore",
 ];
 
 // Keeps the latest date per key — hub pages are as fresh as their newest media.

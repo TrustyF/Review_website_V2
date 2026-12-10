@@ -1,21 +1,13 @@
 "use client";
-import {
-	type CSSProperties,
-	Fragment,
-	type MouseEvent,
-	useState,
-	useTransition,
-} from "react";
+import { type CSSProperties, Fragment, type MouseEvent, useState } from "react";
 import Image from "next/image";
-import { BookMarked, Compass, Gamepad2, Tv } from "lucide-react";
+import { BookMarked, Gamepad2, Heart, Tv } from "lucide-react";
 import { MovieIcon } from "@/components/icons/movie-icon";
 import type { SectionIcon } from "@/components/home/home-section-header";
 import { HomeSectionHeader } from "@/components/home/home-section-header";
-import { SpinButton } from "@/components/home/spin-button/spin-button";
 import { Link } from "@/components/ui/link";
 import { useDictionary, useLocale } from "@/lib/i18n/i18n-context";
 import homeStyles from "@/components/home/home-section.module.sass";
-import { fetchFinderStacks } from "./finder-actions";
 import {
 	type FinderStack,
 	type FinderType,
@@ -116,36 +108,19 @@ function FinderCard({ stack }: { stack: FinderStack }) {
 	);
 }
 
-export function FinderPanel({ initial }: { initial: FinderStack[] }) {
+export function FinderPanel({ stacks }: { stacks: FinderStack[] }) {
 	const dict = useDictionary();
-	const [stacks, setStacks] = useState(initial);
-	const [isPending, startTransition] = useTransition();
-
-	function spin() {
-		startTransition(async () => {
-			const next = await fetchFinderStacks(
-				stacks.flatMap((s) => s.items.map((m) => m.id)),
-			);
-			if (next.length > 0) startTransition(() => setStacks(next));
-		});
-	}
 
 	return (
 		<section className={homeStyles.wrapper}>
 			<HomeSectionHeader
-				icon={Compass}
+				icon={Heart}
 				title={dict.home.finder.title}
 				subtitle={dict.home.finder.subtitle}
-				action={<SpinButton onSpin={spin} pending={isPending} />}
 			/>
-			<div
-				className={`${homeStyles.body} ${styles.grid} ${isPending ? homeStyles.pending : ""}`}>
+			<div className={`${homeStyles.body} ${styles.grid}`}>
 				{stacks.map((stack) => (
-					// Keyed by its first pick, so a spun stack starts focused on the front poster again.
-					<FinderCard
-						key={`${stack.type}-${stack.items[0]?.id}`}
-						stack={stack}
-					/>
+					<FinderCard key={stack.type} stack={stack} />
 				))}
 			</div>
 		</section>

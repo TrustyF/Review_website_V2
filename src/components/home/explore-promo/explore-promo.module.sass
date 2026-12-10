@@ -1,0 +1,19 @@
+@use "@/app/styles/variables" as *
+
+// Solid brand pill; dark text in the page background colour.
+.button
+  display: inline-flex
+  align-items: center
+  gap: 0.5rem
+  padding: 0.7rem 1.4rem
+  border-radius: 2rem
+  background: var(--brand)
+  color: var(--background)
+  font-family: $font-body
+  font-size: 1rem
+  font-weight: 600
+  transition: background 150ms ease
+
+  &:hover
+    background: var(--brand-hover)
+    color: var(--background)

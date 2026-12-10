@@ -375,8 +375,8 @@ export const fr = {
 		personSummary: (count: number, avg: string) =>
 			`${count} ${count === 1 ? "film noté" : "films notés"} · ${avg}/10 de moyenne`,
 		finder: {
-			title: "Vous avez envie de quoi ?",
-			subtitle: "Quelques-uns de mes favoris pour commencer",
+			title: "Par où commencer ?",
+			subtitle: "Quelques-uns de mes favoris",
 			type: {
 				MOVIE: "Films",
 				TVSHOW: "Séries",
@@ -396,6 +396,11 @@ export const fr = {
 			outNow: "Déjà sorti",
 			tomorrow: "Demain",
 			in: (time: string) => `Dans ${time}`,
+		},
+		explorePromo: {
+			title: "Vous ne savez pas quoi regarder ?",
+			pitch: "Quelques suggestions selon votre humeur",
+			cta: "Trouver un film",
 		},
 		forYou: "Sélectionnés pour vous",
 		favoritesSeen: (seen: number, total: number) =>
@@ -435,6 +440,54 @@ export const fr = {
 		unmark: (title: string) => `Marquer ${title} comme non vu`,
 		cardTitle: "Vus",
 		cardCount: (n: number) => (n === 1 ? "1 titre" : `${n} titres`),
+	},
+	explore: {
+		metaTitle: "Trouver un film",
+		title: "Trouver un film",
+		questions: {
+			mood: "Vous avez envie de quoi ?",
+			time: "Combien de temps avez-vous ?",
+			effort: "Quel effort êtes-vous prêt à fournir ?",
+		},
+		moods: {
+			funny: "Drôle",
+			feelgood: "Réconfortant",
+			thrilling: "Palpitant",
+			scary: "Effrayant",
+			mindbending: "Déroutant",
+			epic: "Épique",
+		},
+		times: {
+			short: "Un film court",
+			regular: "Une soirée normale",
+			long: "Toute la nuit",
+		},
+		timeHints: {
+			short: "Moins de 1h40",
+			regular: "1h40 – 2h10",
+			long: "Plus de 2h10",
+		},
+		efforts: {
+			easy: "Facile à regarder",
+			medium: "Demande de l'attention",
+			hard: "Quelque chose d'exigeant",
+		},
+		effortHints: {
+			easy: "Il suffit de se laisser porter",
+			medium: "Récompense l'attention",
+			hard: "Expérimental ou exigeant",
+		},
+		skip: "Passer",
+		surprise: "Surprenez-moi",
+		startOver: "Recommencer",
+		picksTitle: "Essayez l'un de ceux-ci",
+		matchCount: (n: number, min: number) =>
+			n === 1
+				? `1 film correspond, noté ${min} ou plus par moi`
+				: `${n} films correspondent, tous notés ${min} ou plus par moi`,
+		noMatches:
+			"Aucun film ne correspond à tous ces critères. Essayez une autre ambiance ou une autre durée.",
+		showFewer: "Afficher moins",
 	},
 	unsubscribed: {
 		title: "Désinscription effectuée",
