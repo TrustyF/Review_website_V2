@@ -9,6 +9,7 @@ import {
 import { useDictionary, useLocale } from "@/lib/i18n/i18n-context";
 import type { Dictionary } from "@/lib/i18n/dictionaries/en";
 import { listDateFormatterFor } from "@/lib/format-list-date";
+import { showError } from "@/components/ui/notice/notice-store";
 import styles from "./recommendation-request-page.module.sass";
 
 function statusLabel(
@@ -48,7 +49,18 @@ export function RecommendationRequestPageClient({
 		setIsSubmitting(true);
 		setError(null);
 		try {
-			await createRecommendationRequest(trimmed);
+			const result = await createRecommendationRequest(trimmed);
+			if (result?.error === "alreadyPending") {
+				// e.g. sent from another tab: swap the form for that request and say why.
+				const { pending: existing } = result;
+				setRequests((prev) => [
+					existing,
+					...prev.filter((r) => r.id !== existing.id),
+				]);
+				showError(dict.recommendationRequest.alreadyPendingFailed);
+				setIsSubmitting(false);
+				return;
+			}
 			setRequests((prev) => [
 				{
 					id: -Date.now(),

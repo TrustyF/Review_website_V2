@@ -20,20 +20,34 @@ export type MyRecommendationRequest = {
 	fulfilledListId: number | null;
 };
 
+// Returned, not thrown: production builds mask thrown server action messages.
+// Carries the existing request so the page can show it in place of the form.
+export type CreateRecommendationRequestError = {
+	error: "alreadyPending";
+	pending: MyRecommendationRequest;
+};
+
 // One PENDING request per user at a time; app-level check, not a DB
 // constraint — a race is harmless at this app's scale.
 export async function createRecommendationRequest(
 	message: string,
-): Promise<void> {
+): Promise<CreateRecommendationRequestError | undefined> {
 	const userId = await requireUserId();
 	const trimmed = message.trim();
 	if (!trimmed) throw new Error("Message is required");
 
 	const existingPending = await db.recommendationRequest.findFirst({
 		where: { userId, status: "PENDING" },
-		select: { id: true },
+		select: {
+			id: true,
+			message: true,
+			status: true,
+			createdAt: true,
+			fulfilledListId: true,
+		},
 	});
-	if (existingPending) throw new Error("You already have a pending request");
+	if (existingPending)
+		return { error: "alreadyPending", pending: existingPending };
 
 	const request = await db.recommendationRequest.create({
 		data: { userId, message: trimmed },
@@ -47,6 +61,7 @@ export async function createRecommendationRequest(
 	}
 
 	revalidatePath("/account/recommendation-request");
+	return undefined;
 }
 
 export async function getMyRecommendationRequests(): Promise<
