@@ -31,7 +31,7 @@ function countdownOf(
 	return until ? { label: dict.home.countdown.in(until), out: false } : null;
 }
 
-// Wide banner tiles with a countdown chip, so this row doesn't read like the poster rows around it.
+// Wide banner tiles with the countdown at the end of the title line, so this row doesn't read like the poster rows around it.
 export async function AnticipatedReleasesSection({ items }: Props) {
 	if (items.length === 0) return null;
 	const [dict, locale] = await Promise.all([getDictionary(), getLocale()]);
@@ -54,36 +54,33 @@ export async function AnticipatedReleasesSection({ items }: Props) {
 							href={`/media/${media.id}`}
 							className={styles.tile}>
 							<div className={styles.media}>
-								<Image
-									src={media.posterSrc}
-									alt=""
-									width={200}
-									height={300}
-									className={styles.poster}
-								/>
 								<div className={styles.banner}>
 									<Image
 										src={media.bannerSrc ?? media.posterSrc}
 										alt=""
 										fill
 										sizes="(max-width: 830px) 75vw, 320px"
-										// No banner: the poster doubles as a blurred backdrop for itself.
-										className={`${styles.art} ${media.bannerSrc ? "" : styles.art_blurred}`}
+										// No banner: the poster, cropped to its upper part.
+										className={styles.art}
 										style={{
 											objectPosition: media.bannerSrc
 												? `50% ${media.bannerFocusY}%`
 												: "50% 20%",
 										}}
 									/>
-									{countdown && (
-										<span
-											className={`${styles.countdown} ${countdown.out ? styles.countdown_out : ""}`}>
-											{countdown.label}
-										</span>
-									)}
 								</div>
 							</div>
-							<span className={styles.title}>{title}</span>
+							<div className={styles.title_row}>
+								<span className={styles.title}>{title}</span>
+								{countdown && (
+									<span
+										className={
+											countdown.out ? styles.countdown_out : styles.countdown
+										}>
+										{countdown.label}
+									</span>
+								)}
+							</div>
 							<span className={styles.date}>
 								{formatReleaseDate(media.releaseDate, locale)}
 							</span>

@@ -503,9 +503,9 @@
 		"en": "e73e32a99c885a8d",
 		"fr": "81a728f20445e5ab"
 	},
-	"home.recentlyWatched": {
-		"en": "6fa2ef78b065beb4",
-		"fr": "86fd1c1228451892"
+	"home.recentlyAdded": {
+		"en": "2498f25c0953fe8e",
+		"fr": "ddc038e720d2d7e6"
 	},
 	"home.recentReleases": {
 		"en": "18e59e1c73da1076",
@@ -563,6 +563,10 @@
 		"en": "982504eb31fcb981",
 		"fr": "769dd6871c00f175"
 	},
+	"home.subtitles.recentlyAdded": {
+		"en": "dca96bbe33157a31",
+		"fr": "cd6268cd5e511f3a"
+	},
 	"home.subtitles.recentlyPlayed": {
 		"en": "cb859603ba9619a9",
 		"fr": "58246351c8abb830"
@@ -570,10 +574,6 @@
 	"home.subtitles.recentlyRead": {
 		"en": "6ca7d46bdbad480a",
 		"fr": "7e5d747919a33ce2"
-	},
-	"home.subtitles.recentlyWatched": {
-		"en": "74faa5e95bbfc8d0",
-		"fr": "82def6cb519658f1"
 	},
 	"home.subtitles.recentReleases": {
 		"en": "b6a7d1ab33f0b98d",

@@ -349,7 +349,7 @@ export const en = {
 	},
 	home: {
 		recentReleases: "Recent releases",
-		recentlyWatched: "Recently watched",
+		recentlyAdded: "Recently added",
 		anticipatedReleases: "Anticipated releases",
 		readFullReview: "Read full review →",
 		showFeaturedReview: (title: string) => `Show featured review: ${title}`,
@@ -392,7 +392,7 @@ export const en = {
 			randomPick: "Past reviews",
 			activity: "Latest changes",
 			recentReleases: "Out in the last few months",
-			recentlyWatched: "Latest movies and shows seen",
+			recentlyAdded: "The latest titles I've rated",
 			recentlyRead: "Latest books, manga and comics",
 			recentlyPlayed: "Latest games played",
 			yourWatchlist: "Saved for later",

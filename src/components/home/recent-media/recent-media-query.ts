@@ -31,14 +31,19 @@ function monthsAgo(months: number): Date {
 }
 
 // Recent releases you've rated, fallback to unfiltered if below MIN_RECENT, hidden if none.
-async function getRecentReleases(type: MediaType): Promise<MediaRecord[]> {
+async function getRecentReleases(
+	type: MediaType,
+	excludeIds: number[],
+): Promise<MediaRecord[]> {
 	const cutoff = monthsAgo(RECENT_MONTHS);
+	const notShown = excludeIds.length > 0 ? { id: { notIn: excludeIds } } : {};
 
 	const recent = await dbPublic.media.findMany({
 		where: {
 			type,
 			enrichmentStatus: EnrichmentStatus.DONE,
 			isAdult: false,
+			...notShown,
 			releaseDate: { gte: cutoff },
 			review: { rating: { not: null } },
 		},
@@ -55,6 +60,7 @@ async function getRecentReleases(type: MediaType): Promise<MediaRecord[]> {
 			type,
 			enrichmentStatus: EnrichmentStatus.DONE,
 			isAdult: false,
+			...notShown,
 			releaseDate: { not: null },
 			review: { rating: { not: null } },
 		},
@@ -98,19 +104,24 @@ export type RecentMediaSectionData = {
 // meaningful "new" signal here. Games only show "Recently played".
 const SKIP_RECENT_RELEASES: MediaType[] = [MediaType.COMIC, MediaType.GAME];
 
+// excludeIds: titles already in the home page's "Recently added" row.
 export async function loadRecentMediaSection(
 	group: RecentMediaGroup,
+	excludeIds: number[] = [],
 ): Promise<RecentMediaSectionData> {
 	const types = RECENT_MEDIA_GROUPS[group];
 	const releaseRows = await Promise.all(
 		types
 			.filter((type) => !SKIP_RECENT_RELEASES.includes(type))
-			.map(async (type) => ({ type, items: await getRecentReleases(type) })),
+			.map(async (type) => ({
+				type,
+				items: await getRecentReleases(type, excludeIds),
+			})),
 	);
 	const recentReleases = releaseRows.filter((row) => row.items.length > 0);
-	const recentlyWatched = await getRecentlyWatched(
-		types,
-		recentReleases.flatMap((row) => row.items.map((m) => m.id)),
-	);
+	const recentlyWatched = await getRecentlyWatched(types, [
+		...excludeIds,
+		...recentReleases.flatMap((row) => row.items.map((m) => m.id)),
+	]);
 	return { recentReleases, recentlyWatched };
 }

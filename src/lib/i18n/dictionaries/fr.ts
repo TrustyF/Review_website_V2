@@ -357,7 +357,7 @@ export const fr = {
 	},
 	home: {
 		recentReleases: "Sorties récentes",
-		recentlyWatched: "Vus récemment",
+		recentlyAdded: "Ajoutés récemment",
 		anticipatedReleases: "Sorties attendues",
 		readFullReview: "Lire la critique complète →",
 		showFeaturedReview: (title: string) =>
@@ -397,7 +397,7 @@ export const fr = {
 			randomPick: "Anciennes critiques",
 			activity: "Dernières modifications",
 			recentReleases: "Sortis ces derniers mois",
-			recentlyWatched: "Derniers films et séries vus",
+			recentlyAdded: "Les derniers titres que j'ai notés",
 			recentlyRead: "Derniers livres, mangas et comics",
 			recentlyPlayed: "Derniers jeux joués",
 			yourWatchlist: "Mis de côté pour plus tard",

@@ -29,7 +29,7 @@
   &:hover .title
     text-decoration: underline
 
-// Banner frame; the poster sits inset over its left side.
+// Banner frame.
 .media
   position: relative
   aspect-ratio: 16 / 9
@@ -38,19 +38,6 @@
   overflow: hidden
   background: var(--surface)
 
-.poster
-  --inset: 0.5rem
-  position: absolute
-  top: var(--inset)
-  left: var(--inset)
-  z-index: 1
-  height: calc(100% - 2 * var(--inset))
-  width: auto
-  aspect-ratio: 2 / 3
-  object-fit: cover
-  border-radius: 0.3rem
-  box-shadow: 0 4px 14px var(--overlay-backdrop)
-
 .banner
   position: absolute
   inset: 0
@@ -58,26 +45,42 @@
 .art
   object-fit: cover
 
-// Scaled up to hide the blur's soft edges.
-.art_blurred
-  filter: blur(14px) brightness(0.75)
-  scale: 1.2
+// Title on the left (truncates), countdown pinned right.
+.title_row
+  display: flex
+  align-items: baseline
+  justify-content: space-between
+  gap: 0.75rem
+  min-width: 0
 
-.countdown
-  position: absolute
-  top: 0.5rem
-  right: 0.5rem
-  padding: 0.15rem 0.55rem 0.25rem
-  border-radius: 999px
-  background: var(--overlay-scrim)
+.countdown,
+.countdown_out
+  flex-shrink: 0
   font-size: 0.75rem
   font-weight: 600
+  white-space: nowrap
 
+.countdown
+  color: var(--accent2)
+
+// Pill, so a released title stands out from the plain countdowns.
 .countdown_out
+  align-self: center
+  // The font sits high in its line box: extra bottom padding recentres it...
+  padding: 0.1rem 0.4rem 0.18rem
+  line-height: 1
+
+  // ...unless the browser can trim the box to the letters themselves.
+  @supports (text-box: trim-both cap alphabetic)
+    padding: 0.25rem 0.4rem
+    text-box: trim-both cap alphabetic
+  border-radius: 999px
   background: var(--brand)
-  color: var(--on-brand)
+  // Dark text: --on-brand (light grey) is only ~2:1 on this orange, this is ~7.6:1.
+  color: var(--background)
 
 .title
+  min-width: 0
   font-size: 0.95rem
   font-weight: 600
   white-space: nowrap

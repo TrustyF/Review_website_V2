@@ -4,7 +4,7 @@ import { db, dbPublic } from "@/server/db/client";
 import { toMediaRecord } from "@/components/media/types";
 import { FeaturedReview } from "@/components/home/featured-review/featured-review";
 import { RecentMoviesSection } from "@/components/home/recent-movies-section/recent-movies-section";
-import { RecentlyWatchedSection } from "@/components/home/recently-watched-section/recently-watched-section";
+import { RecentlyAddedSection } from "@/components/home/recently-added-section/recently-added-section";
 import { MyWatchlistSection } from "@/components/home/my-watchlist-section/my-watchlist-section";
 import { AnticipatedReleasesSection } from "@/components/home/anticipated-releases-section/anticipated-releases-section";
 import { LazyRecentMediaSection } from "@/components/home/recent-media/lazy-recent-media-section";
@@ -40,9 +40,9 @@ const HERO_SIZE = 1 + RECENT_REVIEWS_COUNT;
 // OneRowMediaGrid shows at most 6 (its $max-columns); fetching more would hide cards that
 // "From the archive" still excludes.
 const RECENT_MOVIES_COUNT = 6;
-const RECENTLY_WATCHED_COUNT = 6;
-// Titles the hero and "Recently watched" can show above "Recent releases", which overfetches by this much.
-const SHOWN_ABOVE_MAX = HERO_SIZE + RECENTLY_WATCHED_COUNT;
+const RECENTLY_ADDED_COUNT = 6;
+// Titles the hero and "Recently added" can show above "Recent releases", which overfetches by this much.
+const SHOWN_ABOVE_MAX = HERO_SIZE + RECENTLY_ADDED_COUNT;
 const MY_WATCHLIST_COUNT = 6;
 const ANTICIPATED_RELEASES_COUNT = 3;
 // How far back "recent" reaches for getRecentMovies.
@@ -76,7 +76,7 @@ const SCREEN_MEDIA_TYPES: MediaType[] = [
 ];
 
 // Recent releases *you've rated* — not just "what's new" (that's RecentMediaListPage's job). Scoped to RECENT_MOVIES_MONTHS, but the date filter drops entirely below MIN_RECENT_MOVIES rather than showing a half-empty section.
-// excludeIds (the hero's and "Recently watched" titles) is applied after an overfetch, so this query doesn't wait on theirs.
+// excludeIds (the hero's and "Recently added" titles) is applied after an overfetch, so this query doesn't wait on theirs.
 async function getRecentMovies(excludeIds: Promise<number[]>) {
 	const cutoff = new Date();
 	cutoff.setMonth(cutoff.getMonth() - RECENT_MOVIES_MONTHS);
@@ -151,11 +151,10 @@ async function getAnticipatedReleases() {
 	return items.map((item) => item.media);
 }
 
-// Latest rated screen media. excludeIds drops what the hero already shows.
-async function getRecentlyWatchedMovies(excludeIds: number[]) {
-	const recentlyWatched = await dbPublic.media.findMany({
+// Latest rated titles of every type, by "watched on" date. excludeIds drops what the hero already shows.
+async function getRecentlyAdded(excludeIds: number[]) {
+	return dbPublic.media.findMany({
 		where: {
-			type: { in: SCREEN_MEDIA_TYPES },
 			enrichmentStatus: EnrichmentStatus.DONE,
 			isAdult: false,
 			id: { notIn: excludeIds },
@@ -164,11 +163,10 @@ async function getRecentlyWatchedMovies(excludeIds: number[]) {
 				// OR: [{ body: null }, { body: "" }],
 			},
 		},
-		include: { movie: true, tvShow: true, review: true },
+		include: { ...EVERY_TYPE_RELATION, review: true },
 		orderBy: { review: { createDate: "desc" } },
-		take: RECENTLY_WATCHED_COUNT,
+		take: RECENTLY_ADDED_COUNT,
 	});
-	return recentlyWatched;
 }
 
 // The ADMIN account's watchlist (not the visitor's) — same "whose watchlist" convention as getAnticipatedReleases, just without that function's release-date/unrated filtering. Newest-added first. excludeIds drops anything already shown in "Anticipated releases".
@@ -302,23 +300,23 @@ type AnticipatedMedia = Awaited<
 >[number];
 
 export default async function HomePage() {
-	// dbPublic excludes soft-deleted media. The hero, "Recently watched" and "Recent releases" block the first paint;
+	// dbPublic excludes soft-deleted media. The hero, "Recently added" and "Recent releases" block the first paint;
 	// everything else starts now but is awaited inside its own Suspense boundary.
 	const reviewedPromise = getFeaturedReviewItems();
 	const heroIds = reviewedPromise.then((items) => items.map((m) => m.id));
 	// Each row skips titles already shown in the rows above it.
-	const recentlyWatchedPromise = heroIds.then(getRecentlyWatchedMovies);
+	const recentlyAddedPromise = heroIds.then(getRecentlyAdded);
 	const recentMoviesPromise = getRecentMovies(
-		Promise.all([heroIds, recentlyWatchedPromise]).then(([hero, watched]) => [
+		Promise.all([heroIds, recentlyAddedPromise]).then(([hero, added]) => [
 			...hero,
-			...watched.map((m) => m.id),
+			...added.map((m) => m.id),
 		]),
 	);
 	const anticipatedPromise = getAnticipatedReleases();
 	// Everything above "From the archive". Anticipated is unrated, so it can't overlap.
 	const archiveExcludeIds = Promise.all([
 		reviewedPromise,
-		recentlyWatchedPromise,
+		recentlyAddedPromise,
 		recentMoviesPromise,
 	]).then((sections) => sections.flat().map((m) => m.id));
 	const archivePicksPromise = archiveExcludeIds.then(loadRandomPicks);
@@ -329,10 +327,10 @@ export default async function HomePage() {
 	]).then(([above, picks]) =>
 		loadRandomLensRow(null, [...above, ...picks.map((m) => m.id)]),
 	);
-	const [reviewed, recentlyWatchedRaw, recentMoviesRaw, session] =
+	const [reviewed, recentlyAddedRaw, recentMoviesRaw, session] =
 		await Promise.all([
 			reviewedPromise,
-			recentlyWatchedPromise,
+			recentlyAddedPromise,
 			recentMoviesPromise,
 			auth(),
 		]);
@@ -341,12 +339,14 @@ export default async function HomePage() {
 
 	const reviewedList = reviewed.map(toMediaRecord);
 	const recentMovies = recentMoviesRaw.map(toMediaRecord);
-	const recentlyWatched = recentlyWatchedRaw.map(toMediaRecord);
+	const recentlyAdded = recentlyAddedRaw.map(toMediaRecord);
+	// The lazy read/played rows further down skip these too.
+	const recentlyAddedIds = recentlyAdded.map((m) => m.id);
 
 	return (
 		<div className={styles.wrapper}>
 			<FeaturedReview items={reviewedList} />
-			<RecentlyWatchedSection items={recentlyWatched} />
+			<RecentlyAddedSection items={recentlyAdded} />
 			<RecentMoviesSection items={recentMovies} />
 			<Suspense>
 				<AnticipatedRow anticipated={anticipatedPromise} />
@@ -356,6 +356,9 @@ export default async function HomePage() {
 					excludeIds={archiveExcludeIds}
 					picks={archivePicksPromise}
 				/>
+			</Suspense>
+			<Suspense>
+				<FeaturedListsSection />
 			</Suspense>
 			<Suspense>
 				<LensRowSection lens={lensPromise} />
@@ -372,14 +375,15 @@ export default async function HomePage() {
 				</>
 			)}
 			<Suspense>
-				<FeaturedListsSection />
-			</Suspense>
-			<Suspense>
 				<PersonSpotlightSection />
 			</Suspense>
 			{/* Lazily fetched client-side on scroll. */}
 			{RECENT_MEDIA_GROUP_KEYS.map((group) => (
-				<LazyRecentMediaSection key={group} group={group} />
+				<LazyRecentMediaSection
+					key={group}
+					group={group}
+					excludeIds={recentlyAddedIds}
+				/>
 			))}
 			<Suspense>
 				<MyWatchlistRow anticipated={anticipatedPromise} />

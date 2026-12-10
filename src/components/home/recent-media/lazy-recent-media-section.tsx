@@ -8,11 +8,13 @@ import styles from "./lazy-recent-media-section.module.sass";
 
 type Props = {
 	group: RecentMediaGroup;
+	// Already shown in "Recently added" at the top of the page.
+	excludeIds: number[];
 };
 
 // Defers even the DB query for this group's sections until they scroll near the viewport,
 // instead of fetching every media type's recent/watched lists up front on every home page visit.
-export function LazyRecentMediaSection({ group }: Props) {
+export function LazyRecentMediaSection({ group, excludeIds }: Props) {
 	const [data, setData] = useState<RecentMediaSectionData | null>(null);
 	const sentinelRef = useRef<HTMLDivElement>(null);
 
@@ -25,13 +27,13 @@ export function LazyRecentMediaSection({ group }: Props) {
 			(entries) => {
 				if (!entries.some((entry) => entry.isIntersecting)) return;
 				observer.disconnect();
-				fetchRecentMediaSection(group).then(setData);
+				fetchRecentMediaSection(group, excludeIds).then(setData);
 			},
 			{ rootMargin: "600px" },
 		);
 		observer.observe(sentinel);
 		return () => observer.disconnect();
-	}, [group]);
+	}, [group, excludeIds]);
 
 	if (data) {
 		return (
