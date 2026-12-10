@@ -28,7 +28,11 @@ export function LoginPage() {
 			redirect: false,
 		});
 		if (result?.error) {
-			setError(dict.auth.invalidCredentials);
+			setError(
+				result.code === "google_only"
+					? dict.auth.useGoogleInstead
+					: dict.auth.invalidCredentials,
+			);
 			setIsSubmitting(false);
 			return;
 		}

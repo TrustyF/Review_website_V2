@@ -231,6 +231,10 @@
 		"en": "4f3f0cca7fbbf12b",
 		"fr": "da478ae972bcd537"
 	},
+	"auth.useGoogleInstead": {
+		"en": "1f488152196cf080",
+		"fr": "5868478fb518ffeb"
+	},
 	"castPhotos.showAll": {
 		"en": "ca6ffa3955fb33fa",
 		"fr": "db4075865ac99fea"

@@ -73,6 +73,8 @@ export const fr = {
 		email: "E-mail",
 		password: "Mot de passe",
 		invalidCredentials: "E-mail ou mot de passe incorrect",
+		useGoogleInstead:
+			"Ce compte se connecte avec Google. Utilisez le bouton Google ci-dessus.",
 		signingIn: "Connexion…",
 		needAccount: "Pas encore de compte ? Inscrivez-vous",
 		createAccountTitle: "Créer un compte",

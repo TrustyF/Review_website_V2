@@ -1,4 +1,4 @@
-import NextAuth from "next-auth";
+import NextAuth, { CredentialsSignin } from "next-auth";
 import Google from "next-auth/providers/google";
 import Credentials from "next-auth/providers/credentials";
 import { PrismaAdapter } from "@auth/prisma-adapter";
@@ -6,6 +6,12 @@ import type { PrismaClient } from "@prisma/client";
 import { db } from "@/server/db/client";
 import { comparePassword } from "@/lib/password";
 import { sendNewAccountAlert } from "@/server/email/send-new-account-alert";
+
+// Lets the login page say "use Google" instead of "invalid credentials". Signup's
+// "email taken" already reveals that an account exists, so this leaks nothing new.
+class GoogleOnlySignin extends CredentialsSignin {
+	override code = "google_only";
+}
 
 export const { handlers, auth, signIn, signOut } = NextAuth({
 	// Cast: db's global Review omit changes its type, but the adapter never touches Review.
@@ -37,9 +43,16 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
 				const user = await db.user.findFirst({
 					where: { email: { equals: email, mode: "insensitive" } },
 				});
-				// No passwordHash means this account only has a Google login —
-				// nothing to compare against here.
-				if (!user?.passwordHash) return null;
+				if (!user) return null;
+				// No passwordHash means this account only has a Google login.
+				if (!user.passwordHash) {
+					const google = await db.account.findFirst({
+						where: { userId: user.id, provider: "google" },
+						select: { id: true },
+					});
+					if (google) throw new GoogleOnlySignin();
+					return null;
+				}
 
 				const valid = await comparePassword(password, user.passwordHash);
 				if (!valid) return null;

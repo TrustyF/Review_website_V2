@@ -71,6 +71,9 @@ export const en = {
 		email: "Email",
 		password: "Password",
 		invalidCredentials: "Invalid email or password",
+		// This email's account has no password, only Google sign-in.
+		useGoogleInstead:
+			"This account signs in with Google. Use the Google button above.",
 		signingIn: "Signing in…",
 		needAccount: "Need an account? Sign up",
 		createAccountTitle: "Create an account",
