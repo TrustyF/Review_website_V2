@@ -9,6 +9,7 @@ import MediaEditorModal from "@/components/media/media-management/media-editor/m
 import { FeaturedManagerModal } from "@/components/home/featured-review/featured-manager/featured-manager-modal";
 import { AuthSessionProvider } from "@/components/auth/session-provider";
 import { VersionBadge } from "@/components/version-badge/version-badge";
+import { NoticeViewport } from "@/components/ui/notice/notice-viewport";
 import { AvatarProvider } from "@/components/account/avatar-context";
 import { WatchlistProvider } from "@/components/watchlist/watchlist-context";
 import { WatchedProvider } from "@/components/watched/watched-context";
@@ -101,6 +102,7 @@ export default async function RootLayout({
 											<MediaEditorModal />
 											<FeaturedManagerModal />
 											<VersionBadge />
+											<NoticeViewport />
 											<main>{children}</main>
 										</TipsProvider>
 									</WatchedProvider>

@@ -8,6 +8,7 @@ import {
 } from "@/components/recommendations/recommendation-request-actions";
 import { displayName } from "@/lib/display-name";
 import { listDateFormatterFor } from "@/lib/format-list-date";
+import { showError } from "@/components/ui/notice/notice-store";
 import styles from "./recommendation-requests.module.sass";
 
 // Admin-only, no i18n locale context — always English.
@@ -36,6 +37,8 @@ export function RecommendationRequestsPanel({
 			setRequests((prev) =>
 				prev.map((r) => (r.id === id ? { ...r, status: "DISMISSED" } : r)),
 			);
+		} catch {
+			showError("Couldn't dismiss the request. Try again.");
 		} finally {
 			setPendingId(null);
 		}

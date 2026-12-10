@@ -7,6 +7,7 @@ import { AvatarGroup } from "@/lib/avatars";
 import { updateAvatar } from "@/components/account/account-actions";
 import { useAvatar } from "@/components/account/avatar-context";
 import { useDictionary } from "@/lib/i18n/i18n-context";
+import { showError } from "@/components/ui/notice/notice-store";
 import styles from "./avatar-picker.module.sass";
 
 type Props = {
@@ -46,6 +47,8 @@ export function AvatarPicker({
 			setIsOpen(false);
 			// Pushes into the navbar's shared copy directly instead of a refetch.
 			setAvatarSrc(src);
+		} catch {
+			showError(dict.errors.avatarFailed);
 		} finally {
 			setSavingSrc(null);
 		}

@@ -16,6 +16,7 @@ import {
 	saveOnboardingUsername,
 } from "@/components/onboarding/onboarding-actions";
 import { parseOnboardingStep } from "@/components/onboarding/onboarding-step";
+import { showError } from "@/components/ui/notice/notice-store";
 import styles from "./onboarding-wizard.module.sass";
 
 type Props = {
@@ -170,6 +171,8 @@ export function OnboardingWizard({
 			setConfirmedLocale(preferredLanguage as Locale);
 			goForward(1);
 			router.refresh();
+		} catch {
+			showError(dict.errors.saveFailed);
 		} finally {
 			setIsSubmitting(false);
 		}
@@ -180,6 +183,8 @@ export function OnboardingWizard({
 		try {
 			await saveOnboardingUsername(username.trim() || null);
 			goForward(2);
+		} catch {
+			showError(dict.errors.saveFailed);
 		} finally {
 			setIsSubmitting(false);
 		}
@@ -193,6 +198,8 @@ export function OnboardingWizard({
 				listAddEmailOptIn,
 			});
 			goForward(4);
+		} catch {
+			showError(dict.errors.saveFailed);
 		} finally {
 			setIsSubmitting(false);
 		}

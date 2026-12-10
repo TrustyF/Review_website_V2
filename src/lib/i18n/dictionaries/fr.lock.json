@@ -391,6 +391,30 @@
 		"en": "514c63428de25cfb",
 		"fr": "e17b2b111ef4442d"
 	},
+	"errors.avatarFailed": {
+		"en": "704614f992f6f32e",
+		"fr": "8bdb5072ae7f1508"
+	},
+	"errors.dismiss": {
+		"en": "a2bd204e93e90598",
+		"fr": "50eadd29b11cb6e1"
+	},
+	"errors.saveFailed": {
+		"en": "3585198371a74b86",
+		"fr": "c811fcecea702b54"
+	},
+	"errors.settingsFailed": {
+		"en": "4bd436d999eb2ea7",
+		"fr": "330ee6d52dbebda1"
+	},
+	"errors.watchedFailed": {
+		"en": "f20f74f948daa4f6",
+		"fr": "9bb5a5e55e6cf89d"
+	},
+	"errors.watchlistFailed": {
+		"en": "1b244237001493c0",
+		"fr": "e92d6db1c764d46f"
+	},
 	"home.actorSpotlight": {
 		"en": "8889dd6f10d0e926",
 		"fr": "670a60fa264cd47f"

@@ -1,0 +1,53 @@
+// Top-center: the bottom edge belongs to the media selection bar. Above modals (200).
+.viewport
+  position: fixed
+  z-index: 300
+  top: 1rem
+  left: 50%
+  transform: translateX(-50%)
+  width: max-content
+  max-width: calc(100vw - 2rem)
+  display: flex
+  flex-flow: column
+  align-items: center
+  gap: 0.5rem
+  pointer-events: none
+
+.notice
+  display: flex
+  align-items: center
+  gap: 0.6rem
+  padding: 0.6rem 0.6rem 0.6rem 0.9rem
+  background: var(--surface)
+  border: 1px solid var(--danger-tint-strong)
+  border-radius: 0.75rem
+  box-shadow: 0 4px 16px var(--overlay-backdrop)
+  color: var(--foreground)
+  font-size: 0.9rem
+  pointer-events: auto
+  animation: enter 0.18s ease-out
+  @media (prefers-reduced-motion: reduce)
+    animation: none
+
+.icon
+  flex-shrink: 0
+  color: var(--danger)
+
+.message
+  line-height: 1.35
+
+.dismiss
+  flex-shrink: 0
+  display: flex
+  padding: 0.25rem
+  border-radius: 0.4rem
+  color: var(--accent3)
+  cursor: pointer
+  &:hover
+    color: var(--foreground)
+    background: var(--danger-tint)
+
+@keyframes enter
+  from
+    opacity: 0
+    transform: translateY(-0.5rem)

@@ -13,6 +13,16 @@ export const fr = {
 		close: "Fermer",
 		use: "Utiliser",
 	},
+	errors: {
+		dismiss: "Fermer",
+		saveFailed: "L'enregistrement a échoué. Réessayez.",
+		settingsFailed: "Impossible d'enregistrer vos paramètres. Réessayez.",
+		avatarFailed: "Impossible de changer votre avatar. Réessayez.",
+		watchlistFailed:
+			"Impossible de mettre à jour votre liste à voir. Réessayez.",
+		watchedFailed:
+			"Impossible de mettre à jour ce que vous avez vu. Réessayez.",
+	},
 	nav: {
 		homeAriaLabel: "Accueil d'arthur's corner",
 		media: "Films & séries",

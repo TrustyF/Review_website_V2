@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import { showError } from "@/components/ui/notice/notice-store";
 import { Clickable } from "@/components/ui/clickable";
 import { ImagePicker } from "@/components/media/media-management/media-editor/components/image-picker";
 import {
@@ -52,6 +53,9 @@ export function AssetBrowser({ isOpen, onSelect, onClose }: Props) {
 		setIsSearching(true);
 		try {
 			setResults(await searchMediaLibrary(trimmed));
+		} catch {
+			// Admin-only, so English like the rest of the admin UI.
+			showError("Search failed. Try again.");
 		} finally {
 			setIsSearching(false);
 		}

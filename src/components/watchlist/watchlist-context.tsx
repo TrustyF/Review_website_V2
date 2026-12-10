@@ -15,6 +15,8 @@ import {
 	removeFromWatchlist,
 	removeManyFromWatchlist,
 } from "@/components/watchlist/watchlist-actions";
+import { showError } from "@/components/ui/notice/notice-store";
+import { useDictionary } from "@/lib/i18n/i18n-context";
 
 type WatchlistContextValue = {
 	// False until the first fetch lands; callers fall back to server-rendered state meanwhile.
@@ -37,6 +39,7 @@ const WatchlistContext = createContext<WatchlistContextValue | undefined>(
 // Lets every media card share one "add to watchlist" toggle and stay in sync,
 // without each fetching its own membership row. Fetched once, mutated optimistically.
 export function WatchlistProvider({ children }: { children: ReactNode }) {
+	const dict = useDictionary();
 	const { data: session } = useSession();
 	const [mediaIds, setMediaIds] = useState<Set<number>>(new Set());
 	const [ready, setReady] = useState(false);
@@ -76,9 +79,10 @@ export function WatchlistProvider({ children }: { children: ReactNode }) {
 					else reverted.delete(mediaId);
 					return reverted;
 				});
+				showError(dict.errors.watchlistFailed);
 			});
 		},
-		[mediaIds],
+		[mediaIds, dict],
 	);
 
 	const addMany = useCallback(

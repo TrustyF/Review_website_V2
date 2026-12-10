@@ -16,6 +16,8 @@ import {
 	unmarkManyAsWatched,
 } from "@/components/watched/watched-actions";
 import { useWatchlist } from "@/components/watchlist/watchlist-context";
+import { showError } from "@/components/ui/notice/notice-store";
+import { useDictionary } from "@/lib/i18n/i18n-context";
 
 type WatchedContextValue = {
 	// False until the first fetch lands; callers fall back to server-rendered state meanwhile.
@@ -35,6 +37,7 @@ const WatchedContext = createContext<WatchedContextValue | undefined>(
 // Lets every media card share one "mark as watched" toggle and stay in sync,
 // without each fetching its own membership row. Fetched once, mutated optimistically.
 export function WatchedProvider({ children }: { children: ReactNode }) {
+	const dict = useDictionary();
 	const { data: session } = useSession();
 	const [mediaIds, setMediaIds] = useState<Set<number>>(new Set());
 	const [ready, setReady] = useState(false);
@@ -80,9 +83,10 @@ export function WatchedProvider({ children }: { children: ReactNode }) {
 					return reverted;
 				});
 				restoreLocally(dropped);
+				showError(dict.errors.watchedFailed);
 			});
 		},
-		[mediaIds, isInWatchlist, dropLocally, restoreLocally],
+		[mediaIds, isInWatchlist, dropLocally, restoreLocally, dict],
 	);
 
 	const markMany = useCallback(

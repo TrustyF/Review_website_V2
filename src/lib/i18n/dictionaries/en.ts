@@ -12,6 +12,15 @@ export const en = {
 		close: "Close",
 		use: "Use",
 	},
+	// Messages for the shared error notice (see notice-store.ts).
+	errors: {
+		dismiss: "Dismiss",
+		saveFailed: "Couldn't save. Try again.",
+		settingsFailed: "Couldn't save your settings. Try again.",
+		avatarFailed: "Couldn't change your avatar. Try again.",
+		watchlistFailed: "Couldn't update your watchlist. Try again.",
+		watchedFailed: "Couldn't update what you've seen. Try again.",
+	},
 	nav: {
 		homeAriaLabel: "arthur's corner home",
 		media: "Movies & TV",

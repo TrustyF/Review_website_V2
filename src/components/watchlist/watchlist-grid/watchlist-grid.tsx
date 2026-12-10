@@ -5,6 +5,7 @@ import { LazyMediaGrid } from "@/components/media/media-grids/lazy-media-grid/la
 import { MediaCardDisplayProvider } from "@/components/media/media-card-display-context";
 import { removeFromWatchlist } from "@/components/watchlist/watchlist-actions";
 import { useDictionary } from "@/lib/i18n/i18n-context";
+import { showError } from "@/components/ui/notice/notice-store";
 import styles from "./watchlist-grid.module.sass";
 
 type Props = {
@@ -20,6 +21,8 @@ export function WatchlistGrid({ media }: Props) {
 		setRemovingId(mediaId);
 		try {
 			await removeFromWatchlist(mediaId);
+		} catch {
+			showError(dict.errors.watchlistFailed);
 		} finally {
 			setRemovingId(null);
 		}

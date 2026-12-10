@@ -5,6 +5,7 @@ import { BookOpen, Languages, Mail, UserRound } from "lucide-react";
 import { updateAccountSettings } from "@/components/account/account-actions";
 import { LanguagePicker } from "@/components/account/language-picker/language-picker";
 import { useDictionary } from "@/lib/i18n/i18n-context";
+import { showError } from "@/components/ui/notice/notice-store";
 import styles from "./account-settings-form.module.sass";
 
 type Props = {
@@ -49,6 +50,8 @@ export function AccountSettingsForm({ initial }: Props) {
 			// Picks up the just-saved locale/spoiler cookies immediately, instead of
 			// waiting for the next full navigation.
 			router.refresh();
+		} catch {
+			showError(dict.errors.settingsFailed);
 		} finally {
 			setIsSubmitting(false);
 		}
