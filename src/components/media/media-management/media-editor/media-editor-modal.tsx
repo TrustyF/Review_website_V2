@@ -8,6 +8,8 @@ import {
 } from "@/components/media/types";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import { useWatchlist } from "@/components/watchlist/watchlist-context";
+import { showError, showSuggestion } from "@/components/ui/notice/notice-store";
 import { errorMessageOr, useAsyncAction } from "@/lib/use-async-action";
 import {
 	finalizeMediaEditorSave,
@@ -42,6 +44,9 @@ export default function MediaEditorModal() {
 
 	// Editable copy of the fetched record; every field edit patches this directly.
 	const [draft, setDraft] = useState<MediaRecord | null>(null);
+	// Rating as loaded, so Save can tell a new/changed rating apart from other edits.
+	const [loadedRating, setLoadedRating] = useState<number | null>(null);
+	const watchlist = useWatchlist();
 	const save = useAsyncAction();
 	// Also set outside save.run, by the load effect below.
 	const setSaveError = save.setError;
@@ -105,8 +110,10 @@ export default function MediaEditorModal() {
 		getMediaForEditor(mediaId)
 			.then((full) => {
 				if (cancelled) return;
-				if (full) setDraft(full);
-				else setSaveError("This media no longer exists.");
+				if (full) {
+					setDraft(full);
+					setLoadedRating(full.review?.rating ?? null);
+				} else setSaveError("This media no longer exists.");
 			})
 			.catch(() => {
 				if (!cancelled) setSaveError("Couldn't load this media. Try again.");
@@ -261,7 +268,23 @@ export default function MediaEditorModal() {
 			setPendingPosterPath(null);
 			setPendingBannerPath(null);
 			close();
+			suggestWatchlistRemoval(draft);
 		}, errorMessageOr("Failed to save. Try again."));
+	}
+
+	// Rating something means you've watched it, so offer to take it off your own watchlist.
+	function suggestWatchlistRemoval(saved: MediaRecord) {
+		const rating = saved.review?.rating ?? null;
+		if (rating === null || rating === loadedRating) return;
+		if (!watchlist.isInWatchlist(saved.id)) return;
+		showSuggestion(`Rated. Remove “${saved.title}” from your watchlist?`, {
+			label: "Remove",
+			onClick: () => {
+				watchlist
+					.removeMany([saved.id])
+					.catch(() => showError("Couldn't update your watchlist. Try again."));
+			},
+		});
 	}
 
 	// Generic patch helper for the review sub-record: fills in defaults for
