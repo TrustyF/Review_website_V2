@@ -7,8 +7,10 @@
 # silently override what's actually running.
 #
 # Every job runs through run-and-notify.sh, which owns per-job logging
-# (cron-logs/<job>.log) and creates an in-app admin notification on any
-# non-zero exit. Last synced with the host's live crontab on 2026-10-16.
+# (cron-logs/<job>.log) and records a CronJobRun row (shown in /admin/logs)
+# for every run. Last synced with the host's live crontab on 2026-10-16.
+# When changing a schedule, update CRON_JOB_MAX_GAP_MS in cron-schedule.ts
+# too — /admin/logs flags a job overdue from it.
 
 REPO_DIR=/path/to/review_website_nextjs
 CRON_SH=$REPO_DIR/src/server/maintenance/cron/run-and-notify.sh

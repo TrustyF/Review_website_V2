@@ -18,7 +18,20 @@ export type MyRecommendationRequest = {
 	status: RecommendationRequestStatus;
 	createdAt: Date;
 	fulfilledListId: number | null;
+	// The admin's optional note when dismissing.
+	responseNote: string | null;
 };
+
+const MY_REQUEST_SELECT = {
+	id: true,
+	message: true,
+	status: true,
+	createdAt: true,
+	fulfilledListId: true,
+	responseNote: true,
+} as const;
+
+const MAX_NOTE_LENGTH = 1000;
 
 // Returned, not thrown: production builds mask thrown server action messages.
 // Carries the existing request so the page can show it in place of the form.
@@ -38,13 +51,7 @@ export async function createRecommendationRequest(
 
 	const existingPending = await db.recommendationRequest.findFirst({
 		where: { userId, status: "PENDING" },
-		select: {
-			id: true,
-			message: true,
-			status: true,
-			createdAt: true,
-			fulfilledListId: true,
-		},
+		select: MY_REQUEST_SELECT,
 	});
 	if (existingPending)
 		return { error: "alreadyPending", pending: existingPending };
@@ -71,13 +78,7 @@ export async function getMyRecommendationRequests(): Promise<
 	return db.recommendationRequest.findMany({
 		where: { userId },
 		orderBy: { createdAt: "desc" },
-		select: {
-			id: true,
-			message: true,
-			status: true,
-			createdAt: true,
-			fulfilledListId: true,
-		},
+		select: MY_REQUEST_SELECT,
 	});
 }
 
@@ -88,11 +89,14 @@ export type AdminRecommendationRequest = {
 	createdAt: Date;
 	// Set as soon as a list is started for the request, even while still PENDING.
 	fulfilledListId: number | null;
+	responseNote: string | null;
 	user: {
 		id: string;
 		username: string | null;
 		name: string | null;
 		email: string | null;
+		// Lists already made for this user, offered as "use an existing list".
+		recommendationLists: { id: number; title: string }[];
 	};
 };
 
@@ -109,7 +113,19 @@ export async function getRecommendationRequestsForAdmin(
 			status: true,
 			createdAt: true,
 			fulfilledListId: true,
-			user: { select: { id: true, username: true, name: true, email: true } },
+			responseNote: true,
+			user: {
+				select: {
+					id: true,
+					username: true,
+					name: true,
+					email: true,
+					recommendationLists: {
+						select: { id: true, title: true },
+						orderBy: { createDate: "desc" },
+					},
+				},
+			},
 		},
 	});
 }
@@ -119,32 +135,79 @@ export async function getPendingRecommendationRequestCount(): Promise<number> {
 	return db.recommendationRequest.count({ where: { status: "PENDING" } });
 }
 
-export async function dismissRecommendationRequest(id: number): Promise<void> {
+export async function dismissRecommendationRequest(
+	id: number,
+	note: string | null,
+): Promise<void> {
 	await requireAdmin();
 	await db.recommendationRequest.update({
 		where: { id },
-		data: { status: "DISMISSED", resolvedAt: new Date() },
+		data: {
+			status: "DISMISSED",
+			resolvedAt: new Date(),
+			responseNote: note?.trim().slice(0, MAX_NOTE_LENGTH) || null,
+		},
 	});
 	revalidatePath("/admin/recommendation-requests");
+	revalidatePath("/account/recommendation-request");
 }
 
-// Called by the new-list flow when reached via a request's "Create list for this
-// user" shortcut. Stays PENDING: the list's first item marks it FULFILLED (see addMediaToList).
+// Undo for a dismissal. Returned, not thrown: production builds mask thrown messages.
+export async function reopenRecommendationRequest(
+	id: number,
+): Promise<{ error: "otherPending" } | undefined> {
+	await requireAdmin();
+	const request = await db.recommendationRequest.findUniqueOrThrow({
+		where: { id },
+		select: { userId: true },
+	});
+	// Keeps the one-pending-request-per-user rule.
+	const otherPending = await db.recommendationRequest.findFirst({
+		where: { userId: request.userId, status: "PENDING", id: { not: id } },
+		select: { id: true },
+	});
+	if (otherPending) return { error: "otherPending" };
+
+	await db.recommendationRequest.update({
+		where: { id },
+		data: { status: "PENDING", resolvedAt: null, responseNote: null },
+	});
+	revalidatePath("/admin/recommendation-requests");
+	revalidatePath("/account/recommendation-request");
+	return undefined;
+}
+
+// Links a request to a list made for its requester: a new one from "Create list for this
+// user", or an existing one. Returns whether the request is now FULFILLED.
 export async function linkRecommendationRequestToList(
 	id: number,
 	listId: number,
-): Promise<void> {
+): Promise<{ fulfilled: boolean }> {
 	await requireAdmin();
-	// Only link a list made for the requester themselves.
-	const { count } = await db.recommendationRequest.updateMany({
+	const request = await db.recommendationRequest.findFirst({
 		where: {
 			id,
 			status: "PENDING",
+			// Only a list made for the requester themselves.
 			user: { recommendationLists: { some: { id: listId } } },
 		},
-		data: { fulfilledListId: listId },
+		select: { userId: true },
 	});
-	if (count === 0)
+	if (!request)
 		throw new Error("Request not found or not for this list's user");
+
+	// A list the user can already see fulfils it now; an unannounced one waits for its first item (see addMediaToList).
+	const announced = await db.notification.findFirst({
+		where: { listId, userId: request.userId, type: "LIST_CREATED" },
+		select: { id: true },
+	});
+	await db.recommendationRequest.update({
+		where: { id },
+		data: announced
+			? { fulfilledListId: listId, status: "FULFILLED", resolvedAt: new Date() }
+			: { fulfilledListId: listId },
+	});
 	revalidatePath("/admin/recommendation-requests");
+	revalidatePath("/account/recommendation-request");
+	return { fulfilled: Boolean(announced) };
 }

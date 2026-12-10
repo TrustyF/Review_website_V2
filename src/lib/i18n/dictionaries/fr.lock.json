@@ -1455,6 +1455,10 @@
 		"en": "8f7f62d5c6855126",
 		"fr": "63167ccd4acf2ab1"
 	},
+	"recommendationRequest.replyLabel": {
+		"en": "5601c71a3668000f",
+		"fr": "804e3ba8c6f58f24"
+	},
 	"recommendationRequest.statusDismissed": {
 		"en": "143ad1c67d9aef3f",
 		"fr": "a4b69c7d6abe7d3a"

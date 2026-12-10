@@ -15,6 +15,8 @@ model RecommendationRequest {
   status     RecommendationRequestStatus @default(PENDING)
   createdAt  DateTime                    @default(now())
   resolvedAt DateTime?
+  // Optional note from the admin when dismissing, shown to the requester in their history.
+  responseNote String?
 
   userId String
   user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)

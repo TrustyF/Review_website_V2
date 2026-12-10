@@ -22,7 +22,7 @@
   column-gap: 0.75rem
   padding: 0.75rem 1rem
   border-radius: 0.5rem
-  background: var(--surface1)
+  background: var(--surface)
 
 .icon
   flex-shrink: 0
@@ -65,3 +65,43 @@
   color: var(--accent3)
   font-size: 0.85rem
   white-space: pre-wrap
+
+.health
+  width: 100%
+  border-collapse: collapse
+  font-size: 0.9rem
+
+  th
+    text-align: left
+    font-weight: 500
+    color: var(--accent2)
+    padding: 0 0.75rem 0.4rem 0
+
+  td
+    padding: 0.35rem 0.75rem 0.35rem 0
+    border-top: 1px solid var(--surface-border)
+
+  a
+    color: var(--foreground)
+
+.health_bad td
+  color: var(--danger)
+
+.filters
+  display: flex
+  flex-flow: row wrap
+  align-items: center
+  gap: 0.75rem
+  font-size: 0.85rem
+  color: var(--accent2)
+
+  a
+    color: var(--link)
+
+.filter_active
+  font-weight: 600
+  text-decoration: underline
+
+.filter_job
+  font-family: $font-mono
+  color: var(--foreground)

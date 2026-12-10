@@ -461,6 +461,8 @@ export const en = {
 		statusFulfilled: "Fulfilled",
 		statusDismissed: "Dismissed",
 		viewList: "View list →",
+		// Label above the admin's optional note on a dismissed request.
+		replyLabel: "Reply",
 	},
 	// Browser-tab titles for pages whose <h1> isn't already a dictionary string.
 	pageTitles: {

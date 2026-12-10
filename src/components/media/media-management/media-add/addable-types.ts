@@ -18,4 +18,10 @@ export type MediaSearchResult = {
 	title: string;
 	year: number | null;
 	posterSrc: string | null;
+	// Set when this provider item is already imported; adding it again would just reopen it.
+	library: {
+		mediaId: number;
+		rating: number | null;
+		isDeleted: boolean;
+	} | null;
 };

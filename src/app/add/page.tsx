@@ -3,6 +3,7 @@ import { FormEvent, KeyboardEvent, useState } from "react";
 import { useAsyncAction } from "@/lib/use-async-action";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
+import { Link } from "@/components/ui/link";
 import { MediaType } from "@prisma/client";
 import {
 	addMediaToLibrary,
@@ -240,12 +241,29 @@ export default function AddMediaPage() {
 								{result.year && (
 									<div className={styles.result_year}>{result.year}</div>
 								)}
-								<button
-									className={styles.add_button}
-									disabled={addingId === result.externalId}
-									onClick={() => handleAdd(result)}>
-									{addingId === result.externalId ? "Adding…" : "Add"}
-								</button>
+								{result.library ? (
+									<>
+										<div className={styles.in_library}>
+											{result.library.isDeleted
+												? "In library (soft-deleted)"
+												: "In library"}
+											{result.library.rating != null &&
+												` · ${result.library.rating} ★`}
+										</div>
+										<Link
+											href={`/media/${result.library.mediaId}`}
+											className={styles.open_link}>
+											Open
+										</Link>
+									</>
+								) : (
+									<button
+										className={styles.add_button}
+										disabled={addingId === result.externalId}
+										onClick={() => handleAdd(result)}>
+										{addingId === result.externalId ? "Adding…" : "Add"}
+									</button>
+								)}
 							</div>
 						))}
 					</div>

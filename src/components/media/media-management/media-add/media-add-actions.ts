@@ -35,6 +35,7 @@ import {
 } from "@/components/media/media-management/media-add/addable-types";
 import { invalidateSearchIndex } from "@/server/lib/search-index-version";
 import { requireAdmin } from "@/lib/auth/require-admin";
+import { db } from "@/server/db/client";
 import { revalidateMediaPaths } from "@/server/cache/revalidate-media";
 
 function yearOf(dateString: string | null): number | null {
@@ -50,6 +51,18 @@ function bookYearOf(publishedDate: string | null | undefined): number | null {
 	return match ? Number(match[0]) : null;
 }
 
+type ProviderResult = Omit<MediaSearchResult, "library">;
+
+// Matches the ingest dedupe: a movie search also finds a title reclassified as SHORT.
+const LIBRARY_TYPES: Record<AddableType, MediaType[]> = {
+	[MediaType.MOVIE]: [MediaType.MOVIE, MediaType.SHORT],
+	[MediaType.TVSHOW]: [MediaType.TVSHOW],
+	[MediaType.MANGA]: [MediaType.MANGA],
+	[MediaType.COMIC]: [MediaType.COMIC],
+	[MediaType.GAME]: [MediaType.GAME],
+	[MediaType.BOOK]: [MediaType.BOOK],
+};
+
 export async function searchMediaSources(
 	type: AddableType,
 	query: string,
@@ -57,6 +70,39 @@ export async function searchMediaSources(
 	await requireAdmin();
 	if (!query.trim()) return [];
 
+	const results = await searchProvider(type, query);
+	const existing = await db.media.findMany({
+		where: {
+			externalId: { in: results.map((r) => r.externalId) },
+			type: { in: LIBRARY_TYPES[type] },
+		},
+		select: {
+			id: true,
+			externalId: true,
+			isDeleted: true,
+			review: { select: { rating: true } },
+		},
+	});
+	const byExternalId = new Map(existing.map((m) => [m.externalId, m]));
+	return results.map((r) => {
+		const media = byExternalId.get(r.externalId);
+		return {
+			...r,
+			library: media
+				? {
+						mediaId: media.id,
+						rating: media.review?.rating ?? null,
+						isDeleted: media.isDeleted,
+					}
+				: null,
+		};
+	});
+}
+
+async function searchProvider(
+	type: AddableType,
+	query: string,
+): Promise<ProviderResult[]> {
 	switch (type) {
 		case MediaType.MOVIE: {
 			const results = await fetchTmdbByName(query, MediaType.MOVIE, 1);

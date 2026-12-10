@@ -1,8 +1,16 @@
 "use client";
 import { useEffect, useState } from "react";
-import { CirclePlus, Crop, Image, MessageCircleQuestion, ScrollText, Users } from "lucide-react";
+import {
+	CirclePlus,
+	Crop,
+	Image,
+	MessageCircleQuestion,
+	ScrollText,
+	Users,
+} from "lucide-react";
 import { NavLink } from "@/components/navbar/nav-link";
 import { getPendingRecommendationRequestCount } from "@/components/recommendations/recommendation-request-actions";
+import { getCronAlertState } from "@/app/admin/logs/logs-actions";
 import { useDictionary } from "@/lib/i18n/i18n-context";
 import barStyle from "./nav-bar.module.sass";
 import style from "./nav-admin-links.module.sass";
@@ -16,6 +24,10 @@ type Props = {
 export function NavAdminLinks({ pathname }: Props) {
 	const dict = useDictionary();
 	const [pendingCount, setPendingCount] = useState(0);
+	const [cronAlerts, setCronAlerts] = useState({
+		unseenFailures: 0,
+		overdueJobs: 0,
+	});
 
 	// Refetch on route change, not polling — same tradeoff as NotificationBell.
 	useEffect(() => {
@@ -23,10 +35,20 @@ export function NavAdminLinks({ pathname }: Props) {
 		getPendingRecommendationRequestCount().then((count) => {
 			if (!cancelled) setPendingCount(count);
 		});
+		getCronAlertState()
+			.then((state) => {
+				if (!cancelled) setCronAlerts(state);
+			})
+			.catch(() => {});
 		return () => {
 			cancelled = true;
 		};
 	}, [pathname]);
+
+	// On the logs page itself failures count as seen (its marker may not have saved yet).
+	const onLogs = pathname.startsWith("/admin/logs");
+	const cronAlertCount =
+		cronAlerts.overdueJobs + (onLogs ? 0 : cronAlerts.unseenFailures);
 
 	return (
 		<div className={style.add_media_link}>
@@ -59,13 +81,22 @@ export function NavAdminLinks({ pathname }: Props) {
 						</span>
 					)}
 				</div>
-				<NavLink
-					href="/admin/logs"
-					icon={ScrollText}
-					className={barStyle.link}
-					pathname={pathname}>
-					{dict.nav.cronLogs}
-				</NavLink>
+				<div className={style.badge_wrap}>
+					<NavLink
+						href="/admin/logs"
+						icon={ScrollText}
+						className={barStyle.link}
+						pathname={pathname}>
+						{dict.nav.cronLogs}
+					</NavLink>
+					{cronAlertCount > 0 && (
+						<span
+							className={`${style.badge} ${style.badge_alert}`}
+							title="Failed or overdue cron jobs">
+							{cronAlertCount > 9 ? "9+" : cronAlertCount}
+						</span>
+					)}
+				</div>
 				<NavLink
 					href="/admin/digest"
 					icon={Image}

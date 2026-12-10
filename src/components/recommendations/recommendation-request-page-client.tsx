@@ -68,6 +68,7 @@ export function RecommendationRequestPageClient({
 					status: "PENDING",
 					createdAt: new Date(),
 					fulfilledListId: null,
+					responseNote: null,
 				},
 				...prev,
 			]);
@@ -130,6 +131,14 @@ export function RecommendationRequestPageClient({
 								</span>
 							</div>
 							<p className={styles.history_message}>{request.message}</p>
+							{request.responseNote && (
+								<p className={styles.history_reply}>
+									<span className={styles.history_reply_label}>
+										{dict.recommendationRequest.replyLabel}
+									</span>
+									{request.responseNote}
+								</p>
+							)}
 							{/* A dismissed request can still point at a list started but never sent. */}
 							{request.status === "FULFILLED" && request.fulfilledListId && (
 								<Link

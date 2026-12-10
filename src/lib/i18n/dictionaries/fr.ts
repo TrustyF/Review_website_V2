@@ -471,6 +471,7 @@ export const fr = {
 		statusFulfilled: "Traitée",
 		statusDismissed: "Écartée",
 		viewList: "Voir la liste →",
+		replyLabel: "Réponse",
 	},
 	pageTitles: {
 		account: "Compte",
