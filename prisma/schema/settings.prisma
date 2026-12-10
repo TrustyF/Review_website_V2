@@ -7,4 +7,8 @@ model Settings {
   digestBannerImage String?
   // Start of the latest full weekly digest send; retries only reach users not stamped since.
   digestLastRunAt   DateTime?
+
+  // Shown in place of the home page's "Let's get you started" stacks; null keeps the stacks.
+  homeHighlightListId Int?
+  homeHighlightList   List? @relation(fields: [homeHighlightListId], references: [id], onDelete: SetNull)
 }

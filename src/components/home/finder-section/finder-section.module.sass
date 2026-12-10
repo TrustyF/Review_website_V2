@@ -32,6 +32,15 @@
   // One full-size poster tall: 47.5% of the card wide, at 2:3.
   aspect-ratio: 1 / 0.7125
   margin-bottom: 0.4rem
+  // Hidden until FinderPanel has every poster, then fades in as one flattened layer, so overlapping
+  // posters can't show through each other mid-fade.
+  transition: opacity 350ms ease
+
+  &:not([data-ready="true"])
+    opacity: 0
+
+  @media (prefers-reduced-motion: reduce)
+    transition: none
 
 // Full-height column per poster; flex centering keeps the poster on whole pixels vertically.
 .slot
@@ -102,3 +111,23 @@
   white-space: nowrap
   overflow: hidden
   text-overflow: ellipsis
+
+// Admin-only gear in the section header; same look as featured-review's manage button.
+.gear
+  flex-shrink: 0
+  align-self: center
+  margin-left: auto
+  display: flex
+  align-items: center
+  justify-content: center
+  width: 2rem
+  height: 2rem
+  border-radius: 50%
+  background: var(--overlay-backdrop)
+  color: var(--foreground)
+  cursor: pointer
+  opacity: 0.7
+  transition: opacity 0.15s ease
+
+  &:hover
+    opacity: 1

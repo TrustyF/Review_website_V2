@@ -1,5 +1,14 @@
 "use client";
-import { type CSSProperties, Fragment, type MouseEvent, useState } from "react";
+import {
+	type CSSProperties,
+	Fragment,
+	type MouseEvent,
+	type ReactNode,
+	useCallback,
+	useEffect,
+	useRef,
+	useState,
+} from "react";
 import Image from "next/image";
 import { BookMarked, Gamepad2, Heart, Tv } from "lucide-react";
 import { MovieIcon } from "@/components/icons/movie-icon";
@@ -26,8 +35,18 @@ const TYPE_ICONS: Record<FinderType, SectionIcon> = {
 const STACK_SHRINK = 0.06;
 // How much of the poster before it each poster covers, in poster widths.
 const STACK_OVERLAP = 0.6;
+// Reveal anyway after this, so one slow poster can't hold back the whole section.
+const REVEAL_TIMEOUT_MS = 2500;
 
-function FinderCard({ stack }: { stack: FinderStack }) {
+function FinderCard({
+	stack,
+	ready,
+	onSettle,
+}: {
+	stack: FinderStack;
+	ready: boolean;
+	onSettle: (id: number) => void;
+}) {
 	const dict = useDictionary();
 	const locale = useLocale();
 	const Icon = TYPE_ICONS[stack.type];
@@ -55,7 +74,10 @@ function FinderCard({ stack }: { stack: FinderStack }) {
 
 	return (
 		<div className={styles.card}>
-			<div className={styles.stack} onMouseMove={handleMouseMove}>
+			<div
+				className={styles.stack}
+				data-ready={ready}
+				onMouseMove={handleMouseMove}>
 				{stack.items.map((media, i) => {
 					const style = {
 						"--d": Math.abs(i - active),
@@ -75,6 +97,8 @@ function FinderCard({ stack }: { stack: FinderStack }) {
 										alt={titles[i] ?? ""}
 										width={200}
 										height={300}
+										onLoad={() => onSettle(media.id)}
+										onError={() => onSettle(media.id)}
 									/>
 								</Link>
 							</div>
@@ -108,8 +132,31 @@ function FinderCard({ stack }: { stack: FinderStack }) {
 	);
 }
 
-export function FinderPanel({ stacks }: { stacks: FinderStack[] }) {
+export function FinderPanel({
+	stacks,
+	action,
+}: {
+	stacks: FinderStack[];
+	action?: ReactNode;
+}) {
 	const dict = useDictionary();
+	// Every poster in the section waits for the rest, then they all fade in at once.
+	const total = stacks.reduce((n, s) => n + s.items.length, 0);
+	const settled = useRef(new Set<number>());
+	const [ready, setReady] = useState(false);
+
+	const onSettle = useCallback(
+		(id: number) => {
+			settled.current.add(id);
+			if (settled.current.size >= total) setReady(true);
+		},
+		[total],
+	);
+
+	useEffect(() => {
+		const reveal = setTimeout(() => setReady(true), REVEAL_TIMEOUT_MS);
+		return () => clearTimeout(reveal);
+	}, []);
 
 	return (
 		<section className={homeStyles.wrapper}>
@@ -117,10 +164,16 @@ export function FinderPanel({ stacks }: { stacks: FinderStack[] }) {
 				icon={Heart}
 				title={dict.home.finder.title}
 				subtitle={dict.home.finder.subtitle}
+				action={action}
 			/>
 			<div className={`${homeStyles.body} ${styles.grid}`}>
 				{stacks.map((stack) => (
-					<FinderCard key={stack.type} stack={stack} />
+					<FinderCard
+						key={stack.type}
+						stack={stack}
+						ready={ready}
+						onSettle={onSettle}
+					/>
 				))}
 			</div>
 		</section>

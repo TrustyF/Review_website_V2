@@ -7,6 +7,7 @@ import { MobileViewportListener } from "@/lib/mobile-viewport-listener";
 import { RrwebAnalytics } from "@/lib/analytics/rrweb-analytics";
 import MediaEditorModal from "@/components/media/media-management/media-editor/media-editor-modal";
 import { FeaturedManagerModal } from "@/components/home/featured-review/featured-manager/featured-manager-modal";
+import { HomeHighlightModal } from "@/components/home/finder-section/home-highlight-modal";
 import { AuthSessionProvider } from "@/components/auth/session-provider";
 import { VersionBadge } from "@/components/version-badge/version-badge";
 import { NoticeViewport } from "@/components/ui/notice/notice-viewport";
@@ -101,6 +102,7 @@ export default async function RootLayout({
 											<RrwebAnalytics />
 											<MediaEditorModal />
 											<FeaturedManagerModal />
+											<HomeHighlightModal />
 											<VersionBadge />
 											<NoticeViewport />
 											<main>{children}</main>

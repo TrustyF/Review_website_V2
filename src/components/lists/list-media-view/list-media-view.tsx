@@ -8,6 +8,7 @@ import { useListItemRemoval } from "@/components/lists/use-list-item-removal";
 import { useMediaFilter } from "@/components/media/media-grids/media-filter/use-media-filter";
 import { SeenBadge } from "@/components/watched/seen-badge/seen-badge";
 import { useDictionary } from "@/lib/i18n/i18n-context";
+import { MediaCardDisplayProvider } from "@/components/media/media-card-display-context";
 import styles from "./list-media-view.module.sass";
 
 type Props = {
@@ -54,13 +55,16 @@ export function ListMediaView({
 
 	return (
 		<div className={styles.wrapper}>
-			{filteredMedia.length === 0 ? (
-				<p className={styles.empty}>{dict.media.filter.noMatches}</p>
-			) : sortMode === "RATED" ? (
-				<RatedTierGrid media={filteredMedia} renderOverlay={renderOverlay} />
-			) : (
-				<LazyMediaGrid items={filteredMedia} renderOverlay={renderOverlay} />
-			)}
+			{/* Posters only, like the catalog pages and ranked lists. */}
+			<MediaCardDisplayProvider showTitle={false}>
+				{filteredMedia.length === 0 ? (
+					<p className={styles.empty}>{dict.media.filter.noMatches}</p>
+				) : sortMode === "RATED" ? (
+					<RatedTierGrid media={filteredMedia} renderOverlay={renderOverlay} />
+				) : (
+					<LazyMediaGrid items={filteredMedia} renderOverlay={renderOverlay} />
+				)}
+			</MediaCardDisplayProvider>
 		</div>
 	);
 }

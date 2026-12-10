@@ -166,7 +166,8 @@ export function toMediaCardRecord(record: MediaRecord): MediaCardRecord {
 // Synchronous and I/O-free: posterSrc/bannerSrc point at /api/poster and /api/banner routes rather than a pre-resolved file, so reshaping a media list never blocks on downloading a single image. Each route resolves/caches lazily on actual request. Filename is content-addressed by posterPath/bannerPath, so the URL changes whenever the image does, making a long-lived immutable Cache-Control safe.
 const NEW_BADGE_DAYS = 7;
 
-function isRecentlyReviewed(
+// Drives the poster's "new" dot; exported for queries that skip toMediaRecord.
+export function isRecentlyReviewed(
 	watchedDate: Date | null,
 	reviewDate: Date | null | undefined,
 ): boolean {

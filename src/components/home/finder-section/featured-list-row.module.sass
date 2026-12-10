@@ -1,0 +1,34 @@
+@use "@/app/styles/variables" as *
+
+// Card at a fixed share of the row; the poster stack fills the rest at the card's height.
+.row
+  display: flex
+  align-items: flex-start
+  gap: $mini-card-gap
+  padding-top: 1rem
+
+  @media (max-width: $mobile-breakpoint)
+    gap: $mini-card-gap-mobile
+
+.card
+  flex: 0 0 max(34%, 200px)
+  min-width: 0
+
+.stack
+  position: relative
+  flex: 1
+  min-width: 0
+
+// Positioned by FeaturedListRow; --d is depth in the stack (0 for the front and the plain posters before it).
+.slot
+  position: absolute
+  z-index: calc(20 - var(--d))
+  filter: brightness(max(0.45, calc(1 - var(--d) * 0.07)))
+  animation: fade-in 250ms ease
+
+  @media (prefers-reduced-motion: reduce)
+    animation: none
+
+@keyframes fade-in
+  from
+    opacity: 0

@@ -358,6 +358,8 @@ export const en = {
 		// Hero label for an older review rotated in from the archive.
 		eyebrowArchive: "From the archive",
 		seeAll: "See all →",
+		// Home section title when an admin swaps "Let's get you started" for a list.
+		featuredList: "Featured list",
 		yourWatchlist: "Your watchlist",
 		lists: "Lists",
 		randomPick: "From the archive",

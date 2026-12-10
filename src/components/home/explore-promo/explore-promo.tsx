@@ -1,4 +1,4 @@
-import { ArrowRight, Compass } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { Link } from "@/components/ui/link";
 import { HomeSectionHeader } from "@/components/home/home-section-header";
 import { getDictionary } from "@/lib/i18n/get-dictionary";
@@ -11,7 +11,7 @@ export async function ExplorePromo() {
 	const t = dict.home.explorePromo;
 	return (
 		<section className={homeStyles.wrapper}>
-			<HomeSectionHeader icon={Compass} title={t.title} subtitle={t.pitch} />
+			<HomeSectionHeader title={t.title} subtitle={t.pitch} />
 			<div className={homeStyles.body}>
 				<Link href="/explore" className={styles.button} prefetch>
 					{t.cta}

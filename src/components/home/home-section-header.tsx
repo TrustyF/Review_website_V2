@@ -13,6 +13,8 @@ type Props = {
 	icon?: SectionIcon | undefined;
 	// One-line description under the title.
 	subtitle?: ReactNode | undefined;
+	// Drops the empty subtitle line kept for equal header heights.
+	hideSubtitle?: boolean | undefined;
 	// Omitted when the section has no page of its own to link to.
 	seeAll?: { href: string; label: string };
 	action?: ReactNode | undefined;
@@ -23,6 +25,7 @@ export function HomeSectionHeader({
 	title,
 	icon: Icon,
 	subtitle,
+	hideSubtitle = false,
 	seeAll,
 	action,
 }: Props) {
@@ -33,12 +36,14 @@ export function HomeSectionHeader({
 					{title}
 					{Icon && <Icon size={22} className={`${styles.icon}`} />}
 				</h2>
-				{/* Always rendered, so every header is the same height with or without one. */}
-				<p
-					className={styles.subtitle}
-					aria-hidden={subtitle ? undefined : true}>
-					{subtitle}
-				</p>
+				{/* Rendered even when empty, so every header is the same height with or without one. */}
+				{!hideSubtitle && (
+					<p
+						className={styles.subtitle}
+						aria-hidden={subtitle ? undefined : true}>
+						{subtitle}
+					</p>
+				)}
 			</div>
 			{action}
 			{seeAll && (

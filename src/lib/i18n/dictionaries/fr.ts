@@ -366,6 +366,7 @@ export const fr = {
 		eyebrowNew: "Nouvelle critique",
 		eyebrowArchive: "Dans les archives",
 		seeAll: "Tout voir →",
+		featuredList: "Liste à la une",
 		yourWatchlist: "Votre liste à voir",
 		lists: "Listes",
 		randomPick: "Dans les archives",

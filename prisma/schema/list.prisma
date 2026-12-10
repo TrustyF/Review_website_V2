@@ -50,6 +50,8 @@ model List {
   notifications     Notification[]
   // Requests fulfilled by creating this list — see RecommendationRequest.fulfilledListId.
   fulfilledRequests RecommendationRequest[]
+  // Set when this list is highlighted on the home page (at most one row).
+  homeHighlights    Settings[]
 
   @@index([targetUserId])
 }

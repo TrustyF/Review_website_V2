@@ -1,0 +1,110 @@
+@use "@/app/styles/variables" as *
+
+// Same fixed-fullscreen shell as featured-manager-modal.module.sass — no shared Modal component exists.
+.wrapper
+  background-color: var(--modal-bg)
+  position: fixed
+  left: 0
+  top: 0
+  width: 100vw
+  height: 100vh
+  overflow-y: auto
+  z-index: 100
+
+.wrapper_body
+  width: 30rem
+  max-width: 90vw
+  margin: auto
+  padding: 2rem 0
+  display: flex
+  flex-flow: column
+  gap: 1.5rem
+
+.divider
+  background-color: var(--accent1)
+  width: 100%
+  height: 1px
+
+.section
+  display: flex
+  flex-flow: column
+  gap: 0.5rem
+
+.section_title
+  color: var(--accent1)
+  font-size: 0.9rem
+  font-weight: 600
+
+.status
+  color: var(--accent1)
+  font-size: 0.85rem
+
+.list
+  display: flex
+  flex-flow: column
+  gap: 0.5rem
+  list-style: none
+  max-height: 24rem
+  overflow-y: auto
+
+.row
+  display: flex
+  flex-flow: row
+  align-items: center
+  gap: 0.6rem
+
+.row_poster,
+.row_icon
+  flex-shrink: 0
+  width: 40px
+  height: 60px
+  border-radius: 0.2rem
+
+.row_poster
+  object-fit: cover
+
+.row_icon
+  display: flex
+  align-items: center
+  justify-content: center
+  background: var(--brand-muted)
+  color: var(--brand)
+
+.row_title
+  flex: 1
+  min-width: 0
+  display: flex
+  flex-flow: column
+  overflow: hidden
+  text-overflow: ellipsis
+  white-space: nowrap
+  font-size: 0.9rem
+
+.row_detail
+  color: var(--accent1)
+  font-size: 0.8rem
+
+.row_action
+  flex-shrink: 0
+  padding: 0.25rem 0.6rem
+  border-radius: 0.4rem
+  background: var(--brand-muted)
+  color: var(--brand)
+  font-size: 0.8rem
+  cursor: pointer
+  user-select: none
+
+  &[aria-disabled="true"]
+    opacity: 0.5
+    cursor: default
+
+.close
+  align-self: center
+  padding: 0.4rem 1rem
+  border-radius: 0.4rem
+  border: 1px solid var(--accent1-tint)
+  cursor: pointer
+  user-select: none
+
+  &:hover
+    background: var(--accent1-tint)
