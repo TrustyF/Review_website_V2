@@ -22,6 +22,7 @@ import { LensRow } from "@/components/home/lens-section/lens-row";
 import { loadRandomLensRow } from "@/components/home/lens-section/lens-query";
 import { PersonSpotlightSection } from "@/components/home/person-spotlight-section/person-spotlight-section";
 import { ForYouSection } from "@/components/home/for-you-section/for-you-section";
+import { FinderSection } from "@/components/home/finder-section/finder-section";
 import { sample } from "@/components/home/home-rotation";
 import {
 	EnrichmentStatus,
@@ -346,6 +347,9 @@ export default async function HomePage() {
 	return (
 		<div className={styles.wrapper}>
 			<FeaturedReview items={reviewedList} />
+			<Suspense>
+				<FinderSection />
+			</Suspense>
 			<RecentlyAddedSection items={recentlyAdded} />
 			<RecentMoviesSection items={recentMovies} />
 			<Suspense>

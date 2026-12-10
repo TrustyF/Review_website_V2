@@ -1,0 +1,104 @@
+@use "@/app/styles/variables" as *
+
+// Mirrors featured-lists-section.module.sass so the two sections read as one style.
+.grid
+  display: grid
+  grid-template-columns: repeat(3, minmax(0, 1fr))
+  gap: 1.5rem
+
+  @media (max-width: $mobile-breakpoint)
+    grid-template-columns: none
+    grid-auto-flow: column
+    grid-auto-columns: 85%
+    gap: 0.75rem
+    overflow-x: auto
+    scroll-snap-type: x mandatory
+    scrollbar-width: none
+
+    > *
+      scroll-snap-align: start
+
+.card
+  display: flex
+  flex-flow: column
+  gap: 0.15rem
+  min-width: 0
+
+// Overlapping posters, the focused one full size and on top, the rest smaller and dimmer by distance from it
+// (--x in poster widths, --scale, --d set per slot). Sized by left/width rather than transform: scale,
+// so posters redraw sharp mid-animation instead of stretching a snapshot; absolute, so nothing else reflows.
+.stack
+  position: relative
+  // One full-size poster tall: 47.5% of the card wide, at 2:3.
+  aspect-ratio: 1 / 0.7125
+  margin-bottom: 0.4rem
+
+// Full-height column per poster; flex centering keeps the poster on whole pixels vertically.
+.slot
+  position: absolute
+  top: 0
+  bottom: 0
+  left: calc(var(--x) * 47.5%)
+  width: calc(var(--scale) * 47.5%)
+  display: flex
+  align-items: center
+  z-index: calc(10 - var(--d))
+  // The column is taller than smaller posters; only the poster itself takes clicks.
+  pointer-events: none
+  transition: left 250ms ease, width 250ms ease, opacity 100ms ease
+
+  @media (prefers-reduced-motion: reduce)
+    transition: none
+
+.poster,
+.front
+  width: 100%
+  border-radius: 0.2rem
+  overflow: hidden
+  box-shadow: 0 0 12px var(--overlay-backdrop)
+
+  img
+    display: block
+    width: 100%
+    height: auto
+    aspect-ratio: 2 / 3
+    object-fit: cover
+
+.poster
+  pointer-events: auto
+  // Brightness (not opacity) so the poster behind can't show through.
+  filter: brightness(calc(1 - var(--d) * 0.22))
+  transition: filter 250ms ease
+
+  @media (prefers-reduced-motion: reduce)
+    transition: none
+
+// Stacking order swaps instantly (z-index can't tween), so a full-brightness copy above the whole
+// stack, visible only for the focused poster, fades over that swap.
+.front_slot
+  z-index: 20
+  opacity: 0
+
+  &[data-active="true"]
+    opacity: 1
+
+.title
+  display: flex
+  align-items: center
+  gap: 0.4rem
+  min-width: 0
+  font-size: 0.95rem
+  font-weight: 400
+  color: var(--foreground)
+
+  &:hover .title_text
+    text-decoration: underline
+
+.title_icon
+  flex-shrink: 0
+  color: var(--brand)
+
+.title_text
+  white-space: nowrap
+  overflow: hidden
+  text-overflow: ellipsis

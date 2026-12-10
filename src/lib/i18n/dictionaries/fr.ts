@@ -374,6 +374,16 @@ export const fr = {
 		actorSpotlight: "Acteur à l'honneur",
 		personSummary: (count: number, avg: string) =>
 			`${count} ${count === 1 ? "film noté" : "films notés"} · ${avg}/10 de moyenne`,
+		finder: {
+			title: "Vous avez envie de quoi ?",
+			subtitle: "Quelques-uns de mes favoris pour commencer",
+			type: {
+				MOVIE: "Films",
+				TVSHOW: "Séries",
+				GAME: "Jeux",
+				MANGA: "Mangas",
+			},
+		},
 		lens: {
 			genre: (name: string) => `Le meilleur du genre : ${name}`,
 			decade: (decade: number) => `Le meilleur des années ${decade}`,

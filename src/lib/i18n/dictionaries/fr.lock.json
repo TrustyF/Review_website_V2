@@ -459,6 +459,30 @@
 		"en": "f7c91b3c39eb918d",
 		"fr": "324b723a16601d19"
 	},
+	"home.finder.subtitle": {
+		"en": "c584075e176a5f82",
+		"fr": "c8f3e65521ae8eff"
+	},
+	"home.finder.title": {
+		"en": "33fd21f82c4d2493",
+		"fr": "8a2eb97f54ac3c7b"
+	},
+	"home.finder.type.GAME": {
+		"en": "c3be8704e916f83d",
+		"fr": "b00700310c18264a"
+	},
+	"home.finder.type.MANGA": {
+		"en": "f33bc65daa7f2c30",
+		"fr": "c9cc4400ec547dea"
+	},
+	"home.finder.type.MOVIE": {
+		"en": "f416f72f44a2edd8",
+		"fr": "19898944644b26a1"
+	},
+	"home.finder.type.TVSHOW": {
+		"en": "2b56dfa7b98fd53c",
+		"fr": "d8f52932561ee7e0"
+	},
 	"home.forYou": {
 		"en": "0daced6e03b78547",
 		"fr": "ba5e8dffd47da1a1"

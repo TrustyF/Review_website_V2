@@ -366,6 +366,17 @@ export const en = {
 		actorSpotlight: "Actor spotlight",
 		personSummary: (count: number, avg: string) =>
 			`${count} rated ${count === 1 ? "film" : "films"} · ${avg}/10 average`,
+		// Home's per-category suggestion stacks.
+		finder: {
+			title: "What are you in the mood for?",
+			subtitle: "A few of my favorites to start with",
+			type: {
+				MOVIE: "Movies",
+				TVSHOW: "Shows",
+				GAME: "Games",
+				MANGA: "Manga",
+			},
+		},
 		// Home's rotating themed row.
 		lens: {
 			genre: (name: string) => `Best of ${name}`,
