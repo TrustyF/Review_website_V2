@@ -25,6 +25,9 @@ model User {
   preferredLanguage String   @default("en")
   // Weekly "what I rated and reviewed" recap email.
   newsletterOptIn   Boolean  @default(false)
+  // Stamped per recipient as each weekly digest send succeeds; anyone older than
+  // Settings.digestLastRunAt missed the latest run (see send-weekly-digest.ts).
+  digestSentAt      DateTime?
   // Daily batch email summarizing recommendation-list additions — separate
   // from newsletterOptIn since it's a more personal/transactional email, not
   // a newsletter someone would want to opt out of independently.

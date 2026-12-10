@@ -10,6 +10,10 @@ import {
 	markNotificationsRead,
 } from "@/components/notifications/notification-actions";
 import type { NotificationEntry } from "@/components/notifications/notification-actions";
+import {
+	refreshUnreadCount,
+	useUnreadCountStore,
+} from "@/components/notifications/unread-count-store";
 import { useLazyReveal } from "@/components/media/media-grids/lazy-media-grid/use-lazy-reveal";
 import { TimelineList } from "@/components/activity/activity-feed/timeline-list";
 import { TimelineRow } from "@/components/activity/activity-feed/timeline-row";
@@ -94,12 +98,20 @@ export function NotificationFeed({
 			for (const id of ids) next.add(id);
 			return next;
 		});
-		void markNotificationsRead(ids);
+		// Re-counted server-side: a grouped row's ids may already be partly read.
+		void markNotificationsRead(ids)
+			.then(refreshUnreadCount)
+			.catch(() => {});
 	}
 
 	function markAllRead() {
 		setReadOverrides(new Set(notifications.map((entry) => entry.id)));
-		void markAllNotificationsRead();
+		useUnreadCountStore.getState().setCount(0);
+		// Re-counted even on failure, so the optimistic 0 can't stick if the write didn't land.
+		void markAllNotificationsRead()
+			.catch(() => {})
+			.then(refreshUnreadCount)
+			.catch(() => {});
 	}
 
 	if (entries.length === 0) {

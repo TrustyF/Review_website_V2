@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { auth } from "@/auth";
 import { db } from "@/server/db/client";
 import { DigestPageClient } from "./digest-page-client";
+import { getDigestRunStatus } from "./digest-send-actions";
 
 export const metadata: Metadata = { title: "Digest" };
 
@@ -12,11 +13,15 @@ export default async function DigestPage() {
 	const session = await auth();
 	if (session?.user?.role !== "ADMIN") notFound();
 
-	const settings = await db.settings.findUnique({ where: { id: 1 } });
+	const [settings, run] = await Promise.all([
+		db.settings.findUnique({ where: { id: 1 } }),
+		getDigestRunStatus(),
+	]);
 
 	return (
 		<DigestPageClient
 			initial={{ image: settings?.digestBannerImage ?? null }}
+			initialRun={run}
 		/>
 	);
 }

@@ -5,10 +5,12 @@ import styles from "./digest.module.sass";
 import { DigestBannerForm } from "./digest-banner-form";
 import { DigestBannerOverride } from "./digest-banner-actions";
 import { DigestSendPanel } from "./digest-send-panel";
+import type { DigestRunStatus } from "./digest-send-actions";
 import { DigestReviewsPanel } from "./digest-reviews-panel";
 
 type Props = {
 	initial: DigestBannerOverride;
+	initialRun: DigestRunStatus;
 };
 
 const PREVIEW_SRC = "/api/admin/digest-preview";
@@ -19,7 +21,7 @@ const FRAME_BORDER = 2;
 
 // previewKey busts the iframe's cache after a save — src alone wouldn't
 // reload since the URL never changes.
-export function DigestPageClient({ initial }: Props) {
+export function DigestPageClient({ initial, initialRun }: Props) {
 	const [previewKey, setPreviewKey] = useState(0);
 	const [reviewsKey, setReviewsKey] = useState(0);
 	const frameBoxRef = useRef<HTMLDivElement>(null);
@@ -65,7 +67,7 @@ export function DigestPageClient({ initial }: Props) {
 						setReviewsKey((key) => key + 1);
 					}}
 				/>
-				<DigestSendPanel />
+				<DigestSendPanel initialRun={initialRun} />
 			</div>
 			<div
 				className={styles.preview_column}

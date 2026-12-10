@@ -5,4 +5,6 @@ model Settings {
   id Int @id @default(1)
 
   digestBannerImage String?
+  // Start of the latest full weekly digest send; retries only reach users not stamped since.
+  digestLastRunAt   DateTime?
 }
