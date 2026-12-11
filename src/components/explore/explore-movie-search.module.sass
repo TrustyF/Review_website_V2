@@ -1,0 +1,135 @@
+@use "@/app/styles/variables" as *
+
+// Sits in the sentence like the other blanks, but a movie title needs more room.
+.wrapper
+  position: relative
+  flex: 1 1 8em
+  min-width: 0
+  max-width: 13.5em
+
+  // On phones the menu hangs off the whole line instead, for bigger posters.
+  @media (max-width: $mobile-breakpoint)
+    position: static
+    max-width: none
+
+// Same outline as .blank, around an input.
+.field
+  display: flex
+  align-items: center
+  gap: 0.3em
+  padding: 0.1em 0.6em 0.1em 0.45em
+  border: 2px solid var(--surface-border)
+  border-radius: 999px
+  line-height: 1.1
+  transition: border-color 150ms ease
+
+  &:hover,
+  &:focus-within
+    border-color: var(--brand)
+
+.icon
+  flex-shrink: 0
+  width: 0.7em
+  height: 0.7em
+  color: var(--accent1)
+
+.input
+  flex: 1
+  min-width: 0
+  padding: 0
+  border: none
+  outline: none
+  background: none
+  color: var(--foreground)
+  font: inherit
+  letter-spacing: inherit
+
+  &::placeholder
+    color: var(--accent2)
+    opacity: 1
+
+// As wide as the title, moving to its own line when that doesn't fit.
+.picked_wrapper
+  min-width: 0
+  max-width: 100%
+
+.picked
+  max-width: 100%
+
+.picked_title
+  overflow: hidden
+  text-overflow: ellipsis
+  white-space: nowrap
+  // Room for descenders, which overflow: hidden would clip at this line height.
+  padding-bottom: 0.1em
+  margin-bottom: -0.1em
+
+// Two rows of three posters, as wide as the field. Nested to beat .blank_menu whatever order the two modules load in.
+.wrapper .menu
+  left: 0
+  width: 100%
+  padding: 1rem
+  display: grid
+  grid-template-columns: repeat(3, 1fr)
+  gap: 0.9rem
+
+.option
+  display: flex
+  flex-flow: column
+  gap: 0.2rem
+  min-width: 0
+  cursor: pointer
+  outline: none
+
+// Tinted while the poster loads, and behind the icon when there isn't one.
+.poster
+  display: flex
+  align-items: center
+  justify-content: center
+  aspect-ratio: 2 / 3
+  margin-bottom: 0.35rem
+  overflow: hidden
+  border-radius: 0.25rem
+  background: var(--accent1-tint)
+  box-shadow: 0 2px 6px var(--overlay-backdrop)
+  color: var(--accent1)
+  transition: transform 150ms ease
+
+  .option:hover &,
+  .option:focus-visible &
+    transform: translateY(-3px)
+
+  img
+    width: 100%
+    height: 100%
+    object-fit: cover
+
+.option_title
+  display: -webkit-box
+  overflow: hidden
+  -webkit-box-orient: vertical
+  -webkit-line-clamp: 2
+  color: var(--foreground)
+  font-size: 0.85rem
+  font-weight: 600
+  line-height: 1.25
+  transition: color 150ms ease
+
+  .option:hover &,
+  .option:focus-visible &
+    color: var(--brand)
+
+.option_year
+  color: var(--accent2)
+  font-size: 0.8rem
+
+.status
+  grid-column: 1 / -1
+  color: var(--accent1)
+  font-size: 0.9rem
+
+@media (prefers-reduced-motion: reduce)
+  .field,
+  .poster,
+  .option_title
+    transition: none

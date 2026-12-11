@@ -15,11 +15,11 @@ type Props = {
 export function TrailerModal({ trailerKey, title, onClose }: Props) {
 	const dict = useDictionary();
 	const locale = useLocale();
-	const panelRef = useRef<HTMLDivElement>(null);
+	const playerRef = useRef<HTMLDivElement>(null);
 	const closeRef = useRef<HTMLDivElement>(null);
 	const label = `${dict.mediaDetail.trailer} – ${title}`;
 
-	useOutsideClick(panelRef, onClose, { escapeToo: true });
+	useOutsideClick(playerRef, onClose, { escapeToo: true });
 
 	// <html> is the real scroller (body only has min-height), so both need locking.
 	useEffect(() => {
@@ -45,21 +45,18 @@ export function TrailerModal({ trailerKey, title, onClose }: Props) {
 	return (
 		<div className={styles.backdrop}>
 			<div
-				ref={panelRef}
+				ref={playerRef}
 				role="dialog"
 				aria-modal="true"
 				aria-label={label}
-				className={styles.panel}>
-				<div className={styles.header}>
-					<span className={styles.title}>{title}</span>
-					<Clickable
-						ref={closeRef}
-						className={styles.close_button}
-						aria-label={dict.common.close}
-						onClick={onClose}>
-						<X size={18} />
-					</Clickable>
-				</div>
+				className={styles.player}>
+				<Clickable
+					ref={closeRef}
+					className={styles.close_button}
+					aria-label={dict.common.close}
+					onClick={onClose}>
+					<X size={18} />
+				</Clickable>
 				<iframe
 					className={styles.video}
 					src={`https://www.youtube-nocookie.com/embed/${encodeURIComponent(trailerKey)}?${params}`}

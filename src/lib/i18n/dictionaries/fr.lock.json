@@ -423,6 +423,26 @@
 		"en": "600cf620d4fc8f67",
 		"fr": "6c6c25ffa0750718"
 	},
+	"explore.likeClear": {
+		"en": "7ec160f3d5877373",
+		"fr": "46d1e062a6438a50"
+	},
+	"explore.likeFailed": {
+		"en": "1a8a820571084d07",
+		"fr": "c9dbb8ccba864441"
+	},
+	"explore.likeNone": {
+		"en": "3a472607d381f4d5",
+		"fr": "51a5a2a4482938b6"
+	},
+	"explore.likePlaceholder": {
+		"en": "63d8a08518ab265f",
+		"fr": "d37bd08d81b93289"
+	},
+	"explore.likeTraits": {
+		"en": "a89d3d48cd579a4b",
+		"fr": "6e0484d9aa386d8f"
+	},
 	"explore.menuTitles.effort": {
 		"en": "f6178ff79946bddb",
 		"fr": "49bc78e28a6689eb"
@@ -442,10 +462,6 @@
 	"explore.noMatches": {
 		"en": "482c1ceb1541b41e",
 		"fr": "dba43870adf5a7e6"
-	},
-	"explore.picksTitle": {
-		"en": "6a845e61269445f6",
-		"fr": "6ffd3900c9e3ae56"
 	},
 	"explore.seeAll": {
 		"en": "a337de34941fd42b",
@@ -470,6 +486,10 @@
 	"explore.sentence.lead": {
 		"en": "a03b6328162d7f2a",
 		"fr": "745f1161f5241b54"
+	},
+	"explore.sentence.like": {
+		"en": "7288c7f0d8b09f50",
+		"fr": "47dce0a1988d9596"
 	},
 	"explore.sentence.mood.any": {
 		"en": "d3acc91467a03907",

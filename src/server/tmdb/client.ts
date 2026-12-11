@@ -5,6 +5,8 @@ import {
 	TmdbMovieResponseSchema,
 	TmdbMovieSearchResponseSchema,
 	TmdbMovieSearchResult,
+	TmdbMovieTraits,
+	TmdbMovieTraitsSchema,
 	TmdbPerson,
 	TmdbPersonResponseSchema,
 	TmdbTranslationsResponseSchema,
@@ -86,9 +88,14 @@ export async function fetchTmdbByName(
 	name: string,
 	media_type: MediaType,
 	page: number,
+	// language localizes the returned titles and posters; every language is searched either way.
+	{
+		includeAdult = true,
+		language = "en-US",
+	}: { includeAdult?: boolean; language?: string } = {},
 ): Promise<TmdbMovieSearchResult[]> {
 	const res = await tmdbFetch(
-		`${TMDB_BASE}/search/${ConvertTypeToString(media_type)}?query=${encodeURIComponent(name)}&include_adult=true&page=${page}`,
+		`${TMDB_BASE}/search/${ConvertTypeToString(media_type)}?query=${encodeURIComponent(name)}&include_adult=${includeAdult}&language=${language}&page=${page}`,
 	);
 
 	if (!res.ok)
@@ -96,6 +103,19 @@ export async function fetchTmdbByName(
 
 	const json = await res.json();
 	return parseOrThrow(TmdbMovieSearchResponseSchema, json).results;
+}
+
+// One light request for a movie that isn't necessarily in the catalog; null when TMDB doesn't have it.
+export async function fetchTmdbMovieTraits(
+	id: number,
+): Promise<TmdbMovieTraits | null> {
+	const res = await tmdbFetch(
+		`${TMDB_BASE}/movie/${id}?language=en-US&append_to_response=credits,keywords,translations`,
+	);
+	if (res.status === 404) return null;
+	if (!res.ok)
+		throw new Error(`TMDB traits fetch failed for movie ${id}: ${res.status}`);
+	return parseOrThrow(TmdbMovieTraitsSchema, await res.json());
 }
 
 export async function fetchTvShowById(id: string): Promise<TmdbTvResponse> {
@@ -143,6 +163,13 @@ export async function fetchTmdbImages(
 }
 
 // Prefers France's own entry over other French-speaking regions (CA, BE, ...) when both exist.
+export function pickFrenchTranslation({
+	translations,
+}: typeof TmdbTranslationsResponseSchema.infer) {
+	const french = translations.filter((t) => t.iso_639_1 === "fr");
+	return french.find((t) => t.iso_3166_1 === "FR") ?? french[0] ?? null;
+}
+
 async function fetchFrenchTranslationEntry(segment: string, id: string) {
 	const json = await cachedJson(
 		"tmdb",
@@ -158,9 +185,9 @@ async function fetchFrenchTranslationEntry(segment: string, id: string) {
 			return res.json();
 		},
 	);
-	const { translations } = parseOrThrow(TmdbTranslationsResponseSchema, json);
-	const french = translations.filter((t) => t.iso_639_1 === "fr");
-	return french.find((t) => t.iso_3166_1 === "FR") ?? french[0] ?? null;
+	return pickFrenchTranslation(
+		parseOrThrow(TmdbTranslationsResponseSchema, json),
+	);
 }
 
 // One lightweight request (every language at once), not a second full detail

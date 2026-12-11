@@ -1,0 +1,66 @@
+// The title and its tags share a line, the tags wrapping under it when they run out of room.
+.traits
+  display: flex
+  flex-flow: row wrap
+  align-items: center
+  gap: 0.5rem 0.6rem
+
+// Small, but in the title colour, so it still reads as the section's heading.
+.label
+  display: inline-flex
+  align-items: center
+  gap: 0.35rem
+  margin: 0
+  color: var(--foreground)
+  font-size: 0.85rem
+  font-weight: 600
+
+.sparkle
+  flex-shrink: 0
+  color: var(--brand)
+
+.list
+  display: flex
+  flex-flow: row wrap
+  gap: 0.4rem
+  margin: 0
+  padding: 0
+  list-style: none
+
+// The brand's muted chip, like Sign in; switched on, it gets the full brand outline and white text.
+.trait
+  display: inline-flex
+  align-items: center
+  gap: 0.35rem
+  padding: 0.2rem 0.7rem
+  border: 1px solid transparent
+  border-radius: 2rem
+  background-color: var(--brand-muted)
+  color: var(--brand)
+  font-size: 0.8rem
+  cursor: pointer
+  user-select: none
+  transition: color 150ms ease, border-color 150ms ease, background-color 150ms ease
+
+  &:hover
+    background-color: color-mix(in srgb, var(--brand-muted), var(--brand) 15%)
+    color: var(--brand-hover)
+
+  &[data-active="true"]
+    border-color: var(--brand)
+    color: var(--foreground)
+
+  &[aria-disabled="true"]
+    opacity: 0.35
+    cursor: default
+
+    &:hover
+      background-color: var(--brand-muted)
+      color: var(--brand)
+
+.icon
+  flex-shrink: 0
+
+@media (prefers-reduced-motion: reduce)
+  .trait
+    transition: none

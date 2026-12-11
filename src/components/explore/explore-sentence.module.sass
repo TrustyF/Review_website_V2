@@ -31,10 +31,30 @@
   font-weight: 600
   line-height: 1.75
   letter-spacing: -0.01em
+  transition: opacity 150ms ease
+
+  // Still usable, so it lights up again when reached for; using it takes over from the other line.
+  &[data-muted="true"]:not(:hover, :focus-within)
+    opacity: 0.4
 
   @media (max-width: $mobile-breakpoint)
     font-size: 1.5rem
     line-height: 1.8
+
+// Full width, or the search field's natural size would stretch it past a phone's edge.
+.lines
+  align-self: stretch
+  display: flex
+  flex-flow: column
+  gap: 1rem
+  margin-bottom: 0.75rem
+
+// The field takes what's left of the line, or its own line when that's too little.
+.like_line
+  display: flex
+  flex-flow: row wrap
+  align-items: baseline
+  column-gap: 0.25em
 
 // Inline-block so a pill never splits across lines; anchors its menu.
 .blank_wrapper
@@ -51,13 +71,11 @@
   display: inline-flex
   align-items: center
   gap: 0.15em
-  // Extra bottom padding lifts the words to the optical middle (descenders made them sit low).
-  padding: 0 0.3em 0.2em 0.45em
+  padding: 0.1em 0.3em 0.1em 0.45em
   border: 2px solid var(--surface-border)
   border-radius: 999px
   color: var(--accent2)
   line-height: 1.1
-  vertical-align: 0.06em
   cursor: pointer
   user-select: none
   transition: color 150ms ease, border-color 150ms ease
@@ -79,8 +97,6 @@
   flex-shrink: 0
   width: 0.7em
   height: 0.7em
-  // Matches the pill's extra bottom padding, so the chevron sits on the pill's centre.
-  margin-top: 0.2em
   color: var(--accent1)
   transition: transform 150ms ease, color 150ms ease
 
@@ -178,6 +194,7 @@
   .blank_menu
     animation: none
 
+  .sentence,
   .blank,
   .blank_chevron
     transition: none

@@ -440,13 +440,12 @@ export const en = {
 		cardTitle: "Seen",
 		cardCount: (n: number) => (n === 1 ? "1 title" : `${n} titles`),
 	},
-	// /explore: one sentence with tappable blanks (mood, length, effort), then a few movie suggestions.
+	// /explore: one sentence with tappable blanks (mood, length, effort) or a movie to start from, then a few movie suggestions.
 	explore: {
 		metaTitle: "Find a movie",
 		title: "Find a movie",
 		surprise: "Surprise me",
 		startOver: "Start over",
-		picksTitle: "Try one of these",
 		noMatches: "Nothing fits all of that. Try another mood or length.",
 		seeAll: "See all",
 		showFewer: "Show fewer",
@@ -481,7 +480,17 @@ export const en = {
 				medium: "involved",
 				hard: "challenging",
 			},
+			// Second line of the sentence, followed by a movie search: "or like [search a movie]".
+			like: "or like",
 		},
+		likePlaceholder: "search a movie",
+		likeClear: (title: string) => `Remove ${title}`,
+		// Title over a liked movie's suggestions, followed on the same line by tags for what they share with it.
+		likeTraits: "You're looking for:",
+		likeNone:
+			"Nothing I've rated is close enough to that one. Try another movie.",
+		likeFailed:
+			"Couldn't load suggestions for that movie. Try again in a moment.",
 	},
 	unsubscribed: {
 		title: "You're unsubscribed",

@@ -19,6 +19,8 @@ import {
 	TIME_KEYS,
 } from "./explore-moods";
 import { EFFORT_ICONS, MOOD_ICONS, TIME_ICONS } from "./explore-icons";
+import type { LikedMovie } from "./explore-like";
+import { ExploreMovieSearch } from "./explore-movie-search";
 import { ExplorePill } from "./explore-pill";
 import { ExploreResults } from "./explore-results";
 import {
@@ -110,16 +112,23 @@ type Props = {
 	movies: ExploreMovie[];
 	initialChoice: ExploreChoice;
 	initialPicks: number[];
+	initialLiked: LikedMovie | null;
 };
 
-// Mood, length and effort folded into one sentence with tappable blanks; suggestions update as you change them.
+// Mood, length and effort folded into one sentence with tappable blanks, or a movie to start from on the line below; suggestions update as you change them.
 export function ExploreSentence({
 	movies,
 	initialChoice,
 	initialPicks,
+	initialLiked,
 }: Props) {
 	const t = useDictionary().explore;
-	const state = useExploreState(movies, initialChoice, initialPicks);
+	const state = useExploreState(
+		movies,
+		initialChoice,
+		initialPicks,
+		initialLiked,
+	);
 	const [open, setOpen] = useState<Step | null>(null);
 
 	// Next keeps the old scroll when this short page's top stays on screen; arriving from far down left it part-scrolled.
@@ -127,7 +136,8 @@ export function ExploreSentence({
 	useLayoutEffect(() => {
 		window.scrollTo(0, 0);
 	}, []);
-	const answered = STEPS.some((s) => state.choice[s] !== null);
+	const byMovie = state.movieTitle !== undefined;
+	const byMood = !byMovie && STEPS.some((s) => state.choice[s] !== null);
 
 	function blank(step: Step) {
 		return (
@@ -148,8 +158,17 @@ export function ExploreSentence({
 					<Compass size={14} />
 					{t.title}
 				</h1>
-				<div className={styles.sentence}>
-					{t.sentence.lead} {blank("mood")} {blank("time")} {blank("effort")}
+				<div className={styles.lines}>
+					{/* Whichever line the suggestions don't follow is greyed out. */}
+					<div className={styles.sentence} data-muted={byMovie}>
+						{t.sentence.lead} {blank("mood")} {blank("time")} {blank("effort")}
+					</div>
+					<div
+						className={`${styles.sentence} ${styles.like_line}`}
+						data-muted={byMood}>
+						{t.sentence.like}
+						<ExploreMovieSearch state={state} />
+					</div>
 				</div>
 				{/* Start over comes after, so Surprise me stays put when it appears. */}
 				<div className={styles.actions}>
@@ -158,7 +177,7 @@ export function ExploreSentence({
 						label={t.surprise}
 						onClick={state.surprise}
 					/>
-					{answered && (
+					{(byMood || byMovie) && (
 						<ExplorePill
 							icon={RotateCcw}
 							label={t.startOver}

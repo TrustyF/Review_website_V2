@@ -2,8 +2,7 @@
   display: inline-flex
   align-items: center
   gap: 0.4rem
-  // Lowercase labels read low when centred mathematically, so they sit a touch higher.
-  padding: 0.3rem 0.85rem 0.4rem
+  padding: 0.35rem 0.85rem
   border: 1px solid var(--surface-border)
   border-radius: 2rem
   color: var(--accent2)
@@ -18,9 +17,6 @@
 
 .icon
   flex-shrink: 0
-  // Cancels the label lift (without resizing the pill), keeping the icon on the pill's centre.
-  position: relative
-  top: 0.05rem
 
 @media (prefers-reduced-motion: reduce)
   .pill

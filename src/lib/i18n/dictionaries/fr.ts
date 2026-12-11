@@ -447,7 +447,6 @@ export const fr = {
 		title: "Trouver un film",
 		surprise: "Surprenez-moi",
 		startOver: "Recommencer",
-		picksTitle: "Essayez l'un de ceux-ci",
 		noMatches:
 			"Aucun film ne correspond à tous ces critères. Essayez une autre ambiance ou une autre durée.",
 		seeAll: "Tout afficher",
@@ -481,7 +480,15 @@ export const fr = {
 				medium: "qui demande de l'attention",
 				hard: "exigeant",
 			},
+			like: "ou qui ressemble à",
 		},
+		likePlaceholder: "chercher un film",
+		likeClear: (title: string) => `Retirer ${title}`,
+		likeTraits: "Vous cherchez :",
+		likeNone:
+			"Rien de ce que j'ai noté ne ressemble assez à ce film. Essayez-en un autre.",
+		likeFailed:
+			"Impossible de charger des suggestions pour ce film. Réessayez dans un instant.",
 	},
 	unsubscribed: {
 		title: "Désinscription effectuée",

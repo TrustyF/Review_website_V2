@@ -5,6 +5,7 @@ import {
 	parseMood,
 	parseTime,
 } from "@/components/explore/explore-moods";
+import { parseLikedId } from "@/components/explore/explore-like";
 import { getDictionary } from "@/lib/i18n/get-dictionary";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -12,7 +13,7 @@ export async function generateMetadata(): Promise<Metadata> {
 	return {
 		title: dict.explore.metaTitle,
 		description:
-			"Pick a mood, how much time you have and how much effort you want, and get a few movie suggestions from Arthur Sirjacobs' ratings.",
+			"Pick a mood, how much time you have and how much effort you want, or start from a movie you like, and get a few movie suggestions from Arthur Sirjacobs' ratings.",
 		alternates: { canonical: "/explore" },
 	};
 }
@@ -26,7 +27,7 @@ export default async function Explore({
 }: {
 	searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
-	const { mood, time, effort } = await searchParams;
+	const { mood, time, effort, like } = await searchParams;
 	return (
 		<ExplorePage
 			choice={{
@@ -34,6 +35,7 @@ export default async function Explore({
 				time: parseTime(first(time)),
 				effort: parseEffort(first(effort)),
 			}}
+			likedId={parseLikedId(first(like))}
 		/>
 	);
 }

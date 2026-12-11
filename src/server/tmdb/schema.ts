@@ -190,6 +190,26 @@ export const TmdbTranslationsResponseSchema = type({
 	}).array(),
 });
 
+// Only what ranking similar movies needs. Separate from TmdbMovieResponseSchema, which rejects movies without a poster.
+export const TmdbMovieTraitsSchema = type({
+	id: "number",
+	title: "string",
+	"release_date?": "string | null",
+	original_language: "string | null",
+	"origin_country?": "string[]",
+	"belongs_to_collection?": type({ id: "number" }).or("null"),
+	genres: type({ name: "string" }).array(),
+	production_companies: type({ id: "number" }).array(),
+	credits: {
+		cast: type({ id: "number", order: "number" }).array(),
+		crew: type({ id: "number", job: "string" }).array(),
+	},
+	keywords: { keywords: TmdbKeyword.array() },
+	translations: TmdbTranslationsResponseSchema,
+});
+
+export type TmdbMovieTraits = typeof TmdbMovieTraitsSchema.infer;
+
 export const TmdbImagesResponseSchema = type({
 	id: "number",
 	posters: type({
