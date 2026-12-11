@@ -34,7 +34,7 @@ export const TIME_KEYS = Object.keys(TIMES) as TimeKey[];
 export const EFFORT_KEYS = Object.keys(EFFORTS) as EffortKey[];
 
 // Out of 10; every suggestion is at least this good.
-export const EXPLORE_MIN_RATING = 6;
+export const EXPLORE_MIN_RATING = 5;
 // Two full rows at the grid's widest (6 across); narrower screens show fewer.
 export const PICK_ROWS = 2;
 export const PICK_COUNT = 6 * PICK_ROWS;
@@ -155,8 +155,32 @@ export function moodsFor(genres: string[], keywords: string[]): MoodKey[] {
 	return moods;
 }
 
-// The picker's slice of a movie: its card plus the moods worked out server-side.
-export type ExploreMovie = { media: MediaCardRecord; moods: MoodKey[] };
+// The picker's slice of a movie: its card plus the moods and draw weight worked out server-side.
+export type ExploreMovie = {
+	media: MediaCardRecord;
+	moods: MoodKey[];
+	weight: number;
+};
+
+// How much each signal can add to a movie's base weight of 1. Popularity counts for less:
+// it's TMDB's current buzz, and some classics sit at the bottom of it.
+const PUBLIC_RATING_PULL = 5;
+const POPULARITY_PULL = 2;
+// Public ratings at or below the first add nothing; at or above the second, the full pull.
+const PUBLIC_RATING_RANGE = [5.5, 8.5] as const;
+
+// A movie's odds of being suggested, 1 to 8; popularityRank is its 0-1 place in the pool.
+export function pickWeight(
+	publicRating: number | null,
+	popularityRank: number,
+): number {
+	const [low, high] = PUBLIC_RATING_RANGE;
+	// 0 is TMDB's "no votes yet", so it counts as average rather than terrible.
+	const quality = publicRating
+		? Math.min(1, Math.max(0, (publicRating - low) / (high - low)))
+		: 0.5;
+	return 1 + PUBLIC_RATING_PULL * quality + POPULARITY_PULL * popularityRank;
+}
 
 export type ExploreChoice = {
 	mood: MoodKey | null;
@@ -255,22 +279,20 @@ export function surpriseChoice(
 	return { mood: moods[Math.floor(random() * moods.length)]!, time, effort };
 }
 
-// Random handful, best-rated first; skips `shown` unless that leaves too few.
+// Weighted random handful, best-rated first; skips `shown` unless that leaves too few.
 export function samplePicks(
 	matches: ExploreMovie[],
 	shown: ReadonlySet<number>,
 	random: () => number,
 ): ExploreMovie[] {
 	const fresh = matches.filter((m) => !shown.has(m.media.id));
-	const pool = [...(fresh.length >= PICK_COUNT ? fresh : matches)];
-	const n = Math.min(PICK_COUNT, pool.length);
-	// Partial Fisher-Yates, same as home-rotation's sample().
-	for (let i = 0; i < n; i++) {
-		const j = i + Math.floor(random() * (pool.length - i));
-		[pool[i], pool[j]] = [pool[j]!, pool[i]!];
-	}
+	const pool = fresh.length >= PICK_COUNT ? fresh : matches;
+	// Weighted draw without repeats (Efraimidis-Spirakis): the highest random^(1/weight) win.
 	return pool
-		.slice(0, n)
+		.map((movie) => ({ movie, key: random() ** (1 / movie.weight) }))
+		.sort((a, b) => b.key - a.key)
+		.slice(0, PICK_COUNT)
+		.map(({ movie }) => movie)
 		.sort(
 			(a, b) => (b.media.review?.rating ?? 0) - (a.media.review?.rating ?? 0),
 		);

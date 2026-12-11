@@ -14,7 +14,9 @@ const MIN_ROW = 4;
 const GOOD_RATING = 7;
 const GEM_RATING = 7;
 // Fewer TMDB votes than this counts as barely known.
-const GEM_MAX_VOTES = 2000;
+const GEM_MAX_VOTES = 1500;
+// In dollars; a box-office hit isn't hidden, however few TMDB votes it has.
+const GEM_MAX_REVENUE = 50_000_000;
 // Genre/decade pools need enough titles that a random six still feels curated.
 const MIN_GENRE_TITLES = 12;
 const MIN_DECADE_TITLES = 12;
@@ -47,7 +49,11 @@ function gemsWhere(): Prisma.MediaWhereInput {
 		type: MediaType.MOVIE,
 		releaseDate: { lt: releasedBefore },
 		review: { rating: { gte: GEM_RATING } },
-		movie: { voteCount: { lt: GEM_MAX_VOTES } },
+		movie: {
+			voteCount: { lt: GEM_MAX_VOTES },
+			// Unknown revenue counts as small: it's mostly obscure films TMDB has no figure for.
+			OR: [{ revenue: null }, { revenue: { lt: GEM_MAX_REVENUE } }],
+		},
 	};
 }
 

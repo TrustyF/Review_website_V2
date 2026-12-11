@@ -5,6 +5,7 @@ import {
 	EXPLORE_MIN_RATING,
 	type ExploreMovie,
 	moodsFor,
+	pickWeight,
 } from "./explore-moods";
 
 // Every movie good enough to suggest; the picker narrows it down client-side.
@@ -25,6 +26,16 @@ export async function loadExploreMovies(): Promise<ExploreMovie[]> {
 		},
 		orderBy: { id: "asc" },
 	});
+	// By rank, not value: a few blockbusters' scores dwarf everyone else's.
+	const byPopularity = raw
+		.map((m) => ({ id: m.id, popularity: m.movie?.popularity ?? 0 }))
+		.sort((a, b) => a.popularity - b.popularity);
+	const popularityRanks = new Map(
+		byPopularity.map(({ id }, i) => [
+			id,
+			i / Math.max(1, byPopularity.length - 1),
+		]),
+	);
 	return raw.map((m) => {
 		const media = toMediaCardRecord(toMediaRecord(m));
 		return {
@@ -33,6 +44,7 @@ export async function loadExploreMovies(): Promise<ExploreMovie[]> {
 				media.genres,
 				m.mediaKeywords.map((mk) => mk.keyword.name),
 			),
+			weight: pickWeight(m.publicRating, popularityRanks.get(m.id) ?? 0),
 		};
 	});
 }

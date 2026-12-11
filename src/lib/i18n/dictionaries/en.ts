@@ -472,7 +472,7 @@ export const en = {
 			time: {
 				any: "any length",
 				short: "short",
-				regular: "regular",
+				regular: "normal",
 				long: "long",
 			},
 			effort: {
