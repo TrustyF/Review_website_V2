@@ -51,6 +51,12 @@ model Media {
   // Last real weekly digest that showed this in "Anticipated releases" (previews don't set it).
   digestFeaturedAt DateTime?
 
+  // Franchise grouping: TMDB's belongs_to_collection for movies, or a hand-made collection (any type).
+  // Pinned once set or cleared in the editor, so re-enrichment stops overwriting it.
+  collectionId     Int?
+  collection       Collection? @relation(fields: [collectionId], references: [id], onDelete: SetNull)
+  collectionPinned Boolean     @default(false)
+
   mediaGenres    MediaGenre[]
   mediaKeywords  MediaKeyword[]
   listItems      ListItem[]
@@ -83,6 +89,7 @@ model Media {
   @@index([enrichmentStatus, isDeleted])
   // Country list page and similar-media's per-country count.
   @@index([countryId])
+  @@index([collectionId])
 }
 
 enum MediaType {
@@ -140,35 +147,36 @@ model Movie {
   // Detected once at ingest (see movie-format.ts), then only changed by hand in the editor.
   // Null means not classified yet, so re-enrichment fills it.
   format           MovieFormat?
-
-  // TMDB's belongs_to_collection (a franchise, e.g. "Toy Story Collection"); refreshed every re-enrich.
-  collectionId Int?
-  collection   Collection? @relation(fields: [collectionId], references: [id], onDelete: SetNull)
-
-  @@index([collectionId])
 }
 
-// A TMDB movie collection. Only ever created through movie ingest, so it can't exist without a member.
+// A franchise: a TMDB movie collection (created by movie ingest) or a manual one (externalId null),
+// made in the editor or from /admin/collection-suggestions. Deleted once its last member leaves (delete-empty-collections.ts).
 model Collection {
   id         Int     @id @default(autoincrement())
-  externalId String  @unique
+  externalId String? @unique
   name       String
   // Filled once at creation from TMDB's /collection/{id}/translations; falls back to name.
   nameFr     String?
 
-  movies Movie[]
+  media Media[]
+}
+
+// A name-based suggestion (src/server/collections/collection-suggestions.ts) the admin turned down; keyed by its title stem.
+model CollectionSuggestionDismissal {
+  stem      String   @id
+  createdAt DateTime @default(now())
 }
 
 model TvShow {
   mediaID Int   @id
   media   Media @relation(fields: [mediaID], references: [id], onDelete: Cascade)
 
-  episodeCount Int?
-  seasonCount  Int?
-  network      String?
+  episodeCount     Int?
+  seasonCount      Int?
+  network          String?
   // Same TMDB rolling score as Movie.popularity — see that field's own
   // comment.
-  popularity   Float?
+  popularity       Float?
   // TMDB's original_language (ISO 639-1); fill-once like Movie.originalLanguage.
   originalLanguage String?
 }

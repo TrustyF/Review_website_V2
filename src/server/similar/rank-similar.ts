@@ -81,18 +81,14 @@ export const CREDIT_FILTER: Prisma.CreditWhereInput = {
 	],
 };
 
-// Media outside this collection. A plain NOT on collectionId would also drop collection-less movies (NULL comparison).
+// Media outside this collection. A plain NOT on collectionId would also drop collection-less media (NULL comparison).
 export function outsideCollection(
 	collectionId: number | null | undefined,
 ): Prisma.MediaWhereInput {
 	if (collectionId == null) return {};
 	return {
 		AND: {
-			OR: [
-				{ movie: null },
-				{ movie: { collectionId: null } },
-				{ movie: { collectionId: { not: collectionId } } },
-			],
+			OR: [{ collectionId: null }, { collectionId: { not: collectionId } }],
 		},
 	};
 }
@@ -276,7 +272,8 @@ export async function rankSimilar(
 				id: true,
 				countryId: true,
 				releaseDate: true,
-				movie: { select: { originalLanguage: true, collectionId: true } },
+				collectionId: true,
+				movie: { select: { originalLanguage: true } },
 				tvShow: { select: { originalLanguage: true } },
 				review: { select: { rating: true, liked: true, difficulty: true } },
 				mediaGenres: { select: { genreId: true } },
@@ -387,7 +384,7 @@ export async function rankSimilar(
 		return [
 			{
 				id: c.id,
-				collectionId: c.movie?.collectionId ?? null,
+				collectionId: c.collectionId,
 				...(matched && { matched }),
 				score: {
 					genre: genreScore,

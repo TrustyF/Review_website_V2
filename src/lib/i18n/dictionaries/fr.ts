@@ -43,6 +43,7 @@ export const fr = {
 		recommendationRequests: "Demandes de reco",
 		cronLogs: "Logs cron",
 		digest: "Récap",
+		collectionSuggestions: "Suggestions de collections",
 		imageCrop: "Recadrage d'image",
 		openMenu: "Ouvrir le menu",
 		closeMenu: "Fermer le menu",

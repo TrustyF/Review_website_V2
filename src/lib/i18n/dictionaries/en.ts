@@ -41,6 +41,7 @@ export const en = {
 		recommendationRequests: "Rec requests",
 		cronLogs: "Cron logs",
 		digest: "Digest",
+		collectionSuggestions: "Collection suggestions",
 		imageCrop: "Image crop",
 		openMenu: "Open menu",
 		closeMenu: "Close menu",

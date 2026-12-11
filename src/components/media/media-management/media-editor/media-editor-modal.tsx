@@ -33,6 +33,7 @@ import { posterRatioFor } from "@/components/media/poster-ratio";
 import { EnrichedAgo } from "@/components/media/primitives/enriched-ago";
 import { parseYoutubeId } from "@/lib/youtube";
 import { TrailerField } from "@/components/media/media-management/media-editor/components/trailer-field";
+import { CollectionField } from "@/components/media/media-management/media-editor/components/collection-field";
 
 // The draft holds whatever was pasted; only the video id is stored. Checked here too
 // because production hides the server action's own error messages.
@@ -387,6 +388,7 @@ export default function MediaEditorModal() {
 						{formatChange.error && (
 							<div className={styles.save_error}>{formatChange.error}</div>
 						)}
+						{draft && <CollectionField key={draft.id} mediaId={draft.id} />}
 						<label className={styles.field}>
 							Title
 							<input

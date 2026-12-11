@@ -490,11 +490,10 @@ export default async function MediaDetailPage({
 						</Suspense>
 					</section>
 
-					{hasMovieSubmodel && (
-						<Suspense fallback={null}>
-							<MediaCollectionSection mediaId={media.id} />
-						</Suspense>
-					)}
+					{/* Any type can be in a manual collection; renders nothing when this title isn't. */}
+					<Suspense fallback={null}>
+						<MediaCollectionSection mediaId={media.id} />
+					</Suspense>
 
 					<Suspense fallback={null}>
 						<MediaSimilarSection mediaId={media.id} />

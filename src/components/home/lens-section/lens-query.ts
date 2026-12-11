@@ -104,10 +104,11 @@ async function queryPool(): Promise<Lens[]> {
 			where: { media: GOOD },
 			select: { mediaId: true, genre: { select: { name: true } } },
 		}),
-		db.movie.findMany({
+		db.media.findMany({
 			where: {
+				...BASE,
 				collectionId: { not: null },
-				media: { ...BASE, review: { rating: { not: null } } },
+				review: { rating: { not: null } },
 			},
 			select: {
 				collectionId: true,
@@ -191,7 +192,7 @@ async function idsFor(lens: Lens, exclude: Set<number>): Promise<number[]> {
 			const rows = await dbPublic.media.findMany({
 				where: {
 					...BASE,
-					movie: { collectionId: lens.id },
+					collectionId: lens.id,
 					review: { rating: { not: null } },
 				},
 				select,

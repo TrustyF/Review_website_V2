@@ -4,6 +4,7 @@ import {
 	CirclePlus,
 	Crop,
 	Image,
+	Layers,
 	MessageCircleQuestion,
 	ScrollText,
 	Users,
@@ -103,6 +104,13 @@ export function NavAdminLinks({ pathname }: Props) {
 					className={barStyle.link}
 					pathname={pathname}>
 					{dict.nav.digest}
+				</NavLink>
+				<NavLink
+					href="/admin/collection-suggestions"
+					icon={Layers}
+					className={barStyle.link}
+					pathname={pathname}>
+					{dict.nav.collectionSuggestions}
 				</NavLink>
 				<NavLink
 					href="/dev/image-crop"

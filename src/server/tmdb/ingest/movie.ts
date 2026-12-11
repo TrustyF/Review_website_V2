@@ -4,6 +4,7 @@ import { db } from "@/server/db/client";
 import { resolveCountry } from "@/server/resolvers/entity-resolver";
 import { syncMovieCreditsAndGenres } from "@/server/tmdb/ingest/movie-credits";
 import { resolveMovieCollection } from "@/server/tmdb/ingest/movie-collection";
+import { deleteEmptyCollections } from "@/server/collections/delete-empty-collections";
 import { syncTmdbKeywords } from "@/server/tmdb/ingest/sync-keywords";
 import { detectMovieFormat } from "@/server/tmdb/ingest/movie-format";
 import {
@@ -58,6 +59,7 @@ export async function addMovieFromTmdb(data: TmdbMovieResponse) {
 				externalId,
 				releaseDate: data.release_date ? new Date(data.release_date) : null,
 				status: resolveMovieStatus(data),
+				collectionId,
 				publicRating: data.vote_average,
 				posterPath: data.poster_path,
 				bannerPath,
@@ -78,7 +80,6 @@ export async function addMovieFromTmdb(data: TmdbMovieResponse) {
 						popularity: data.popularity,
 						voteCount: data.vote_count ?? null,
 						format: detectMovieFormat(data),
-						collectionId,
 					},
 				},
 			},
@@ -120,7 +121,10 @@ export async function updateMovieFromTmdb(data: TmdbMovieResponse) {
 			existing.titleFr && existing.overviewFr && existing.movie?.taglineFr
 				? null
 				: await fetchTmdbFrenchTranslation(externalId, MediaType.MOVIE);
-		const collectionId = await resolveMovieCollection(tx, data);
+		// A collection set or cleared by hand in the editor is left alone.
+		const collectionId = existing.collectionPinned
+			? existing.collectionId
+			: await resolveMovieCollection(tx, data);
 
 		const trailers = pickTrailers(data.videos?.results);
 
@@ -148,6 +152,7 @@ export async function updateMovieFromTmdb(data: TmdbMovieResponse) {
 				sourceUrl: `https://www.themoviedb.org/movie/${externalId}`,
 				trailerKey: existing.trailerKey ?? trailers.trailerKey,
 				trailerKeyFr: existing.trailerKeyFr ?? trailers.trailerKeyFr,
+				collectionId,
 				lastEnrichedAt: new Date(),
 				enrichmentStatus: EnrichmentStatus.DONE,
 				movie: {
@@ -165,7 +170,6 @@ export async function updateMovieFromTmdb(data: TmdbMovieResponse) {
 						voteCount: data.vote_count ?? null,
 						// Fill-once, so an editor correction survives re-enrichment.
 						format: existing.movie?.format ?? detectMovieFormat(data),
-						collectionId,
 					},
 				},
 			},
@@ -173,6 +177,9 @@ export async function updateMovieFromTmdb(data: TmdbMovieResponse) {
 
 		await syncMovieCreditsAndGenres(tx, existing.id, data);
 		await syncTmdbKeywords(tx, existing.id, data.keywords?.keywords ?? []);
+		// TMDB can move a movie to another collection, leaving the old one empty.
+		if (existing.collectionId !== collectionId)
+			await deleteEmptyCollections([existing.collectionId], tx);
 
 		return existing;
 	});

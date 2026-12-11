@@ -43,7 +43,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 			createDate: true,
 			originCountry: { select: { countryCode2: true } },
 			mediaGenres: { select: { genre: { select: { name: true } } } },
-			movie: { select: { collectionId: true } },
+			collectionId: true,
 		},
 	});
 
@@ -65,7 +65,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 			bumpLatest(latestByGenre, genre.name, date);
 		const code = item.originCountry?.countryCode2;
 		if (code) bumpLatest(latestByCountry, code.toLowerCase(), date);
-		const collectionId = item.movie?.collectionId;
+		const { collectionId } = item;
 		if (collectionId != null) {
 			const key = String(collectionId);
 			bumpLatest(latestByCollection, key, date);

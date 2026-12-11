@@ -490,6 +490,11 @@ $var_banner_width: 110%
     font-size: 0.65rem
 
 .cast_photo_character
+  // Voice actors can list a dozen roles; the full list is in the title tooltip.
+  display: -webkit-box
+  -webkit-box-orient: vertical
+  -webkit-line-clamp: 3
+  overflow: hidden
   font-size: 0.65rem
   text-align: center
   line-height: 1.1

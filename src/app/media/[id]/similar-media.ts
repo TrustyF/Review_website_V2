@@ -25,9 +25,8 @@ async function querySimilarIds(mediaId: number): Promise<ScoredId[]> {
 			review: { select: { difficulty: true } },
 			countryId: true,
 			releaseDate: true,
-			movie: {
-				select: { collectionId: true, originalLanguage: true, format: true },
-			},
+			collectionId: true,
+			movie: { select: { originalLanguage: true, format: true } },
 			tvShow: { select: { originalLanguage: true } },
 			mediaGenres: { select: { genreId: true } },
 			mediaKeywords: { select: { keywordId: true } },
@@ -51,7 +50,7 @@ async function querySimilarIds(mediaId: number): Promise<ScoredId[]> {
 		releaseDate: source.releaseDate,
 		language:
 			source.movie?.originalLanguage ?? source.tvShow?.originalLanguage ?? null,
-		collectionId: source.movie?.collectionId ?? null,
+		collectionId: source.collectionId,
 		genreIds: source.mediaGenres.map((g) => g.genreId),
 		keywordIds: source.mediaKeywords.map((k) => k.keywordId),
 		credits: source.credits,
@@ -72,8 +71,8 @@ export const getSimilarMedia = cache(
 	async (mediaId: number): Promise<SimilarItem[]> => {
 		const [scored, source] = await Promise.all([
 			getSimilarIds(mediaId),
-			db.movie.findUnique({
-				where: { mediaID: mediaId },
+			db.media.findUnique({
+				where: { id: mediaId },
 				select: { collectionId: true },
 			}),
 		]);
@@ -81,7 +80,7 @@ export const getSimilarMedia = cache(
 		const raw = await dbPublic.media.findMany({
 			where: {
 				id: { in: scored.map((s) => s.id) },
-				// Repeated uncached: the cached ids can predate this movie's collection being set.
+				// Repeated uncached: the cached ids can predate this title's collection being set.
 				...outsideCollection(source?.collectionId),
 			},
 			include: {

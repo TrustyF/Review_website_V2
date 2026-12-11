@@ -36,7 +36,9 @@ export function CastPhotos({ entries }: { entries: CreditLink[] }) {
 						/>
 						<span className={styles.cast_photo_name}>{entry.name}</span>
 						{entry.character && (
-							<span className={styles.cast_photo_character}>
+							<span
+								className={styles.cast_photo_character}
+								title={entry.character}>
 								{entry.character}
 							</span>
 						)}
@@ -49,7 +51,9 @@ export function CastPhotos({ entries }: { entries: CreditLink[] }) {
 					onClick={() => setExpanded((v) => !v)}>
 					<span className={styles.cast_expand_line} />
 					<span className={styles.cast_expand_label}>
-						{expanded ? dict.castPhotos.showLess : dict.castPhotos.showAll(entries.length)}
+						{expanded
+							? dict.castPhotos.showLess
+							: dict.castPhotos.showAll(entries.length)}
 					</span>
 					<span className={styles.cast_expand_line} />
 				</Clickable>

@@ -1,0 +1,122 @@
+@use "@/app/styles/variables" as *
+
+.wrapper
+  @include content-wrapper
+  margin: 0 auto 3rem auto
+
+.header
+  @include page-header
+
+.title
+  @include page-title-icon
+
+.subtitle
+  margin-top: 0.25rem
+  color: var(--accent2)
+  font-size: 0.85rem
+
+.count
+  color: var(--accent1)
+  font-size: 0.85rem
+
+.empty
+  @include empty-text
+  margin-top: 1rem
+
+.list
+  display: flex
+  flex-flow: column
+  gap: 1rem
+  margin-top: 1.5rem
+  list-style: none
+
+.card
+  display: flex
+  flex-flow: column
+  gap: 0.6rem
+  padding: 0.9rem 1rem
+  border: 1px solid var(--surface-border)
+  border-radius: 0.5rem
+  background: var(--surface)
+
+.name_input
+  max-width: 24rem
+  padding: 0.1rem 0.3rem
+  border: none
+  border-bottom: 1px solid var(--accent1)
+  background: transparent
+  color: var(--foreground)
+  font-size: 1rem
+  font-weight: 600
+
+.members
+  display: flex
+  flex-flow: column
+  gap: 0.3rem
+  list-style: none
+
+.member
+  display: flex
+  flex-flow: row wrap
+  align-items: baseline
+  gap: 0.5rem
+  font-size: 0.85rem
+  cursor: pointer
+
+.kind
+  min-width: 3.2rem
+  color: var(--accent1)
+  font-size: 0.75rem
+
+.member_title
+  color: var(--foreground)
+
+  &:hover
+    color: var(--brand)
+
+.muted
+  color: var(--accent1)
+  font-size: 0.75rem
+
+.in_collection
+  color: var(--accent2)
+  font-size: 0.75rem
+
+  &:hover
+    color: var(--foreground)
+
+.actions
+  display: flex
+  flex-flow: row wrap
+  align-items: center
+  gap: 0.5rem
+
+// Compact admin action, as in the featured-manager rows.
+.primary,
+.secondary
+  padding: 0.3rem 0.7rem
+  border-radius: 0.4rem
+  font-size: 0.8rem
+  cursor: pointer
+  transition: opacity 150ms ease
+
+  &[aria-disabled="true"]
+    opacity: 0.4
+    cursor: default
+
+  @media (prefers-reduced-motion: reduce)
+    transition: none
+
+.primary
+  background: var(--brand-muted)
+  color: var(--brand)
+
+.secondary
+  color: var(--accent2)
+
+  &:hover
+    color: var(--foreground)
+
+.error
+  color: var(--danger)
+  font-size: 0.8rem

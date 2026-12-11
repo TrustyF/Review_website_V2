@@ -1,0 +1,60 @@
+@use "@/app/styles/variables" as *
+
+.current
+  display: flex
+  flex-flow: row wrap
+  align-items: baseline
+  gap: 0.6rem
+
+.name
+  color: var(--foreground)
+  font-size: 0.9rem
+
+  &:hover
+    color: var(--brand)
+
+.muted
+  color: var(--accent1)
+  font-size: 0.75rem
+
+.action
+  color: var(--accent2)
+  font-size: 0.75rem
+  cursor: pointer
+
+  &:hover
+    color: var(--foreground)
+
+  &[aria-disabled="true"]
+    opacity: 0.5
+    cursor: default
+
+.rename
+  display: flex
+  flex-flow: column
+  gap: 0.4rem
+
+.results
+  display: flex
+  flex-flow: column
+  max-width: 30rem
+  list-style: none
+  border: 1px solid var(--surface-border)
+  border-radius: 0.4rem
+  background: var(--surface)
+  overflow: hidden
+
+.result
+  display: flex
+  justify-content: space-between
+  gap: 0.6rem
+  padding: 0.35rem 0.6rem
+  color: var(--foreground)
+  font-size: 0.85rem
+  cursor: pointer
+
+  &:hover
+    background: var(--brand-muted)
+
+.error
+  color: var(--danger)

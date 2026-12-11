@@ -9,6 +9,7 @@ import { MediaRecord, toMediaRecord } from "@/components/media/types";
 import { parseYoutubeId } from "@/lib/youtube";
 import { invalidateSearchIndex } from "@/server/lib/search-index-version";
 import { revalidateMediaPaths } from "@/server/cache/revalidate-media";
+import { deleteEmptyCollections } from "@/server/collections/delete-empty-collections";
 import {
 	HOME_LENS_TAG,
 	PERSON_SPOTLIGHT_TAG,
@@ -349,6 +350,7 @@ export async function setMediaDeleted(mediaId: number, isDeleted: boolean) {
 export async function hardDeleteMedia(mediaId: number) {
 	await requireAdmin();
 	const deleted = await db.media.delete({ where: { id: mediaId } });
+	await deleteEmptyCollections([deleted.collectionId]);
 	invalidateSearchIndex();
 	revalidateMediaPaths(mediaId, deleted.type);
 }

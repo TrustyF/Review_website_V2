@@ -15,9 +15,8 @@ export type MediaCollection = {
 	items: MediaCardRecord[];
 };
 
-export function collectionHref(id: number) {
-	return `/collection/${id}`;
-}
+// Lives in its own file so client components can link without pulling in the db client.
+export { collectionHref } from "./collection-href";
 
 export function localizedCollectionName(
 	collection: Pick<MediaCollection, "name" | "nameFr">,
@@ -35,11 +34,20 @@ export const getCollection = cache(
 			db.collection.findUnique({ where: { id: collectionId } }),
 			dbPublic.media.findMany({
 				where: {
-					movie: { collectionId },
+					collectionId,
 					// Upcoming entries belong in a franchise's watch order too.
 					status: { in: Object.values(MediaStatus) },
 				},
-				include: { movie: true, review: true },
+				// Manual collections mix types, and each card needs its own type's row.
+				include: {
+					movie: true,
+					tvShow: true,
+					manga: true,
+					comic: true,
+					game: true,
+					book: true,
+					review: true,
+				},
 				orderBy: [
 					{ releaseDate: { sort: "asc", nulls: "last" } },
 					{ id: "asc" },
@@ -56,16 +64,16 @@ export const getCollection = cache(
 	},
 );
 
-// This movie's collection, or null unless it has at least one other entry.
+// This title's collection, or null unless it has at least one other entry.
 // Reads collectionId itself rather than from getMediaCore, whose hour-long cache misses ingest-side changes.
 export const getMediaCollection = cache(
 	async (mediaId: number): Promise<MediaCollection | null> => {
-		const movie = await db.movie.findUnique({
-			where: { mediaID: mediaId },
+		const media = await db.media.findUnique({
+			where: { id: mediaId },
 			select: { collectionId: true },
 		});
-		if (movie?.collectionId == null) return null;
-		const collection = await getCollection(movie.collectionId);
+		if (media?.collectionId == null) return null;
+		const collection = await getCollection(media.collectionId);
 		return collection && collection.items.length >= 2 ? collection : null;
 	},
 );
