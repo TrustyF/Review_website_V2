@@ -1,5 +1,5 @@
 "use client";
-import { useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import {
 	ChevronDown,
 	CircleDashed,
@@ -121,6 +121,12 @@ export function ExploreSentence({
 	const t = useDictionary().explore;
 	const state = useExploreState(movies, initialChoice, initialPicks);
 	const [open, setOpen] = useState<Step | null>(null);
+
+	// Next keeps the old scroll when this short page's top stays on screen; arriving from far down left it part-scrolled.
+	// Layout effect, so it lands before the first paint instead of visibly jumping.
+	useLayoutEffect(() => {
+		window.scrollTo(0, 0);
+	}, []);
 	const answered = STEPS.some((s) => state.choice[s] !== null);
 
 	function blank(step: Step) {
