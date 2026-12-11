@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: admin-feature-review-toggle
+expected_outcome: |
+  An admin-only control (useIsAdmin and not mobile) built on Clickable with site tokens, backed by a server action that calls requireAdmin and revalidates, with admin copy in English.

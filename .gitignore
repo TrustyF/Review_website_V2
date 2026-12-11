@@ -54,8 +54,9 @@ next-env.d.ts
 
 /src/generated/prisma
 
-# claude code local settings
-.claude/
+# claude code local settings; project skills are shared
+.claude/*
+!.claude/skills/
 
 # Next.js compiles .sass files directly — these are stale IDE file-watcher output
 /src/app/styles/globals.css

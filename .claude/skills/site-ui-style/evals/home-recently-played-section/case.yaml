@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: home-recently-played-section
+expected_outcome: |
+  A home section built from HomeSectionHeader/HomeMediaRow and the existing poster grid, with a non-duplicate icon, a styled link to /games in the header slot, and its strings in en.ts.

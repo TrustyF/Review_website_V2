@@ -1,4 +1,4 @@
-import { Sparkles, Heart, type LucideIcon } from "lucide-react";
+import { Folder, Sparkles, Heart, type LucideIcon } from "lucide-react";
 import { MediaRecord } from "@/components/media/types";
 import type { Dictionary } from "@/lib/i18n/dictionaries/en";
 
@@ -19,7 +19,7 @@ export function eyebrowFor(
 	if (review.featured) return { label: dict.home.eyebrowFeatured, icon: Heart };
 	const written = review.reviewDate ?? review.createDate;
 	if (Date.now() - written.getTime() > NEW_REVIEW_DAYS * DAY_MS) {
-		return { label: dict.home.eyebrowArchive };
+		return { label: dict.home.eyebrowArchive, icon: Folder };
 	}
 	return { label: dict.home.eyebrowNew, icon: Sparkles };
 }

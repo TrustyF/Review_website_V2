@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: explore-promo-more-inviting
+expected_outcome: |
+  Reworks the existing ExplorePromo in place, bringing posters in through MediaPoster and the site's existing stacked-poster recipe, keeping the orange CTA, with no new colours or boxed panel.

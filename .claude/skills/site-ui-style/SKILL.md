@@ -1,0 +1,107 @@
+---
+name: site-ui-style
+description: House style for this review site's UI. Use this whenever you add or change anything visible: a new component, home section, page, card, modal, admin control, button, link, icon, badge, form field or Sass module, or restyle an existing one. Also use it for "make it look like X", "this looks off / out of place / bad", "work it in", "use the same look as", and for picking an icon. It maps which existing components to reuse, the design tokens and mixins, and the admin, i18n and motion conventions, so new UI looks native instead of improvised.
+---
+
+# Site UI style
+
+New UI on this site goes wrong in a predictable way: it gets built from scratch (a hand-rolled poster, a bare `<select>`, a plain-text link, a fresh card) when the site already has a component with the right look. The result works but looks foreign, and the user has to ask for it to be redone. Most of this guide is about **finding and reusing what already exists**, then filling the gaps with the site's tokens.
+
+## The look in one paragraph
+
+Dark and quiet, with the imagery doing the talking. There's a warm near-black background, one accent colour (the orange `--brand`) and greyscale for everything else. Content sits in a single 950px column and aligns to its left edge. Sections are separated by generous whitespace, not boxes. Posters are bare (small corners, a soft shadow, no titles in grids), and banners fade into the background. Boxes with a border are only for data (stat tiles, info panels). Choice pills are outlined, never filled. There's one solid orange CTA per screen at most.
+
+`references/visual-look.md` has the full guide derived from screenshots: type scale, icon placement, every control style, the phone layout, and a list of things that never appear on the site. **Read it before building or restyling anything visual.** It's the quickest way to judge whether a new piece looks native.
+
+## Workflow
+
+1. **Find the nearest existing equivalent first.** Before writing markup, look for something on the site that already does a similar job: grep `src/components` for the concept (card, row, stack, modal, badge, pill...) and look at how a sibling page or section does it. If the user names something ("the same as the lists page", "like the featured review gear"), open that exact component.
+2. **Prefer reuse, then extension, then new.** Use the existing component as-is if you can. If it's almost right, add a small opt-in prop (default unchanged, so other callers are unaffected) rather than copying it. Write something new only when nothing fits, and then build it from the tokens and mixins below.
+3. **Change only what was asked.** An absence can be deliberate: a header without an icon, a section without a box, a row without titles. Before adding an icon, extra controls or a new feature to an existing piece, check `git log -p` on that file. If the thing was removed on purpose, leave it out; if it's just a good idea, offer it instead of building it.
+4. **Match the page around it.** A new home section should read like its neighbours: same header, spacing and poster treatment. Check what icons and labels are already on the same page so nothing is duplicated.
+5. **Picture it on the page.** Compare your piece against the "Smells" list in `references/visual-look.md`: a second colour, a box around a section, a filled pill, a plain-text CTA.
+6. **Check the gaps:** mobile (`$mobile-breakpoint`, 830px), reduced motion, the French strings, and the admin-only path.
+
+## What to reuse
+
+| Need | Use | Not |
+|---|---|---|
+| A media poster (any size) | `MediaPoster` (`components/media/primitives/poster.tsx`): frame, shadow, link, "new" dot, difficulty notch, load fade | a hand-made `<Image>` + border-radius |
+| A poster with rating/title below | `MediaMiniCardResolver`, configured with `MediaCardDisplayProvider` (`showTitle`, `showRating`, `showReviewIcon`, `fade`) | conditionally hiding parts by CSS |
+| A row/grid of posters | `OneRowMediaGrid` (fixed rows, columns by container width), `LazyMediaGrid`, `RatedTierGrid`, `MediaFilterGrid` | a custom flex row of posters |
+| A home section | `HomeSectionHeader` (title, icon, subtitle, `seeAll`, `action`) inside `home-section.module.sass`'s `.wrapper`; `HomeMediaRow` for header + one poster row | a custom `<h2>` row |
+| A list (the collection kind) | `ListPreviewCard`: thumbnail, count badge, title, description, already linked | a new thumbnail tile |
+| Any click target that isn't a link | `Clickable` (`components/ui/clickable.tsx`, a `div role=button` with keyboard support). Use `Hitbox` for small icons that need a bigger hit area | `<button>`: the user doesn't want new native buttons |
+| Navigation | `Link` from `@/components/ui/link` (prefetch off by default) | `next/link` directly |
+| Picking one option from several | `SortPopover` pattern (`media-grids/media-sort/media-sort-popover.tsx`), `toggle-pill` mixin, or a list of rows in a modal | a native `<select>`: it renders with browser chrome and looks unstyled |
+| Tooltip | `Tooltip` (`components/ui/tooltip.tsx`) | the `title` attribute for anything important |
+| Error / suggestion toast | `showError()` / `showSuggestion()` from `components/ui/notice/notice-store.ts` | `alert()` or inline red text |
+| Loading | `Spinner` | skeletons |
+| Back navigation | `BackButton` (browser history) | a hardcoded link |
+| Media metadata | `MediaTitle`, `MediaReleaseDate`, `MediaRuntime`, `MediaPlatform`, etc. in `components/media/primitives/` | re-formatting dates/runtimes |
+
+A call to action should look like one. A link that matters goes into a component's existing slot (`seeAll`, a card's own link, a section's `action`) or is styled as a CTA (see Buttons below). Text dropped loosely under a row looks like a bug.
+
+## Design tokens
+
+**Colors are CSS variables only.** `scripts/check-color-literals.mjs` fails on hex/rgb/hsl literals outside `globals.sass`, so use the `:root` tokens:
+
+- Text: `--foreground` (primary), `--body` (long-form review text), `--accent2` (subtitles, "See all", secondary labels), `--accent1` (dimmest: section labels in admin UI, empty states, counts), `--accent3` (resting nav icons).
+- Brand: `--brand` (accents, icons in headers, active states), `--brand-hover`, `--brand-active`, `--brand-muted` (tinted chip/button backgrounds), `--on-brand`.
+- Surfaces: `--background`, `--surface` + `--surface-border` (raised boxes), `--modal-bg`, `--overlay-backdrop` (shadows, translucent circles), `--overlay-scrim` (badges over images), `--accent1-tint` (placeholders, subtle borders).
+- Status: `--danger`, `--success`, `--warning` (+ `-tint` variants). Charts: `--chart-1..7`. Tier lists: `--tier-s..d`.
+
+**Sass variables and mixins** live in `src/app/styles/variables.sass` (`@use "@/app/styles/variables" as *` at the top of each module). Check the mixins before writing a block by hand; many exist because a pattern was copied and drifted:
+`content-wrapper`, `page-header`, `page-title-icon` (+ `-color`), `empty-text`, `sticky-group-header`, `card-section`, `toggle-pill`, `nav-item-look`, and the `feed-entry-*` family. Sizes: `$content-width` 950px, `$mobile-breakpoint` 830px, `$mini-card-min-width` / `$mini-card-gap` (and `-mobile`). Fonts: `$font-sans` (Geist) for titles and UI, `$font-body` (IBM Plex Sans) for review text and the primary CTA, `$font-mono` for figures and dates in feeds and tiles.
+
+**Recurring values** (copy these, don't invent new ones):
+
+- Corners: posters `0.2rem`-`0.25rem`; cards and thumbnails `8px`/`0.5rem`; small buttons and inputs `0.4rem`; pills `2rem` or `999px`; round icon buttons `50%`.
+- Shadows: posters `0 2px 6px var(--overlay-backdrop)` (built into `MediaPoster`); stacked posters `0 0 12px var(--overlay-backdrop)`. Never a literal rgba.
+- Type: home section title 1.65rem/600 (via `HomeSectionHeader`); card titles ~0.95rem/600; subtitles and secondary links 0.85rem in `--accent2`; descriptions 0.8rem in `--accent1`, clamped to 2 lines.
+- Motion: 150-250ms `ease` transitions. Every transition or animation gets a `@media (prefers-reduced-motion: reduce)` override that turns it off.
+
+## Patterns
+
+**Home sections.** Header first (`HomeSectionHeader`), then content in `.body` (or the grid's own padding). The header reserves an empty subtitle line so headers align; pass `hideSubtitle` only when a section deliberately has none. Section icons are lucide (or `components/icons`) at the header's size. Before choosing one, grep the home page's sections for icons already in use (`grep -rn "icon={" src/components/home`) and pick one that isn't taken.
+
+**Stacked posters.** Several places overlap posters: `finder-panel.tsx` (hover-focus carousel), `featured-lists-section.tsx`, `featured-list-row.tsx` (measured fan). They share a recipe: first poster on top, each further one smaller (`--scale`) and dimmer (`brightness`, not opacity, so nothing shows through), and `z-index` decreasing with distance. Reuse that recipe rather than inventing a new look.
+
+**Buttons.** Primary CTA: solid `--brand` pill (`explore-promo.module.sass` `.button`: `2rem` radius, `$font-body`, 600 weight, `--brand-hover` on hover). Compact action: `--brand-muted` background with `--brand` text, `0.4rem` radius (as in the featured-manager rows). Round icon button: `2rem` circle, `--overlay-backdrop` background, opacity 0.7 → 1 on hover (featured-review's gear). Build all of these on `Clickable` or `Link`.
+
+**Admin-only controls.** Match how the page you're on already does admin. There are two shapes:
+- **Inline control:** for a quick action on one thing, on a page that already has inline admin controls (the media detail page has "Edit body", the edit pen, and the poster/banner triggers). Sit it beside those, in the same compact style.
+- **Gear (`Settings`, 16px) plus modal:** for choosing or managing a set of things that the public UI only displays (the home page's featured reviews and highlight). The gear goes in the section's header `action` slot.
+
+Either way:
+- Gate on the client with `useIsAdmin() && !useIsMobileViewport()`, because mobile admin editing is intentionally unsupported.
+- A modal is a zustand open/close store plus a component mounted once in `app/layout.tsx`.
+- There's no shared Modal component, so copy the fixed full-screen shell from `featured-manager-modal.module.sass`, and lock `html`/`body` scroll while it's open.
+- Data comes from `"use server"` actions that start with `await requireAdmin()` and end with `revalidatePath(...)`.
+- Admin-only copy is plain English, not i18n.
+- Reference implementations: inline, `media-detail-inline-editor/`; gear and modal, `featured-review/featured-manager/` and `finder-section/home-highlight-*`.
+
+**Images.** Media posters and banners go through `/api/poster` and `/api/banner` via `MediaPoster` / `MediaBanner`. Admin-pasted URLs (list thumbnails) use a plain `<img>` with the existing eslint-disable comment, as `ListPreviewCard` does.
+
+## Text and i18n
+
+Every visitor-facing string goes in `src/lib/i18n/dictionaries/en.ts`, read with `useDictionary()` (client) or `getDictionary()` (server); localized fields fall back to English (`locale === "fr" ? (x.titleFr ?? x.title) : x.title`). After editing `en.ts`, run `npm run i18n:fr`. Never edit `fr.ts` or `fr.lock.json` by hand (see CLAUDE.md). When you remove a key from `en.ts`, rerun the script so French drops it too.
+
+## Code conventions
+
+- One `.module.sass` per component, indented Sass syntax, snake_case class names, `@use` the variables file.
+- Comments are a line or two: say why, not what.
+- New files use LF line endings (Python's text mode on Windows writes CRLF, which biome rejects).
+- Reuse via opt-in props keeps other callers pixel-identical. If you change a shared component, say so and keep the default behavior.
+
+## Before calling it done
+
+Run `npx tsc --noEmit -p .`, `npx eslint <changed paths>`, `npx biome check <changed paths>`, `node scripts/check-color-literals.mjs`, and `npm run i18n:check` if strings changed. Run `npx next build` for anything non-trivial. Then reread the diff against this list:
+
+- Did I rebuild something that exists (poster, card, header, link, select, modal shell)?
+- Any literal color, new radius/shadow value, or transition without a reduced-motion override?
+- Does the section's icon or label duplicate another one on the same page?
+- Is every link or CTA styled as one, inside an existing slot?
+- Visitor-facing text in `en.ts` + French generated; admin text in English?
+- Does it hold up below 830px?
+- Does anything on the "Smells" list in `references/visual-look.md` show up?
