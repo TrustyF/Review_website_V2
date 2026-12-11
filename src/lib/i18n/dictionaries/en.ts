@@ -386,7 +386,7 @@ export const en = {
 			goodSubtitle: "Rated 7 or higher",
 			collectionSubtitle: "Every entry I've rated, in order",
 			gems: "Hidden gems",
-			gemsSubtitle: "Rated 7+ and barely known",
+			gemsSubtitle: "Not well known but worth a watch",
 		},
 		// Chip on anticipated-release tiles.
 		countdown: {

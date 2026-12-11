@@ -2,7 +2,7 @@
 import { db } from "@/server/db/client";
 import { revalidatePath, updateTag } from "next/cache";
 import { requireAdmin } from "@/lib/auth/require-admin";
-import { MediaType } from "@prisma/client";
+import { MediaType, MovieFormat } from "@prisma/client";
 import { recordInvocation } from "@/server/dev/invocation-tracker";
 import { MediaRecord, toMediaRecord } from "@/components/media/types";
 import { parseYoutubeId } from "@/lib/youtube";
@@ -332,6 +332,20 @@ export async function updateMediaType(mediaId: number, type: MediaType) {
 	invalidateSearchIndex();
 	revalidateMediaPaths(mediaId, existing.type);
 	revalidateMediaPaths(mediaId, type);
+}
+
+// Applies immediately, like updateMediaType; the hand-set value is what re-enrichment keeps.
+export async function updateMovieFormat(mediaId: number, format: MovieFormat) {
+	await requireAdmin();
+	if (!Object.values(MovieFormat).includes(format)) {
+		throw new Error("Unknown movie format.");
+	}
+	const movie = await db.movie.update({
+		where: { mediaID: mediaId },
+		data: { format },
+		select: { media: { select: { type: true } } },
+	});
+	revalidateMediaPaths(mediaId, movie.media.type);
 }
 
 // Soft delete just flips Media.isDeleted — public queries filter it out, but the row and /media/[id]

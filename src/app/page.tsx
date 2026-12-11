@@ -19,7 +19,11 @@ import { RecommendationCta } from "@/components/home/recommendation-cta/recommen
 import { RandomPickSection } from "@/components/home/random-pick/random-pick-section";
 import { loadRandomPicks } from "@/components/home/random-pick/random-pick-query";
 import { LensRow } from "@/components/home/lens-section/lens-row";
-import { loadRandomLensRow } from "@/components/home/lens-section/lens-query";
+import {
+	loadHiddenGemsRow,
+	loadRandomLensRow,
+} from "@/components/home/lens-section/lens-query";
+import { HiddenGemsSection } from "@/components/home/lens-section/hidden-gems-section";
 import { PersonSpotlightSection } from "@/components/home/person-spotlight-section/person-spotlight-section";
 import { ForYouSection } from "@/components/home/for-you-section/for-you-section";
 import { FinderSection } from "@/components/home/finder-section/finder-section";
@@ -323,11 +327,17 @@ export default async function HomePage() {
 	]).then((sections) => sections.flat().map((m) => m.id));
 	const archivePicksPromise = archiveExcludeIds.then(loadRandomPicks);
 	// The themed row sits below the archive, so it skips that too.
-	const lensPromise = Promise.all([
+	const lensExcludeIds = Promise.all([
 		archiveExcludeIds,
 		archivePicksPromise,
-	]).then(([above, picks]) =>
-		loadRandomLensRow(null, [...above, ...picks.map((m) => m.id)]),
+	]).then(([above, picks]) => [...above, ...picks.map((m) => m.id)]);
+	const lensPromise = lensExcludeIds.then((ids) =>
+		loadRandomLensRow(null, ids),
+	);
+	// Hidden gems sits below the lens row, so it skips that too.
+	const gemsPromise = Promise.all([lensExcludeIds, lensPromise]).then(
+		([above, lens]) =>
+			loadHiddenGemsRow([...above, ...(lens?.items.map((m) => m.id) ?? [])]),
 	);
 	const [reviewed, recentlyAddedRaw, recentMoviesRaw, session] =
 		await Promise.all([
@@ -380,6 +390,9 @@ export default async function HomePage() {
 					</Suspense>
 				</>
 			)}
+			<Suspense>
+				<HiddenGemsSection row={gemsPromise} />
+			</Suspense>
 			<Suspense>
 				<PersonSpotlightSection />
 			</Suspense>

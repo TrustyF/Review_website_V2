@@ -5,6 +5,7 @@ import { resolveCountry } from "@/server/resolvers/entity-resolver";
 import { syncMovieCreditsAndGenres } from "@/server/tmdb/ingest/movie-credits";
 import { resolveMovieCollection } from "@/server/tmdb/ingest/movie-collection";
 import { syncTmdbKeywords } from "@/server/tmdb/ingest/sync-keywords";
+import { detectMovieFormat } from "@/server/tmdb/ingest/movie-format";
 import {
 	fetchTmdbFrenchTranslation,
 	fetchTmdbImages,
@@ -80,6 +81,7 @@ export async function addMovieFromTmdb(data: TmdbMovieResponse) {
 						originalLanguage: data.original_language,
 						popularity: data.popularity,
 						voteCount: data.vote_count ?? null,
+						format: detectMovieFormat(data),
 						collectionId,
 					},
 				},
@@ -165,6 +167,8 @@ export async function updateMovieFromTmdb(data: TmdbMovieResponse) {
 						// Refreshed every re-enrich, not just filled in once (see media.prisma).
 						popularity: data.popularity,
 						voteCount: data.vote_count ?? null,
+						// Fill-once, so an editor correction survives re-enrichment.
+						format: existing.movie?.format ?? detectMovieFormat(data),
 						collectionId,
 					},
 				},

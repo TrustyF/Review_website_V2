@@ -391,7 +391,7 @@ export const fr = {
 			goodSubtitle: "Notés 7 ou plus",
 			collectionSubtitle: "Tout ce que j'ai noté, dans l'ordre",
 			gems: "Perles méconnues",
-			gemsSubtitle: "Notés 7 ou plus et peu connus",
+			gemsSubtitle: "Peu connus, mais à voir",
 		},
 		countdown: {
 			outNow: "Déjà sorti",

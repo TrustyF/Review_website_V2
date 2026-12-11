@@ -1,5 +1,10 @@
 import { unstable_cache } from "next/cache";
-import { EnrichmentStatus, MediaType, Prisma } from "@prisma/client";
+import {
+	EnrichmentStatus,
+	MediaType,
+	MovieFormat,
+	Prisma,
+} from "@prisma/client";
 import { db, dbPublic } from "@/server/db/client";
 import { toMediaCardRecord, toMediaRecord } from "@/components/media/types";
 import { sample } from "@/components/home/home-rotation";
@@ -12,11 +17,13 @@ export const LENS_ROW_COUNT = 6;
 const MIN_ROW = 4;
 // Out of 10.
 const GOOD_RATING = 7;
-const GEM_RATING = 7;
+const GEM_RATING = 6;
 // Fewer TMDB votes than this counts as barely known.
-const GEM_MAX_VOTES = 1500;
+const GEM_MAX_VOTES = 1000;
 // In dollars; a box-office hit isn't hidden, however few TMDB votes it has.
-const GEM_MAX_REVENUE = 50_000_000;
+const GEM_MAX_REVENUE = 20_000_000;
+// Documentaries nearly always have few votes, so they'd crowd the row; topped up only if films run short.
+const GEM_MAX_DOCUMENTARIES = 1;
 // Genre/decade pools need enough titles that a random six still feels curated.
 const MIN_GENRE_TITLES = 12;
 const MIN_DECADE_TITLES = 12;
@@ -51,8 +58,12 @@ function gemsWhere(): Prisma.MediaWhereInput {
 		review: { rating: { gte: GEM_RATING } },
 		movie: {
 			voteCount: { lt: GEM_MAX_VOTES },
-			// Unknown revenue counts as small: it's mostly obscure films TMDB has no figure for.
-			OR: [{ revenue: null }, { revenue: { lt: GEM_MAX_REVENUE } }],
+			AND: [
+				// Unknown revenue counts as small: it's mostly obscure films TMDB has no figure for.
+				{ OR: [{ revenue: null }, { revenue: { lt: GEM_MAX_REVENUE } }] },
+				// A recorded show is known through the show itself. Null (unclassified) counts as a film.
+				{ OR: [{ format: null }, { format: { not: MovieFormat.STAGE } }] },
+			],
 		},
 	};
 }
@@ -75,7 +86,7 @@ function countBy<T, K>(items: T[], key: (item: T) => K | null): Map<K, number> {
 
 // Every lens with enough titles behind it.
 async function queryPool(): Promise<Lens[]> {
-	const [genreRows, collectionRows, decadeRows, gemCount] = await Promise.all([
+	const [genreRows, collectionRows, decadeRows] = await Promise.all([
 		db.mediaGenre.findMany({
 			where: { media: GOOD },
 			select: { mediaId: true, genre: { select: { name: true } } },
@@ -94,7 +105,6 @@ async function queryPool(): Promise<Lens[]> {
 			where: { ...GOOD, type: MediaType.MOVIE, releaseDate: { not: null } },
 			select: { releaseDate: true },
 		}),
-		db.media.count({ where: gemsWhere() }),
 	]);
 
 	// A movie and a TV genre can share a name; count each title once per name.
@@ -135,12 +145,8 @@ async function queryPool(): Promise<Lens[]> {
 		.filter(([, count]) => count >= MIN_DECADE_TITLES)
 		.map(([decade]) => ({ kind: "decade", decade }));
 
-	return [
-		...genres,
-		...collections,
-		...decades,
-		...(gemCount >= MIN_ROW ? [{ kind: "gems" } as const] : []),
-	];
+	// Hidden gems has its own fixed row, so it's not in the rotation.
+	return [...genres, ...collections, ...decades];
 }
 
 const loadPool = unstable_cache(queryPool, ["home-lens-pool"], {
@@ -191,9 +197,19 @@ async function idsFor(lens: Lens, exclude: Set<number>): Promise<number[]> {
 		case "gems": {
 			const rows = await dbPublic.media.findMany({
 				where: gemsWhere(),
-				select,
+				select: { id: true, movie: { select: { format: true } } },
 			});
-			return sample(fresh(rows.map((r) => r.id)), LENS_ROW_COUNT);
+			const isDoc = (r: (typeof rows)[number]) =>
+				r.movie?.format === MovieFormat.DOCUMENTARY;
+			const films = sample(
+				fresh(rows.filter((r) => !isDoc(r)).map((r) => r.id)),
+				LENS_ROW_COUNT,
+			);
+			const docs = sample(
+				fresh(rows.filter(isDoc).map((r) => r.id)),
+				Math.max(GEM_MAX_DOCUMENTARIES, LENS_ROW_COUNT - films.length),
+			);
+			return [...docs, ...films].slice(0, LENS_ROW_COUNT);
 		}
 	}
 }
@@ -264,4 +280,11 @@ export async function loadRandomLensRow(
 		excluded.add(lensKey(lens));
 	}
 	return null;
+}
+
+// The fixed "Hidden gems" row; null when too few gems are left after excludeIds.
+export async function loadHiddenGemsRow(
+	excludeIds: number[] = [],
+): Promise<LensRowData | null> {
+	return loadRow({ kind: "gems" }, new Set(excludeIds));
 }

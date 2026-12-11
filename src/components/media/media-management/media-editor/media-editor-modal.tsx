@@ -20,12 +20,13 @@ import {
 	saveReview,
 	setMediaDeleted,
 	updateMediaType,
+	updateMovieFormat,
 } from "@/components/media/media-management/media-editor/media-editor-actions";
 import {
 	updateMediaBanner,
 	updateMediaPoster,
 } from "@/components/media/media-management/media-editor/media-image-actions";
-import type { MediaType } from "@prisma/client";
+import type { MediaType, MovieFormat } from "@prisma/client";
 import { ReviewBodyModal } from "@/components/media/media-management/media-editor/components/review-body-modal";
 import { StarIcon } from "@/components/media/icons/star-icon";
 import { MediaPoster } from "@/components/media/primitives/poster";
@@ -198,6 +199,19 @@ export default function MediaEditorModal() {
 			// so the rest of draft's shape stays valid under the new type.
 			setDraft((prev) => (prev ? ({ ...prev, type } as MediaRecord) : prev));
 		}, errorMessageOr("Failed to update type."));
+	}
+
+	// Shares typeChange's pending/error state: both are immediate reclassifications.
+	async function handleFormatChange(format: MovieFormat) {
+		if (!draft) return;
+		await typeChange.run(async () => {
+			await updateMovieFormat(draft.id, format);
+			setDraft((prev) =>
+				prev && "movie" in prev && prev.movie
+					? ({ ...prev, movie: { ...prev.movie, format } } as MediaRecord)
+					: prev,
+			);
+		}, errorMessageOr("Failed to update format."));
 	}
 
 	// Only reachable after confirmHardDelete's second click. Sends the browser home
@@ -378,6 +392,22 @@ export default function MediaEditorModal() {
 									}>
 									<option value="MOVIE">Movie</option>
 									<option value="SHORT">Short</option>
+								</select>
+							</label>
+						)}
+						{draft && (draft.type === "MOVIE" || draft.type === "SHORT") && (
+							<label className={styles.field}>
+								Format
+								<select
+									className={styles.field_input}
+									value={draft.movie.format ?? "FILM"}
+									disabled={typeChange.pending}
+									onChange={(e) =>
+										handleFormatChange(e.target.value as MovieFormat)
+									}>
+									<option value="FILM">Film</option>
+									<option value="DOCUMENTARY">Documentary</option>
+									<option value="STAGE">Stage recording</option>
 								</select>
 							</label>
 						)}

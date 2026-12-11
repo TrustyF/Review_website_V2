@@ -95,6 +95,14 @@ enum MediaType {
   BOOK
 }
 
+// What kind of film a Movie row is, beyond MediaType; Hidden gems treats these differently.
+enum MovieFormat {
+  FILM
+  DOCUMENTARY
+  // A filmed stage show or concert, e.g. a recorded musical.
+  STAGE
+}
+
 enum EnrichmentStatus {
   PENDING
   DONE
@@ -128,6 +136,9 @@ model Movie {
   // TMDB's total vote count — a lasting "how many people have seen it" signal, unlike
   // popularity's current buzz. Refreshed every re-enrich like publicRating.
   voteCount        Int?
+  // Detected once at ingest (see movie-format.ts), then only changed by hand in the editor.
+  // Null means not classified yet, so re-enrichment fills it.
+  format           MovieFormat?
 
   // TMDB's belongs_to_collection (a franchise, e.g. "Toy Story Collection"); refreshed every re-enrich.
   collectionId Int?
