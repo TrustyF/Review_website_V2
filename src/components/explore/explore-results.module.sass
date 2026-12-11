@@ -1,0 +1,22 @@
+@use "@/app/styles/variables" as *
+
+.body
+  animation: fade-in 300ms ease both
+
+.more
+  display: flex
+  justify-content: center
+  padding-top: 1.5rem
+
+.empty
+  @include empty-text
+  padding: 1rem 0
+
+@keyframes fade-in
+  from
+    opacity: 0
+    transform: translateY(6px)
+
+@media (prefers-reduced-motion: reduce)
+  .body
+    animation: none

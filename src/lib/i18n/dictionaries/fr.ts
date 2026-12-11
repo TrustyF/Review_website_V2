@@ -445,50 +445,43 @@ export const fr = {
 	explore: {
 		metaTitle: "Trouver un film",
 		title: "Trouver un film",
-		questions: {
-			mood: "Vous avez envie de quoi ?",
-			time: "Combien de temps avez-vous ?",
-			effort: "Quel effort êtes-vous prêt à fournir ?",
-		},
-		moods: {
-			funny: "Drôle",
-			feelgood: "Réconfortant",
-			thrilling: "Palpitant",
-			scary: "Effrayant",
-			mindbending: "Déroutant",
-			epic: "Épique",
-		},
-		times: {
-			short: "Un film court",
-			regular: "Une soirée normale",
-			long: "Toute la nuit",
-		},
-		timeHints: {
-			short: "Moins de 1h40",
-			regular: "1h40 – 2h10",
-			long: "Plus de 2h10",
-		},
-		efforts: {
-			easy: "Facile à regarder",
-			medium: "Demande de l'attention",
-			hard: "Quelque chose d'exigeant",
-		},
-		effortHints: {
-			easy: "Il suffit de se laisser porter",
-			medium: "Récompense l'attention",
-			hard: "Expérimental ou exigeant",
-		},
-		skip: "Passer",
 		surprise: "Surprenez-moi",
 		startOver: "Recommencer",
 		picksTitle: "Essayez l'un de ceux-ci",
-		matchCount: (n: number, min: number) =>
-			n === 1
-				? `1 film correspond, noté ${min} ou plus par moi`
-				: `${n} films correspondent, tous notés ${min} ou plus par moi`,
 		noMatches:
 			"Aucun film ne correspond à tous ces critères. Essayez une autre ambiance ou une autre durée.",
+		seeAll: "Tout afficher",
 		showFewer: "Afficher moins",
+		any: "Peu importe",
+		menuTitles: {
+			mood: "Ambiance",
+			time: "Durée",
+			effort: "Difficulté",
+		},
+		sentence: {
+			lead: "Je veux quelque chose",
+			mood: {
+				any: "de bien",
+				funny: "de drôle",
+				feelgood: "de réconfortant",
+				thrilling: "de palpitant",
+				scary: "d'effrayant",
+				mindbending: "de déroutant",
+				epic: "d'épique",
+			},
+			time: {
+				any: "de n'importe quelle durée",
+				short: "court",
+				regular: "de durée normale",
+				long: "long",
+			},
+			effort: {
+				any: "facile ou exigeant",
+				easy: "facile à regarder",
+				medium: "qui demande de l'attention",
+				hard: "exigeant",
+			},
+		},
 	},
 	unsubscribed: {
 		title: "Désinscription effectuée",

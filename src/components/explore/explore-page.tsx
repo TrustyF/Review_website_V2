@@ -1,5 +1,4 @@
-import { getDictionary } from "@/lib/i18n/get-dictionary";
-import { ExplorePicker } from "./explore-picker";
+import { ExploreSentence } from "./explore-sentence";
 import { loadExploreMovies } from "./explore-query";
 import {
 	type ExploreChoice,
@@ -10,10 +9,7 @@ import styles from "./explore-page.module.sass";
 
 // First picks are drawn here, so the page arrives with suggestions already in place.
 export async function ExplorePage({ choice }: { choice: ExploreChoice }) {
-	const [dict, movies] = await Promise.all([
-		getDictionary(),
-		loadExploreMovies(),
-	]);
+	const movies = await loadExploreMovies();
 	const initialPicks = samplePicks(
 		movies.filter((m) => matchesChoice(m, choice)),
 		new Set(),
@@ -22,9 +18,7 @@ export async function ExplorePage({ choice }: { choice: ExploreChoice }) {
 
 	return (
 		<div className={styles.wrapper}>
-			{/* The questions carry the page; the heading is for screen readers and search. */}
-			<h1 className={styles.sr_only}>{dict.explore.title}</h1>
-			<ExplorePicker
+			<ExploreSentence
 				movies={movies}
 				initialChoice={choice}
 				initialPicks={initialPicks}

@@ -1,0 +1,183 @@
+@use "@/app/styles/variables" as *
+
+.layout
+  display: flex
+  flex-flow: column
+  gap: 2.25rem
+  min-width: 0
+
+.sentence_block
+  display: flex
+  flex-flow: column
+  align-items: flex-start
+  gap: 1.25rem
+  padding-top: 0.5rem
+
+// Small brand label naming the page, like the hero's "NEW REVIEW".
+.eyebrow
+  display: flex
+  align-items: center
+  gap: 0.4rem
+  margin-bottom: -0.5rem
+  color: var(--brand)
+  font-size: 0.75rem
+  font-weight: 600
+  letter-spacing: 0.06em
+  text-transform: uppercase
+
+.sentence
+  position: relative
+  font-size: 1.9rem
+  font-weight: 600
+  line-height: 1.75
+  letter-spacing: -0.01em
+
+  @media (max-width: $mobile-breakpoint)
+    font-size: 1.5rem
+    line-height: 1.8
+
+// Inline-block so a pill never splits across lines; anchors its menu.
+.blank_wrapper
+  position: relative
+  display: inline-block
+  white-space: nowrap
+
+  // On phones the menu hangs off the whole sentence instead, so it can't run off screen.
+  @media (max-width: $mobile-breakpoint)
+    position: static
+
+// Outlined pill like the site's choice pills, never filled; brand outline once answered.
+.blank
+  display: inline-flex
+  align-items: center
+  gap: 0.15em
+  // Extra bottom padding lifts the words to the optical middle (descenders made them sit low).
+  padding: 0 0.3em 0.2em 0.45em
+  border: 2px solid var(--surface-border)
+  border-radius: 999px
+  color: var(--accent2)
+  line-height: 1.1
+  vertical-align: 0.06em
+  cursor: pointer
+  user-select: none
+  transition: color 150ms ease, border-color 150ms ease
+
+  &[data-set="true"]
+    border-color: var(--brand)
+    color: var(--foreground)
+
+  &:hover,
+  &:focus-visible,
+  &[data-open="true"]
+    border-color: var(--brand)
+    color: var(--brand)
+
+  &:focus-visible
+    outline: none
+
+.blank_chevron
+  flex-shrink: 0
+  width: 0.7em
+  height: 0.7em
+  // Matches the pill's extra bottom padding, so the chevron sits on the pill's centre.
+  margin-top: 0.2em
+  color: var(--accent1)
+  transition: transform 150ms ease, color 150ms ease
+
+  .blank:hover &,
+  .blank:focus-visible &,
+  .blank[data-open="true"] &
+    color: currentColor
+
+  .blank[data-open="true"] &
+    transform: rotate(180deg)
+
+// Same shape as the sort popover's menu.
+.blank_menu
+  position: absolute
+  z-index: 20
+  top: calc(100% + 0.25rem)
+  left: -0.5rem
+  width: 17rem
+  padding: 0.35rem
+  display: flex
+  flex-flow: column
+  gap: 0.1rem
+  background-color: var(--surface)
+  border: 1px solid var(--surface-border)
+  border-radius: 0.5rem
+  box-shadow: 0 4px 16px var(--overlay-backdrop)
+  font-size: 0.95rem
+  font-weight: 400
+  letter-spacing: normal
+  line-height: 1.3
+  white-space: normal
+  animation: menu-in 60ms ease-out both
+
+  @media (max-width: $mobile-breakpoint)
+    left: 0
+    right: 0
+    width: auto
+
+// Same small uppercase label as the site's field labels.
+.blank_menu_title
+  padding: 0.35rem 0.6rem 0.25rem
+  color: var(--accent1)
+  font-size: 0.7rem
+  font-weight: 600
+  letter-spacing: 0.06em
+  text-transform: uppercase
+
+.blank_option
+  display: flex
+  align-items: center
+  gap: 0.6rem
+  padding: 0.5rem 0.6rem
+  border-radius: 0.4rem
+  color: var(--foreground)
+  cursor: pointer
+
+  &:hover
+    background: var(--accent1-tint)
+
+  &[aria-current="true"]
+    color: var(--brand)
+
+  &[aria-disabled="true"]
+    opacity: 0.35
+    cursor: default
+
+    &:hover
+      background: none
+
+.blank_option_icon
+  flex-shrink: 0
+  color: var(--accent2)
+
+  .blank_option[aria-current="true"] &
+    color: var(--brand)
+
+.blank_option_label
+  flex: 1
+  font-weight: 500
+
+  &::first-letter
+    text-transform: uppercase
+
+.actions
+  display: flex
+  flex-flow: row wrap
+  gap: 0.5rem
+
+@keyframes menu-in
+  from
+    opacity: 0
+    transform: translateY(-2px)
+
+@media (prefers-reduced-motion: reduce)
+  .blank_menu
+    animation: none
+
+  .blank,
+  .blank_chevron
+    transition: none

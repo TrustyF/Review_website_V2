@@ -419,61 +419,25 @@
 		"en": "1b244237001493c0",
 		"fr": "e92d6db1c764d46f"
 	},
-	"explore.effortHints.easy": {
-		"en": "6070e8723362fab7",
-		"fr": "a958b3d732176f99"
+	"explore.any": {
+		"en": "600cf620d4fc8f67",
+		"fr": "6c6c25ffa0750718"
 	},
-	"explore.effortHints.hard": {
-		"en": "6539d4f93e3ebb5f",
-		"fr": "2acece6fc1886e41"
+	"explore.menuTitles.effort": {
+		"en": "f6178ff79946bddb",
+		"fr": "49bc78e28a6689eb"
 	},
-	"explore.effortHints.medium": {
-		"en": "5a17085c3cd6ec8c",
-		"fr": "48973ef08a16e196"
+	"explore.menuTitles.mood": {
+		"en": "595fffd7501d9209",
+		"fr": "cfc29f10b9389d2d"
 	},
-	"explore.efforts.easy": {
-		"en": "428ffe8c4b1e64d7",
-		"fr": "833478008cdeb8ae"
-	},
-	"explore.efforts.hard": {
-		"en": "edab2df2cbc1a6c4",
-		"fr": "5e9d87eaa75ff930"
-	},
-	"explore.efforts.medium": {
-		"en": "2e04bf141a28dbdb",
-		"fr": "4b3225d8ee5f473f"
-	},
-	"explore.matchCount": {
-		"en": "eba55b1b9d2d297c",
-		"fr": "b81b884897ba6bb2"
+	"explore.menuTitles.time": {
+		"en": "643687bc3adaac76",
+		"fr": "15b3ea3c1ebca625"
 	},
 	"explore.metaTitle": {
 		"en": "2187939e9b147cc7",
 		"fr": "b2e4b3506a19f8ef"
-	},
-	"explore.moods.epic": {
-		"en": "1a068b362c2a6d7a",
-		"fr": "ae3a626674dfbd9e"
-	},
-	"explore.moods.feelgood": {
-		"en": "5df7e23aa4e7742c",
-		"fr": "e1220bf96c7f61e2"
-	},
-	"explore.moods.funny": {
-		"en": "90a41d18c31e3797",
-		"fr": "5a8190ff25cc053e"
-	},
-	"explore.moods.mindbending": {
-		"en": "1efc96103de33b43",
-		"fr": "a4bcd2553f0df44a"
-	},
-	"explore.moods.scary": {
-		"en": "7d2f539107d3e1fe",
-		"fr": "28a79babcd3cd308"
-	},
-	"explore.moods.thrilling": {
-		"en": "e93589b031582757",
-		"fr": "f72313b9b4854c9c"
 	},
 	"explore.noMatches": {
 		"en": "482c1ceb1541b41e",
@@ -483,25 +447,77 @@
 		"en": "6a845e61269445f6",
 		"fr": "6ffd3900c9e3ae56"
 	},
-	"explore.questions.effort": {
-		"en": "46867d1d59098bcf",
-		"fr": "1bea52ba0dd98478"
+	"explore.seeAll": {
+		"en": "a337de34941fd42b",
+		"fr": "e5fe33c6408f8db7"
 	},
-	"explore.questions.mood": {
-		"en": "33fd21f82c4d2493",
-		"fr": "8a2eb97f54ac3c7b"
+	"explore.sentence.effort.any": {
+		"en": "11ff58e70c1ce03e",
+		"fr": "9dfe0b9914d9d297"
 	},
-	"explore.questions.time": {
-		"en": "4d503ca430f992b8",
-		"fr": "13af97d306703788"
+	"explore.sentence.effort.easy": {
+		"en": "3ed870088e7410ee",
+		"fr": "4a5b770de797e7c8"
+	},
+	"explore.sentence.effort.hard": {
+		"en": "b6693443bd52e3d0",
+		"fr": "5e89a7ac0b4e6dd5"
+	},
+	"explore.sentence.effort.medium": {
+		"en": "9ea2ff3028f170eb",
+		"fr": "7c19980d2ab94f36"
+	},
+	"explore.sentence.lead": {
+		"en": "a03b6328162d7f2a",
+		"fr": "745f1161f5241b54"
+	},
+	"explore.sentence.mood.any": {
+		"en": "d3acc91467a03907",
+		"fr": "99f3632083c2667e"
+	},
+	"explore.sentence.mood.epic": {
+		"en": "3de1e63ef9043574",
+		"fr": "6045527b9fda3f52"
+	},
+	"explore.sentence.mood.feelgood": {
+		"en": "63b1e3be09648583",
+		"fr": "dad0814bfa12da55"
+	},
+	"explore.sentence.mood.funny": {
+		"en": "c840d8f7d5f6b770",
+		"fr": "35a5d74d27e499b5"
+	},
+	"explore.sentence.mood.mindbending": {
+		"en": "71b3ecb0d4240a93",
+		"fr": "d1b0a0e48f5b1373"
+	},
+	"explore.sentence.mood.scary": {
+		"en": "e210a32e8df22c58",
+		"fr": "0b8021eda9446e1f"
+	},
+	"explore.sentence.mood.thrilling": {
+		"en": "bcc9348955156a43",
+		"fr": "7c5127c2a28823c7"
+	},
+	"explore.sentence.time.any": {
+		"en": "ddc51c7fff115c95",
+		"fr": "b00b1f5d813144d2"
+	},
+	"explore.sentence.time.long": {
+		"en": "c32c497df6730c97",
+		"fr": "c32c497df6730c97"
+	},
+	"explore.sentence.time.regular": {
+		"en": "f57a3c670665cc99",
+		"fr": "9b7c5b41288ee097"
+	},
+	"explore.sentence.time.short": {
+		"en": "45c64a701df8ff2b",
+		"fr": "3d33a7a9fa73abb3"
 	},
 	"explore.showFewer": {
 		"en": "9ee20b8844d7c479",
 		"fr": "54ac7b286c14950f"
-	},
-	"explore.skip": {
-		"en": "9d5e4440db18e477",
-		"fr": "eb875dd9d9d8cd81"
 	},
 	"explore.startOver": {
 		"en": "ca7e25a7dce565cf",
@@ -510,30 +526,6 @@
 	"explore.surprise": {
 		"en": "a217ac2f00f9415e",
 		"fr": "5a2381dc80e6e2c2"
-	},
-	"explore.timeHints.long": {
-		"en": "c46c50640bd19752",
-		"fr": "1067f6d2ffb36398"
-	},
-	"explore.timeHints.regular": {
-		"en": "7ba26b893b525a1b",
-		"fr": "7ba26b893b525a1b"
-	},
-	"explore.timeHints.short": {
-		"en": "c7f8daf9264faeca",
-		"fr": "ce186d5b07533ece"
-	},
-	"explore.times.long": {
-		"en": "d1bc581943148f5b",
-		"fr": "5d63238542a5f2d8"
-	},
-	"explore.times.regular": {
-		"en": "58866076d40b5ee3",
-		"fr": "06ba51f979fc4f60"
-	},
-	"explore.times.short": {
-		"en": "be12cc73c7572d0a",
-		"fr": "ddf11bc99a560076"
 	},
 	"explore.title": {
 		"en": "2187939e9b147cc7",

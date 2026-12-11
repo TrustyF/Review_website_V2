@@ -11,6 +11,9 @@ type Props = {
 	"aria-label"?: string;
 	"aria-pressed"?: boolean;
 	"aria-current"?: boolean | "true" | "false";
+	"aria-expanded"?: boolean;
+	// Styling hooks such as data-active, as the toggle-pill mixin reads.
+	[data: `data-${string}`]: string | boolean | undefined;
 	// Hidden until the parent grid item is hovered (see lazy-media-grid.module.sass).
 	"data-reveal-on-hover"?: boolean;
 };

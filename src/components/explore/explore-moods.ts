@@ -35,7 +35,9 @@ export const EFFORT_KEYS = Object.keys(EFFORTS) as EffortKey[];
 
 // Out of 10; every suggestion is at least this good.
 export const EXPLORE_MIN_RATING = 6;
-export const PICK_COUNT = 6;
+// Two full rows at the grid's widest (6 across); narrower screens show fewer.
+export const PICK_ROWS = 2;
+export const PICK_COUNT = 6 * PICK_ROWS;
 
 // Keywords that alone make a film mind-bending.
 const MIND_BENDING_STRONG = new Set([
@@ -206,26 +208,51 @@ export function matchesChoice(
 	return true;
 }
 
-// Answers read off a random movie, so there's always a match; prefers sets with a full row of picks.
+// Surprise me's odds: half the time the typical answer, otherwise one of the other two.
+const SURPRISE_EFFORT_WEIGHTS: Record<EffortKey, number> = {
+	easy: 2,
+	medium: 1,
+	hard: 1,
+};
+const SURPRISE_TIME_WEIGHTS: Record<TimeKey, number> = {
+	short: 1,
+	regular: 2,
+	long: 1,
+};
+
+// Difficulty, then length, by the weights above (not by how many films have them, or easy and
+// regular would almost always win); the mood comes off a random film that fits, so something always matches.
 export function surpriseChoice(
 	movies: ExploreMovie[],
 	random: () => number,
 ): ExploreChoice | null {
-	const pool = movies.filter((m) => m.moods.length > 0 && timeKeyFor(m.media));
-	let best: ExploreChoice | null = null;
-	let bestCount = 0;
-	for (let i = 0; i < 20 && pool.length > 0; i++) {
-		const { media, moods } = pool[Math.floor(random() * pool.length)]!;
-		const choice: ExploreChoice = {
-			mood: moods[Math.floor(random() * moods.length)]!,
-			time: timeKeyFor(media),
-			effort: effortKeyFor(media),
-		};
-		const count = movies.filter((m) => matchesChoice(m, choice)).length;
-		if (count >= PICK_COUNT) return choice;
-		if (count > bestCount) [best, bestCount] = [choice, count];
+	function weighted<K extends string>(
+		keys: K[],
+		weights: Record<K, number>,
+	): K | null {
+		const total = keys.reduce((sum, k) => sum + weights[k], 0);
+		let roll = random() * total;
+		for (const k of keys) {
+			roll -= weights[k];
+			if (roll < 0) return k;
+		}
+		return keys.at(-1) ?? null;
 	}
-	return best;
+
+	const pool = movies.filter((m) => m.moods.length > 0 && timeKeyFor(m.media));
+	const effort = weighted(
+		EFFORT_KEYS.filter((k) => pool.some((m) => effortKeyFor(m.media) === k)),
+		SURPRISE_EFFORT_WEIGHTS,
+	);
+	if (!effort) return null;
+	const atEffort = pool.filter((m) => effortKeyFor(m.media) === effort);
+	const time = weighted(
+		TIME_KEYS.filter((k) => atEffort.some((m) => timeKeyFor(m.media) === k)),
+		SURPRISE_TIME_WEIGHTS,
+	);
+	const fits = atEffort.filter((m) => timeKeyFor(m.media) === time);
+	const { moods } = fits[Math.floor(random() * fits.length)]!;
+	return { mood: moods[Math.floor(random() * moods.length)]!, time, effort };
 }
 
 // Random handful, best-rated first; skips `shown` unless that leaves too few.
