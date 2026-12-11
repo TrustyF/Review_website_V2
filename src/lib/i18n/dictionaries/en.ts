@@ -351,13 +351,13 @@ export const en = {
 		recentReleases: "Recent releases",
 		recentlyAdded: "Recently added",
 		anticipatedReleases: "Anticipated releases",
-		readFullReview: "Read full review →",
+		readFullReview: "Read full review",
 		showFeaturedReview: (title: string) => `Show featured review: ${title}`,
 		eyebrowFeatured: "Featured review",
 		eyebrowNew: "New review",
 		// Hero label for an older review rotated in from the archive.
 		eyebrowArchive: "From the archive",
-		seeAll: "See all →",
+		seeAll: "See all",
 		// Home section title when an admin swaps "Let's get you started" for a list.
 		featuredList: "Featured list",
 		yourWatchlist: "Your watchlist",
@@ -550,7 +550,7 @@ export const en = {
 		statusPending: "Pending",
 		statusFulfilled: "Fulfilled",
 		statusDismissed: "Dismissed",
-		viewList: "View list →",
+		viewList: "View list",
 		// Label above the admin's optional note on a dismissed request.
 		replyLabel: "Reply",
 		// Screen-reader label for the request text box (it has no visible label).
@@ -739,13 +739,10 @@ export const en = {
 				lower: "I rated lower",
 				scaleRaw: "Raw",
 				scaleFit: "Fitted",
-				fitNote: (
-					publicAvg: string,
-					publicSpread: string,
-					myAvg: string,
-					mySpread: string,
-				) =>
-					`Public avg ${publicAvg} ±${publicSpread} → my avg ${myAvg} ±${mySpread}`,
+				// Rendered as "fitFrom › fitTo", the chevron drawn between them.
+				fitFrom: (avg: string, spread: string) =>
+					`Public avg ${avg} ±${spread}`,
+				fitTo: (avg: string, spread: string) => `my avg ${avg} ±${spread}`,
 				avgDiff: "Average difference",
 				avgDiffHigher: (points: string) =>
 					`I rate ${points} points higher on average`,

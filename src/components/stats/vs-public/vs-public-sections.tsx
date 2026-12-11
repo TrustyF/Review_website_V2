@@ -1,4 +1,5 @@
 "use client";
+import { InlineChevron } from "@/components/ui/inline-chevron";
 import {
 	RatingLineChart,
 	ratingAxis,
@@ -257,12 +258,9 @@ export function VsPublicSections({ vsPublic }: Props) {
 					<div className={styles.summary}>
 						{scale === "fit" && fit && (
 							<p className={styles.fit_note}>
-								{s.fitNote(
-									fit.xMean.toFixed(1),
-									fit.xSd.toFixed(1),
-									fit.yMean.toFixed(1),
-									fit.ySd.toFixed(1),
-								)}
+								{s.fitFrom(fit.xMean.toFixed(1), fit.xSd.toFixed(1))}
+								<InlineChevron className={styles.fit_chevron} />
+								{s.fitTo(fit.yMean.toFixed(1), fit.ySd.toFixed(1))}
 							</p>
 						)}
 						<div className={styles.split}>

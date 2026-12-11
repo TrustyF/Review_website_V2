@@ -12,6 +12,7 @@ type Props = {
 	// Already trimmed via toMediaCardRecord — kept type-only so client sections can render this too.
 	items: MediaCardRecord[];
 	seeAll?: { href: string; label: string };
+	titleHref?: string;
 	action?: ReactNode;
 	// Rendered between the header and the grid (e.g. a person spotlight's intro).
 	intro?: ReactNode;
@@ -25,6 +26,7 @@ export function HomeMediaRow({
 	subtitle,
 	items,
 	seeAll,
+	titleHref,
 	action,
 	intro,
 	pending = false,
@@ -38,6 +40,7 @@ export function HomeMediaRow({
 				subtitle={subtitle}
 				action={action}
 				{...(seeAll ? { seeAll } : {})}
+				titleHref={titleHref}
 			/>
 			{intro}
 			<MediaCardDisplayProvider showTitle={false} fade={false}>

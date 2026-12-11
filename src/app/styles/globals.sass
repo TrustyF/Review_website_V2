@@ -99,6 +99,13 @@
 
 html
   height: 100%
+  // Equals main's top offset, so Next only treats a page's top as on screen at scroll 0; otherwise a short
+  // first render (LazyMediaGrid's first batch) clamps the old position and Next skips scroll-to-top.
+  scroll-padding-top: calc(var(--navbar-height) + var(--content-gap))
+
+  // The in-flow mobile navbar sits above main instead of overlapping it.
+  @media (max-width: $navbar-breakpoint)
+    scroll-padding-top: calc(#{$navbar-real-height-mobile} + var(--content-gap))
 
 
 html,

@@ -359,13 +359,13 @@ export const fr = {
 		recentReleases: "Sorties récentes",
 		recentlyAdded: "Ajoutés récemment",
 		anticipatedReleases: "Sorties attendues",
-		readFullReview: "Lire la critique complète →",
+		readFullReview: "Lire la critique complète",
 		showFeaturedReview: (title: string) =>
 			`Afficher la critique à la une : ${title}`,
 		eyebrowFeatured: "Critique à la une",
 		eyebrowNew: "Nouvelle critique",
 		eyebrowArchive: "Dans les archives",
-		seeAll: "Tout voir →",
+		seeAll: "Tout voir",
 		featuredList: "Liste à la une",
 		yourWatchlist: "Votre liste à voir",
 		lists: "Listes",
@@ -550,7 +550,7 @@ export const fr = {
 		statusPending: "En attente",
 		statusFulfilled: "Traitée",
 		statusDismissed: "Écartée",
-		viewList: "Voir la liste →",
+		viewList: "Voir la liste",
 		replyLabel: "Réponse",
 		messageLabel: "Ce qui vous ferait envie",
 		charactersLeft: (n: number) =>
@@ -736,13 +736,9 @@ export const fr = {
 				lower: "J'ai mis une note plus basse",
 				scaleRaw: "Brut",
 				scaleFit: "Ajusté",
-				fitNote: (
-					publicAvg: string,
-					publicSpread: string,
-					myAvg: string,
-					mySpread: string,
-				) =>
-					`Moy. du public ${publicAvg} ±${publicSpread} → ma moy. ${myAvg} ±${mySpread}`,
+				fitFrom: (avg: string, spread: string) =>
+					`Moy. du public ${avg} ±${spread}`,
+				fitTo: (avg: string, spread: string) => `ma moy. ${avg} ±${spread}`,
 				avgDiff: "Écart moyen",
 				avgDiffHigher: (points: string) =>
 					`Je note en moyenne ${points} points plus haut`,

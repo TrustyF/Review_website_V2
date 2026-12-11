@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { InlineChevron } from "@/components/ui/inline-chevron";
 import { Link } from "@/components/ui/link";
 import { Clickable } from "@/components/ui/clickable";
 import {
@@ -278,6 +279,7 @@ export function RecommendationRequestPageClient({
 									href={`/lists/${request.fulfilledListId}`}
 									className={styles.history_list_link}>
 									{dict.recommendationRequest.viewList}
+									<InlineChevron />
 								</Link>
 							)}
 						</li>

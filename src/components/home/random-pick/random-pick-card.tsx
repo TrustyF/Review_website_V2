@@ -1,5 +1,6 @@
 "use client";
 import { Archive } from "lucide-react";
+import { InlineChevron } from "@/components/ui/inline-chevron";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { Link } from "@/components/ui/link";
 import { MediaRecord } from "@/components/media/types";
@@ -82,6 +83,7 @@ function RandomPickItem({ media }: { media: MediaRecord }) {
 					aria-hidden={!isOverflowing || undefined}
 					tabIndex={isOverflowing ? undefined : -1}>
 					{dict.home.readFullReview}
+					<InlineChevron />
 				</Link>
 			</div>
 		</div>

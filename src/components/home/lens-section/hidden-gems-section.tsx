@@ -18,6 +18,8 @@ export async function HiddenGemsSection({
 			title={t.gems}
 			subtitle={t.gemsSubtitle}
 			items={data.items}
+			seeAll={{ href: "/hidden-gems", label: dict.home.seeAll }}
+			titleHref="/hidden-gems"
 		/>
 	);
 }

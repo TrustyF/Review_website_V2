@@ -20,6 +20,7 @@ const STATIC_ROUTES = [
 	"/reviews",
 	"/stats",
 	"/explore",
+	"/hidden-gems",
 ];
 
 // Keeps the latest date per key — hub pages are as fresh as their newest media.

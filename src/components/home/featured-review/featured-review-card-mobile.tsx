@@ -1,5 +1,6 @@
 import { CSSProperties, useEffect, useRef, useState } from "react";
 import Image from "next/image";
+import { InlineChevron } from "@/components/ui/inline-chevron";
 import { Link } from "@/components/ui/link";
 import { MediaRecord } from "@/components/media/types";
 import { MediaPoster } from "@/components/media/primitives/poster";
@@ -138,6 +139,7 @@ export function FeaturedReviewCardMobile({
 						className={`${styles.read_more} ${!isOverflowing ? styles.read_more_hidden : ""}`}
 						aria-hidden={!isOverflowing || undefined}>
 						{dict.home.readFullReview}
+						<InlineChevron />
 					</span>
 				</div>
 			</div>

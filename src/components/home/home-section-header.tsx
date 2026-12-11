@@ -1,4 +1,5 @@
 import { ComponentType, ReactNode } from "react";
+import { InlineChevron } from "@/components/ui/inline-chevron";
 import { Link } from "@/components/ui/link";
 import styles from "./home-section.module.sass";
 
@@ -17,6 +18,8 @@ type Props = {
 	hideSubtitle?: boolean | undefined;
 	// Omitted when the section has no page of its own to link to.
 	seeAll?: { href: string; label: string };
+	// Makes the title itself a link too, usually to seeAll's page.
+	titleHref?: string | undefined;
 	action?: ReactNode | undefined;
 };
 
@@ -27,14 +30,26 @@ export function HomeSectionHeader({
 	subtitle,
 	hideSubtitle = false,
 	seeAll,
+	titleHref,
 	action,
 }: Props) {
+	const titleContent = (
+		<>
+			{title}
+			{Icon && <Icon size={22} className={`${styles.icon}`} />}
+		</>
+	);
 	return (
 		<div className={styles.header}>
 			<div className={styles.heading}>
 				<h2 className={styles.title}>
-					{title}
-					{Icon && <Icon size={22} className={`${styles.icon}`} />}
+					{titleHref ? (
+						<Link href={titleHref} className={styles.title_link}>
+							{titleContent}
+						</Link>
+					) : (
+						titleContent
+					)}
 				</h2>
 				{/* Rendered even when empty, so every header is the same height with or without one. */}
 				{!hideSubtitle && (
@@ -49,6 +64,7 @@ export function HomeSectionHeader({
 			{seeAll && (
 				<Link href={seeAll.href} className={styles.see_all}>
 					{seeAll.label}
+					<InlineChevron />
 				</Link>
 			)}
 		</div>

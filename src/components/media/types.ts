@@ -81,8 +81,8 @@ type CardBase = Pick<
 
 // Only what media grids, mini cards and their filters/sorts read. A full MediaRecord is assignable to it; a card needing a new field adds it here.
 export type MediaCardRecord =
-	| (CardBase & { type: "MOVIE"; movie: Pick<Movie, "runtime"> })
-	| (CardBase & { type: "SHORT"; movie: Pick<Movie, "runtime"> })
+	| (CardBase & { type: "MOVIE"; movie: Pick<Movie, "runtime" | "format"> })
+	| (CardBase & { type: "SHORT"; movie: Pick<Movie, "runtime" | "format"> })
 	| (CardBase & {
 			type: "TVSHOW";
 			tvShow: Pick<TvShow, "seasonCount" | "episodeCount">;
@@ -126,7 +126,7 @@ export function toMediaCardRecord(record: MediaRecord): MediaCardRecord {
 			return {
 				...base,
 				type: record.type,
-				movie: { runtime: record.movie.runtime },
+				movie: { runtime: record.movie.runtime, format: record.movie.format },
 			};
 		case "TVSHOW": {
 			const { seasonCount, episodeCount } = record.tvShow;

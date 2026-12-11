@@ -3,6 +3,7 @@ import { CSSProperties, useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { Link } from "@/components/ui/link";
 import { Settings } from "lucide-react";
+import { InlineChevron } from "@/components/ui/inline-chevron";
 import { MediaRecord } from "@/components/media/types";
 import { MediaPoster } from "@/components/media/primitives/poster";
 import { MediaReleaseDate } from "@/components/media/primitives/release-date";
@@ -292,7 +293,10 @@ function FeaturedReviewCard({
 						</ReviewSpoilerProvider>
 					</div>
 					{isOverflowing && (
-						<span className={styles.read_more}>{dict.home.readFullReview}</span>
+						<span className={styles.read_more}>
+							{dict.home.readFullReview}
+							<InlineChevron />
+						</span>
 					)}
 				</div>
 			</div>

@@ -7,7 +7,11 @@ import {
 	Prisma,
 } from "@prisma/client";
 import { db, dbPublic } from "@/server/db/client";
-import { toMediaCardRecord, toMediaRecord } from "@/components/media/types";
+import {
+	type MediaCardRecord,
+	toMediaCardRecord,
+	toMediaRecord,
+} from "@/components/media/types";
 import { sample } from "@/components/home/home-rotation";
 import { HOME_LENS_TAG } from "@/server/cache/media-cache-tag";
 import { type Lens, type LensRowData, lensKey } from "./lens-types";
@@ -23,8 +27,6 @@ const GEM_RATING = 6;
 const GEM_MAX_VOTES = 1000;
 // In dollars; a box-office hit isn't hidden, however few TMDB votes it has.
 const GEM_MAX_REVENUE = 20_000_000;
-// Documentaries nearly always have few votes, so they'd crowd the row; topped up only if films run short.
-const GEM_MAX_DOCUMENTARIES = 1;
 // Genre/decade pools need enough titles that a random six still feels curated.
 const MIN_GENRE_TITLES = 12;
 const MIN_DECADE_TITLES = 12;
@@ -58,12 +60,20 @@ function gemsWhere(): Prisma.MediaWhereInput {
 			AND: [
 				// Unknown revenue counts as small: it's mostly obscure films TMDB has no figure for.
 				{ OR: [{ revenue: null }, { revenue: { lt: GEM_MAX_REVENUE } }] },
-				// A recorded show is known through the show itself. Null (unclassified) counts as a film.
-				// Shorts stay out too, as when they were their own type.
+				// Films only: documentaries almost always have few votes, and a recorded show is known through the show itself.
+				// Null (unclassified) counts as a film.
 				{
 					OR: [
 						{ format: null },
-						{ format: { notIn: [MovieFormat.STAGE, MovieFormat.SHORT] } },
+						{
+							format: {
+								notIn: [
+									MovieFormat.STAGE,
+									MovieFormat.SHORT,
+									MovieFormat.DOCUMENTARY,
+								],
+							},
+						},
 					],
 				},
 			],
@@ -204,19 +214,9 @@ async function idsFor(lens: Lens, exclude: Set<number>): Promise<number[]> {
 		case "gems": {
 			const rows = await dbPublic.media.findMany({
 				where: gemsWhere(),
-				select: { id: true, movie: { select: { format: true } } },
+				select,
 			});
-			const isDoc = (r: (typeof rows)[number]) =>
-				r.movie?.format === MovieFormat.DOCUMENTARY;
-			const films = sample(
-				fresh(rows.filter((r) => !isDoc(r)).map((r) => r.id)),
-				LENS_ROW_COUNT,
-			);
-			const docs = sample(
-				fresh(rows.filter(isDoc).map((r) => r.id)),
-				Math.max(GEM_MAX_DOCUMENTARIES, LENS_ROW_COUNT - films.length),
-			);
-			return [...docs, ...films].slice(0, LENS_ROW_COUNT);
+			return sample(fresh(rows.map((r) => r.id)), LENS_ROW_COUNT);
 		}
 	}
 }
@@ -294,4 +294,18 @@ export async function loadHiddenGemsRow(
 	excludeIds: number[] = [],
 ): Promise<LensRowData | null> {
 	return loadRow({ kind: "gems" }, new Set(excludeIds));
+}
+
+// Every gem for /hidden-gems, best first.
+export async function loadAllHiddenGems(): Promise<MediaCardRecord[]> {
+	const raw = await dbPublic.media.findMany({
+		where: gemsWhere(),
+		include: {
+			movie: true,
+			review: true,
+			mediaGenres: { include: { genre: true } },
+		},
+		orderBy: [{ review: { rating: "desc" } }, { releaseDate: "desc" }],
+	});
+	return raw.map((m) => toMediaCardRecord(toMediaRecord(m)));
 }

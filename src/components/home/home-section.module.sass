@@ -29,6 +29,20 @@
   flex-shrink: 0
   color: var(--brand)
 
+// Same look as the media page's clickable section titles.
+.title_link
+  display: inline-flex
+  align-items: center
+  gap: 0.5rem
+  color: inherit
+  transition: color 150ms ease
+
+  &:hover
+    color: var(--brand)
+
+  @media (prefers-reduced-motion: reduce)
+    transition: none
+
 .subtitle
   color: var(--accent2)
   font-size: 0.85rem

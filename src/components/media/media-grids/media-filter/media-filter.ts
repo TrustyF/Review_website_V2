@@ -32,6 +32,17 @@ export const DIFFICULTY_LEVELS: { value: number; label: string }[] = [
 	{ value: 2, label: "Hard" },
 ];
 
+// Offered next to the genres, since TMDB has no genre for filmed stage shows (Documentary already is one).
+export const STAGE_PLAY_GENRE = "Stage play";
+
+// The genres the filter sees: TMDB's, plus STAGE_PLAY_GENRE for stage recordings.
+function filterGenresOf(media: MediaCardRecord): string[] {
+	const isStage =
+		(media.type === "MOVIE" || media.type === "SHORT") &&
+		media.movie.format === "STAGE";
+	return isStage ? [...media.genres, STAGE_PLAY_GENRE] : media.genres;
+}
+
 // Debounce so a dragged slider (many onChange fires/sec) doesn't re-filter the whole list on every tick.
 export const FILTER_DEBOUNCE_MS = 150;
 
@@ -64,7 +75,7 @@ export function matchesMediaFilter(
 
 	if (
 		filter.includedGenres.size > 0 &&
-		!media.genres.some((genre) => filter.includedGenres.has(genre))
+		!filterGenresOf(media).some((genre) => filter.includedGenres.has(genre))
 	) {
 		return false;
 	}
@@ -96,7 +107,7 @@ export function matchesMediaFilter(
 export function collectGenres(media: MediaCardRecord[]): string[] {
 	const genres = new Set<string>();
 	for (const item of media) {
-		for (const genre of item.genres) genres.add(genre);
+		for (const genre of filterGenresOf(item)) genres.add(genre);
 	}
 	return [...genres].sort((a, b) => a.localeCompare(b));
 }

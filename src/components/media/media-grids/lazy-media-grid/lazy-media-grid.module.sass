@@ -19,6 +19,11 @@
 .item
   position: relative
 
+  // The card's content-visibility: auto makes Firefox lay it out at its estimated height for a frame,
+  // which knocks a fresh navigation off the top. Batches are small here, so it isn't needed.
+  > :first-child
+    content-visibility: visible
+
   // Data attribute, not a shared class, since module class names are hashed and can't cross files with :global().
   &:hover [data-reveal-on-hover]
     opacity: 1

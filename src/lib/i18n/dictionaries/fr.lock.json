@@ -672,8 +672,8 @@
 		"fr": "151f9854a66162eb"
 	},
 	"home.readFullReview": {
-		"en": "e73e32a99c885a8d",
-		"fr": "81a728f20445e5ab"
+		"en": "dc4f6174c06b7fdc",
+		"fr": "8fc155164f69480f"
 	},
 	"home.recentlyAdded": {
 		"en": "2498f25c0953fe8e",
@@ -692,8 +692,8 @@
 		"fr": "d2617534855d7177"
 	},
 	"home.seeAll": {
-		"en": "7b5352e7d8e88d3d",
-		"fr": "a0cd0ca9a38519ab"
+		"en": "a337de34941fd42b",
+		"fr": "1897a155efe129ff"
 	},
 	"home.showFeaturedReview": {
 		"en": "fb9fa6cefa011979",
@@ -1720,8 +1720,8 @@
 		"fr": "35ee60f0b482747f"
 	},
 	"recommendationRequest.viewList": {
-		"en": "2b8f4106001bb336",
-		"fr": "013161cecf14fd74"
+		"en": "0e66b67bef12c006",
+		"fr": "c690512510b27f1f"
 	},
 	"recommendationRequest.withdraw": {
 		"en": "2ef287bc4e9a71b3",
@@ -2039,9 +2039,13 @@
 		"en": "2d2e107a8faeab4a",
 		"fr": "a2a11881f47ddeec"
 	},
-	"stats.vsPublic.scatter.fitNote": {
-		"en": "0fd5faf4b623dd26",
-		"fr": "87bc9053debf2a3f"
+	"stats.vsPublic.scatter.fitFrom": {
+		"en": "5881e51959309db4",
+		"fr": "af5164cbe0382e08"
+	},
+	"stats.vsPublic.scatter.fitTo": {
+		"en": "cf77be74b0984de4",
+		"fr": "0dc12fc3481559a0"
 	},
 	"stats.vsPublic.scatter.higher": {
 		"en": "c1ab6e3a0c0ccf58",
