@@ -1,8 +1,17 @@
-// Zero-height anchor after the card: .scores grows upward from it over the poster,
-// since the row grid's overflow: hidden clips anything below the card.
+// Zero-height anchor after the card: .scores grows upward over the poster, since the row grid clips below it.
+// Shown only while its card (the grid item it's rendered in) is hovered.
 .anchor
   position: relative
   height: 0
+  opacity: 0
+  transition: opacity 150ms ease
+
+:hover > .anchor
+  opacity: 1
+
+@media (prefers-reduced-motion: reduce)
+  .anchor
+    transition: none
 
 .scores
   position: absolute
