@@ -71,7 +71,8 @@
   display: inline-flex
   align-items: center
   gap: 0.15em
-  padding: 0.1em 0.3em 0.1em 0.45em
+  // Words lifted ~2px: the font's empty space above its letters made them sit low when centred.
+  padding: 0.035em 0.3em 0.165em 0.45em
   border: 2px solid var(--surface-border)
   border-radius: 999px
   color: var(--accent2)
@@ -97,6 +98,8 @@
   flex-shrink: 0
   width: 0.7em
   height: 0.7em
+  // Undoes the words' lift, keeping it on the pill's centre.
+  translate: 0 0.065em
   color: var(--accent1)
   transition: transform 150ms ease, color 150ms ease
 

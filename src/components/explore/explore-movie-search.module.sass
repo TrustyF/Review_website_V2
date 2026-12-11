@@ -17,7 +17,8 @@
   display: flex
   align-items: center
   gap: 0.3em
-  padding: 0.1em 0.6em 0.1em 0.45em
+  // Same ~2px lift of the words as .blank.
+  padding: 0.035em 0.6em 0.165em 0.45em
   border: 2px solid var(--surface-border)
   border-radius: 999px
   line-height: 1.1
@@ -31,6 +32,8 @@
   flex-shrink: 0
   width: 0.7em
   height: 0.7em
+  // Undoes the words' lift, keeping it on the pill's centre.
+  translate: 0 0.065em
   color: var(--accent1)
 
 .input
