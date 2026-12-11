@@ -2,7 +2,8 @@
 import { db } from "@/server/db/client";
 import { revalidatePath, updateTag } from "next/cache";
 import { requireAdmin } from "@/lib/auth/require-admin";
-import { MediaType, MovieFormat } from "@prisma/client";
+import { MovieFormat } from "@prisma/client";
+import type { MediaKind } from "@/lib/media-kind";
 import { recordInvocation } from "@/server/dev/invocation-tracker";
 import { MediaRecord, toMediaRecord } from "@/components/media/types";
 import { parseYoutubeId } from "@/lib/youtube";
@@ -302,39 +303,8 @@ export async function saveMediaDetails(
 	if (revalidate) revalidateMediaPaths(mediaId, existing!.type);
 }
 
-// Only among these two — they share the Movie submodel, so switching
-// between them needs no data migration.
-const RECLASSIFIABLE_TYPES = new Set<MediaType>([
-	MediaType.MOVIE,
-	MediaType.SHORT,
-]);
-
-// Applies immediately (like setMediaDeleted) since it affects which catalog
-// page the item lives on — both old and new paths need revalidating.
-export async function updateMediaType(mediaId: number, type: MediaType) {
-	await requireAdmin();
-	if (!RECLASSIFIABLE_TYPES.has(type)) {
-		throw new Error("Can only reclassify between Movie and Short.");
-	}
-
-	const existing = await db.media.findUniqueOrThrow({
-		where: { id: mediaId },
-		select: { type: true },
-	});
-	if (!RECLASSIFIABLE_TYPES.has(existing.type)) {
-		throw new Error("Can only reclassify between Movie and Short.");
-	}
-	if (existing.type === type) return;
-
-	// Not logged to the change log — a reclassification isn't a meaningful change to show.
-	await db.media.update({ where: { id: mediaId }, data: { type } });
-
-	invalidateSearchIndex();
-	revalidateMediaPaths(mediaId, existing.type);
-	revalidateMediaPaths(mediaId, type);
-}
-
-// Applies immediately, like updateMediaType; the hand-set value is what re-enrichment keeps.
+// Applies immediately (like setMediaDeleted), since SHORT moves the movie to another catalog page.
+// Not change-logged; the hand-set value is what re-enrichment keeps.
 export async function updateMovieFormat(mediaId: number, format: MovieFormat) {
 	await requireAdmin();
 	if (!Object.values(MovieFormat).includes(format)) {
@@ -345,6 +315,7 @@ export async function updateMovieFormat(mediaId: number, format: MovieFormat) {
 		data: { format },
 		select: { media: { select: { type: true } } },
 	});
+	invalidateSearchIndex();
 	revalidateMediaPaths(mediaId, movie.media.type);
 }
 
@@ -404,7 +375,7 @@ export async function publishMediaEdits(
 // the parallel saveReview/saveMediaDetails/updateMediaPoster/updateMediaBanner calls all pass revalidate: false, so this is the one call that refreshes anything.
 export async function finalizeMediaEditorSave(
 	mediaId: number,
-	type: MediaType,
+	type: MediaKind,
 	{ includeActivity = false }: { includeActivity?: boolean } = {},
 ): Promise<void> {
 	await requireAdmin();

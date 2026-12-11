@@ -1,10 +1,10 @@
-import { MediaType } from "@prisma/client";
+import type { MediaKind } from "@/lib/media-kind";
 import { db } from "@/server/db/client";
 import { WatchedButton } from "./watched-button";
 
 type Props = {
 	mediaId: number;
-	type: MediaType;
+	type: MediaKind;
 	userId: string;
 };
 

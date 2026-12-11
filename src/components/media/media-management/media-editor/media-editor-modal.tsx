@@ -19,14 +19,13 @@ import {
 	saveMediaDetails,
 	saveReview,
 	setMediaDeleted,
-	updateMediaType,
 	updateMovieFormat,
 } from "@/components/media/media-management/media-editor/media-editor-actions";
 import {
 	updateMediaBanner,
 	updateMediaPoster,
 } from "@/components/media/media-management/media-editor/media-image-actions";
-import type { MediaType, MovieFormat } from "@prisma/client";
+import type { MovieFormat } from "@prisma/client";
 import { ReviewBodyModal } from "@/components/media/media-management/media-editor/components/review-body-modal";
 import { StarIcon } from "@/components/media/icons/star-icon";
 import { MediaPoster } from "@/components/media/primitives/poster";
@@ -34,10 +33,6 @@ import { posterRatioFor } from "@/components/media/poster-ratio";
 import { EnrichedAgo } from "@/components/media/primitives/enriched-ago";
 import { parseYoutubeId } from "@/lib/youtube";
 import { TrailerField } from "@/components/media/media-management/media-editor/components/trailer-field";
-
-// Mirrors RECLASSIFIABLE_TYPES in media-editor-actions.ts — the types that
-// share the Movie submodel, so switching between them is a plain update.
-const RECLASSIFIABLE_TYPES: MediaType[] = ["MOVIE", "SHORT"];
 
 // The draft holds whatever was pasted; only the video id is stored. Checked here too
 // because production hides the server action's own error messages.
@@ -67,8 +62,8 @@ export default function MediaEditorModal() {
 	// separate from save.pending/save.error since either can run without touching the draft.
 	const deletion = useAsyncAction();
 
-	// Applies immediately on select, like the delete toggle — not deferred to Save.
-	const typeChange = useAsyncAction();
+	// Format applies immediately on select, like the delete toggle — not deferred to Save.
+	const formatChange = useAsyncAction();
 
 	// Logging a rewatch is its own independent action — doesn't touch or wait on
 	// unsaved draft edits, so it gets its own request state instead of riding handleSave.
@@ -112,7 +107,7 @@ export default function MediaEditorModal() {
 		deletion.setError(null);
 		setConfirmHardDelete(false);
 		setRewatchLogged(false);
-		typeChange.setError(null);
+		formatChange.setError(null);
 	}
 
 	// Cards hand over a trimmed record; the draft is the full row, fetched fresh.
@@ -189,26 +184,18 @@ export default function MediaEditorModal() {
 		}, "Failed to update. Try again.");
 	}
 
-	// Only offered when draft.type is already one of RECLASSIFIABLE_TYPES — all
-	// three share the Movie submodel, so swapping type here is safe.
-	async function handleTypeChange(type: MediaType) {
-		if (!draft) return;
-		await typeChange.run(async () => {
-			await updateMediaType(draft.id, type);
-			// Safe to cast — RECLASSIFIABLE_TYPES all carry the same `movie` field,
-			// so the rest of draft's shape stays valid under the new type.
-			setDraft((prev) => (prev ? ({ ...prev, type } as MediaRecord) : prev));
-		}, errorMessageOr("Failed to update type."));
-	}
-
-	// Shares typeChange's pending/error state: both are immediate reclassifications.
+	// SHORT also flips the record's kind, since shorts are MOVIE rows with their own catalog.
 	async function handleFormatChange(format: MovieFormat) {
 		if (!draft) return;
-		await typeChange.run(async () => {
+		await formatChange.run(async () => {
 			await updateMovieFormat(draft.id, format);
 			setDraft((prev) =>
-				prev && "movie" in prev && prev.movie
-					? ({ ...prev, movie: { ...prev.movie, format } } as MediaRecord)
+				prev && (prev.type === "MOVIE" || prev.type === "SHORT")
+					? {
+							...prev,
+							type: format === "SHORT" ? "SHORT" : "MOVIE",
+							movie: { ...prev.movie, format },
+						}
 					: prev,
 			);
 		}, errorMessageOr("Failed to update format."));
@@ -380,39 +367,25 @@ export default function MediaEditorModal() {
 					{/* Base Media fields — normally owned by a source's ingest,
 				editable here for the rare case of no/wrong provider match. */}
 					<div className={styles.details_group}>
-						{draft && RECLASSIFIABLE_TYPES.includes(draft.type) && (
-							<label className={styles.field}>
-								Type
-								<select
-									className={styles.field_input}
-									value={draft.type}
-									disabled={typeChange.pending}
-									onChange={(e) =>
-										handleTypeChange(e.target.value as MediaType)
-									}>
-									<option value="MOVIE">Movie</option>
-									<option value="SHORT">Short</option>
-								</select>
-							</label>
-						)}
 						{draft && (draft.type === "MOVIE" || draft.type === "SHORT") && (
 							<label className={styles.field}>
 								Format
 								<select
 									className={styles.field_input}
 									value={draft.movie.format ?? "FILM"}
-									disabled={typeChange.pending}
+									disabled={formatChange.pending}
 									onChange={(e) =>
 										handleFormatChange(e.target.value as MovieFormat)
 									}>
 									<option value="FILM">Film</option>
+									<option value="SHORT">Short</option>
 									<option value="DOCUMENTARY">Documentary</option>
 									<option value="STAGE">Stage recording</option>
 								</select>
 							</label>
 						)}
-						{typeChange.error && (
-							<div className={styles.save_error}>{typeChange.error}</div>
+						{formatChange.error && (
+							<div className={styles.save_error}>{formatChange.error}</div>
 						)}
 						<label className={styles.field}>
 							Title

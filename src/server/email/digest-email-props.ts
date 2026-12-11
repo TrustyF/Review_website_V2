@@ -33,11 +33,7 @@ const ANTICIPATED_POOL_SIZE = 50;
 // ~2 lines on the 100px card; many mail clients ignore CSS line-clamp, so cut server-side.
 const ANTICIPATED_TITLE_MAX_CHARS = 28;
 const DAY_MS = 24 * 60 * 60 * 1000;
-const SCREEN_MEDIA_TYPES: MediaType[] = [
-	MediaType.MOVIE,
-	MediaType.SHORT,
-	MediaType.TVSHOW,
-];
+const SCREEN_MEDIA_TYPES: MediaType[] = [MediaType.MOVIE, MediaType.TVSHOW];
 
 const MEDIA_SELECT = {
 	id: true,

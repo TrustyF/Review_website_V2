@@ -1,6 +1,7 @@
+import { mediaKindWhere } from "@/lib/media-kind";
 import { unstable_cache } from "next/cache";
 import { db, dbPublic } from "@/server/db/client";
-import { EnrichmentStatus, MediaType, Prisma } from "@prisma/client";
+import { EnrichmentStatus, Prisma } from "@prisma/client";
 import {
 	MediaCardRecord,
 	toMediaCardRecord,
@@ -19,7 +20,8 @@ const MIN_AVG_RATING = 6.5;
 const TOP_BILLING_CUTOFF = 10;
 
 const RATED_MOVIE: Prisma.MediaWhereInput = {
-	type: MediaType.MOVIE,
+	// Shorts excluded, as when they were their own type.
+	...mediaKindWhere("MOVIE"),
 	isDeleted: false,
 	isAdult: false,
 	enrichmentStatus: EnrichmentStatus.DONE,

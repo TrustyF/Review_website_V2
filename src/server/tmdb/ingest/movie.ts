@@ -26,16 +26,12 @@ function resolveMovieStatus(data: TmdbMovieResponse): MediaStatus {
 	return MOVIE_STATUS_MAP[data.status] ?? MediaStatus.RELEASED;
 }
 
-// TMDB has no separate id space for shorts (plain movie entries), and rows can get reclassified to
-// SHORT after creation, so lookups must match both types or risk duplicate creates / false 404s.
-const MOVIE_OR_SHORT = [MediaType.MOVIE, MediaType.SHORT];
-
 export async function addMovieFromTmdb(data: TmdbMovieResponse) {
 	const externalId = String(data.id);
 
 	return db.$transaction(async (tx) => {
 		const existing = await tx.media.findFirst({
-			where: { externalId, type: { in: MOVIE_OR_SHORT } },
+			where: { externalId, type: MediaType.MOVIE },
 		});
 		if (existing) return existing;
 
@@ -100,7 +96,7 @@ export async function updateMovieFromTmdb(data: TmdbMovieResponse) {
 
 	return db.$transaction(async (tx) => {
 		const existing = await tx.media.findFirst({
-			where: { externalId, type: { in: MOVIE_OR_SHORT } },
+			where: { externalId, type: MediaType.MOVIE },
 			include: { movie: true },
 		});
 		if (!existing)

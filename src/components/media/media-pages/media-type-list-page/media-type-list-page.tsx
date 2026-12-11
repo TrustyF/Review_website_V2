@@ -3,12 +3,13 @@ import { dbPublic } from "@/server/db/client";
 import { MediaFilterGrid } from "@/components/media/media-grids/media-filter-grid/media-filter-grid";
 import { MediaTypeSwitcher } from "@/components/media/media-pages/media-type-switcher/media-type-switcher";
 import { toMediaCardRecord, toMediaRecord } from "@/components/media/types";
-import { EnrichmentStatus, MediaType, Prisma } from "@prisma/client";
+import { EnrichmentStatus, Prisma } from "@prisma/client";
+import { type MediaKind, mediaKindWhere } from "@/lib/media-kind";
 import styles from "./media-type-list-page.module.sass";
 
 type Props = {
 	title: string;
-	type: MediaType;
+	type: MediaKind;
 	// The type-specific relation to load (e.g. { movie: true }); review is always included for RatedTierGrid's tiers.
 	include: Prisma.MediaInclude;
 	// Link to this type's flat, recency-sorted sibling (RecentMediaListPage) — omitted for types that don't have one yet.
@@ -27,7 +28,7 @@ export async function MediaTypeListPage({
 }: Props) {
 	// dbPublic (not db) — soft-deleted media is excluded automatically.
 	const rawList = await dbPublic.media.findMany({
-		where: { enrichmentStatus: EnrichmentStatus.DONE, type },
+		where: { enrichmentStatus: EnrichmentStatus.DONE, ...mediaKindWhere(type) },
 		include: {
 			...include,
 			review: true,

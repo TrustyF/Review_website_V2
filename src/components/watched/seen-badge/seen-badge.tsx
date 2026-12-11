@@ -1,12 +1,12 @@
 "use client";
+import type { MediaKind } from "@/lib/media-kind";
 import { Eye } from "lucide-react";
-import { MediaType } from "@prisma/client";
 import { alreadyWatchedLabel } from "@/components/media/media-verb-labels";
 import { useDictionary } from "@/lib/i18n/i18n-context";
 import styles from "./seen-badge.module.sass";
 
 type Props = {
-	type: MediaType;
+	type: MediaKind;
 	className?: string | undefined;
 };
 

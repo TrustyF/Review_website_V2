@@ -9,7 +9,7 @@ import {
 } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
 import { ArrowDownAZ, Calendar, Clock, Star } from "lucide-react";
-import type { MediaType } from "@prisma/client";
+import type { MediaKind } from "@/lib/media-kind";
 import { MediaCardRecord } from "@/components/media/types";
 import { LazyMediaGrid } from "@/components/media/media-grids/lazy-media-grid/lazy-media-grid";
 import { MediaGridControls } from "@/components/media/media-grids/media-grid-controls/media-grid-controls";
@@ -88,7 +88,7 @@ function PersonalMediaGridInner<T extends MediaCardRecord>({
 		return MEDIA_TYPE_ORDER.filter((t) => present.has(t));
 	}, [media]);
 
-	const [type, setType] = useState<MediaType | null>(() => {
+	const [type, setType] = useState<MediaKind | null>(() => {
 		const raw = searchParams.get("type");
 		return types.find((t) => t === raw) ?? null;
 	});
@@ -118,7 +118,7 @@ function PersonalMediaGridInner<T extends MediaCardRecord>({
 	function writeUrl(
 		nextFilter: MediaFilterState,
 		nextSort: PersonalSort,
-		nextType: MediaType | null,
+		nextType: MediaKind | null,
 	) {
 		const params = new URLSearchParams(window.location.search);
 		applyMediaFilterToSearchParams(nextFilter, params);
@@ -148,7 +148,7 @@ function PersonalMediaGridInner<T extends MediaCardRecord>({
 		writeUrl(filter, next, type);
 	}
 
-	function handleTypeChange(next: MediaType | null) {
+	function handleTypeChange(next: MediaKind | null) {
 		setType(next);
 		writeUrl(filter, sort, next);
 	}

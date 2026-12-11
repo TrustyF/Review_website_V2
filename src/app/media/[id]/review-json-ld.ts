@@ -1,11 +1,11 @@
-import { MediaType } from "@prisma/client";
+import type { MediaKind } from "@/lib/media-kind";
 import { MediaRecord } from "@/components/media/types";
 import { SITE_URL } from "@/lib/site-url";
 import { personIdentity } from "@/lib/identity";
 
 // schema.org type per MediaType — what Google's Review rich result needs
 // `itemReviewed.@type` to be for each catalog section.
-const SCHEMA_TYPE: Record<MediaType, string> = {
+const SCHEMA_TYPE: Record<MediaKind, string> = {
 	MOVIE: "Movie",
 	SHORT: "Movie",
 	TVSHOW: "TVSeries",

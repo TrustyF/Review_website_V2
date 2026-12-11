@@ -1,8 +1,8 @@
-import type { MediaType } from "@prisma/client";
+import type { MediaKind } from "@/lib/media-kind";
 
 // Fixed slot order for the media-type breakdown's categorical palette —
 // color always follows this order, never the data's own rank.
-export const MEDIA_TYPE_ORDER: MediaType[] = [
+export const MEDIA_TYPE_ORDER: MediaKind[] = [
 	"MOVIE",
 	"SHORT",
 	"TVSHOW",
@@ -12,10 +12,10 @@ export const MEDIA_TYPE_ORDER: MediaType[] = [
 	"BOOK",
 ];
 
-// Maps each MediaType to its key in dict.nav.search.typeLabels — shared by
+// Maps each MediaKind to its key in dict.nav.search.typeLabels — shared by
 // the media-type breakdown chart and the stats page's own type filter.
 export const MEDIA_TYPE_LABEL_KEY: Record<
-	MediaType,
+	MediaKind,
 	"movie" | "short" | "tvShow" | "manga" | "comic" | "game" | "book"
 > = {
 	MOVIE: "movie",
@@ -103,7 +103,7 @@ export type StatsData = {
 	// is always unscoped, so the selector never changes shape as the user switches.
 	year: number | null;
 	years: number[];
-	type: MediaType | null;
+	type: MediaKind | null;
 	totals: {
 		titles: number;
 		longestStreakDays: number;
@@ -111,7 +111,7 @@ export type StatsData = {
 		avgRating: number | null;
 		movieMinutesWatched: number;
 	};
-	byType: { type: MediaType; count: number; avgRating: number | null }[];
+	byType: { type: MediaKind; count: number; avgRating: number | null }[];
 	topGenres: GenreStat[];
 	topCountries: CountryStat[];
 	worldMap: CountryStat[];
@@ -125,7 +125,7 @@ export type StatsData = {
 	// One type (the picked one, or movies for "All"), and only titles with both
 	// my rating and a public one.
 	vsPublic: {
-		type: MediaType;
+		type: MediaKind;
 		byDecade: ComparisonBin[];
 		// Full history like reviewsByYear, ignores the year scope.
 		byReviewYear: ComparisonBin[];

@@ -86,8 +86,8 @@ model Media {
 }
 
 enum MediaType {
+  // Shorts are MOVIE rows with Movie.format SHORT; see src/lib/media-kind.ts.
   MOVIE
-  SHORT
   TVSHOW
   MANGA
   COMIC
@@ -95,9 +95,10 @@ enum MediaType {
   BOOK
 }
 
-// What kind of film a Movie row is, beyond MediaType; Hidden gems treats these differently.
+// What kind of film a Movie row is; exactly one. SHORT gets its own catalog page.
 enum MovieFormat {
   FILM
+  SHORT
   DOCUMENTARY
   // A filmed stage show or concert, e.g. a recorded musical.
   STAGE

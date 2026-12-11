@@ -1,4 +1,5 @@
-import { EnrichmentStatus, MediaType, Prisma } from "@prisma/client";
+import { EnrichmentStatus, Prisma } from "@prisma/client";
+import { type MediaKind, mediaKindWhere } from "@/lib/media-kind";
 import { db, dbPublic } from "@/server/db/client";
 
 export const SIMILAR_COUNT = 12;
@@ -127,7 +128,7 @@ function weightedKeys(credits: CreditKeyRow[]): Map<string, number> {
 
 // Rarity weights from how many same-type titles share each genre, or the source's keywords/people/language/country.
 async function loadRarity(
-	type: MediaType,
+	type: MediaKind,
 	keywordIds: number[],
 	personIds: number[],
 	companyIds: number[],
@@ -135,7 +136,7 @@ async function loadRarity(
 	countryId: number | null,
 ) {
 	const ofType: Prisma.MediaWhereInput = {
-		type,
+		...mediaKindWhere(type),
 		isDeleted: false,
 		enrichmentStatus: EnrichmentStatus.DONE,
 	};
@@ -208,7 +209,8 @@ async function loadRarity(
 export type SimilarSource = {
 	// Catalog id to leave out of the results; null when the title isn't in the catalog.
 	mediaId: number | null;
-	type: MediaType;
+	// A kind, so a short is compared with other shorts only.
+	type: MediaKind;
 	isAdult: boolean;
 	// null when unknown, which leaves difficulty out of the ranking.
 	difficulty: number | null;
@@ -258,7 +260,7 @@ export async function rankSimilar(
 		dbPublic.media.findMany({
 			where: {
 				...(source.mediaId != null && { id: { not: source.mediaId } }),
-				type: source.type,
+				...mediaKindWhere(source.type),
 				enrichmentStatus: EnrichmentStatus.DONE,
 				...(source.isAdult ? {} : { isAdult: false }),
 				review: { rating: { gte: MIN_RATING } },

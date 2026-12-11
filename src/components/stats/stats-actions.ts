@@ -1,6 +1,17 @@
 "use server";
 import { db } from "@/server/db/client";
-import { MediaStatus, MediaType, type Prisma } from "@prisma/client";
+import {
+	MediaStatus,
+	MediaType,
+	type MovieFormat,
+	type Prisma,
+} from "@prisma/client";
+import {
+	type MediaKind,
+	isMediaKind,
+	mediaKindOf,
+	mediaKindWhere,
+} from "@/lib/media-kind";
 import { WORLD_MAP_COUNTRIES } from "@/components/stats/world-map/world-map-paths.generated";
 import { toPersonPhotoSrc } from "@/server/resolvers/asset-paths";
 import { buildTimeline } from "@/components/stats/stats-timeline";
@@ -56,17 +67,25 @@ function reviewYearRange(
 	};
 }
 
-// "All" (type: null) matches today's catalog-wide filter; a specific type
-// narrows every query down to just that MediaType.
-function mediaFilterWithType(type: MediaType | null): Prisma.MediaWhereInput {
-	return type ? { ...MEDIA_FILTER, type } : MEDIA_FILTER;
+// "All" (type: null) matches today's catalog-wide filter; a specific kind
+// narrows every query down to it. AND, so callers can still add their own NOT.
+function mediaFilterWithType(type: MediaKind | null): Prisma.MediaWhereInput {
+	return type ? { AND: [MEDIA_FILTER, mediaKindWhere(type)] } : MEDIA_FILTER;
+}
+
+// Shorts are MOVIE rows, so comparing kinds needs the movie's format too.
+function kindOfMedia(media: {
+	type: MediaType;
+	movie?: { format: MovieFormat | null } | null;
+}): MediaKind {
+	return mediaKindOf(media.type, media.movie?.format);
 }
 
 // Combines both scopes — "All"/"All" matches today's catalog-wide behavior;
 // a specific year narrows to media actually reviewed/watched that year.
 function reviewedMediaFilter(
 	year: number | null,
-	type: MediaType | null,
+	type: MediaKind | null,
 ): Prisma.MediaWhereInput {
 	const range = reviewYearRange(year);
 	const base = mediaFilterWithType(type);
@@ -158,8 +177,10 @@ function compareBins(
 
 export async function getStats(
 	year: number | null = null,
-	type: MediaType | null = null,
+	type: MediaKind | null = null,
 ): Promise<StatsData> {
+	if (type !== null && !isMediaKind(type))
+		throw new Error("Unknown media type");
 	const range = reviewYearRange(year);
 	const mediaFilter = reviewedMediaFilter(year, type);
 	// The vs-public charts compare one type at a time; "All" shows movies.
@@ -203,7 +224,11 @@ export async function getStats(
 		}),
 		db.media.findMany({
 			where: mediaFilter,
-			select: { type: true, review: { select: { rating: true } } },
+			select: {
+				type: true,
+				movie: { select: { format: true } },
+				review: { select: { rating: true } },
+			},
 		}),
 		db.media.findMany({
 			where: { ...mediaFilter, countryId: { not: null } },
@@ -236,7 +261,9 @@ export async function getStats(
 						titleFr: true,
 						publicRating: true,
 						releaseDate: true,
-						movie: { select: { runtime: true, popularity: true } },
+						movie: {
+							select: { runtime: true, popularity: true, format: true },
+						},
 						tvShow: { select: { popularity: true } },
 					},
 				},
@@ -255,6 +282,7 @@ export async function getStats(
 						title: true,
 						titleFr: true,
 						type: true,
+						movie: { select: { format: true } },
 						publicRating: true,
 						releaseDate: true,
 						mediaGenres: { select: { genreId: true } },
@@ -267,8 +295,7 @@ export async function getStats(
 			where: {
 				rating: { not: null },
 				media: {
-					...MEDIA_FILTER,
-					type: vsType,
+					AND: [MEDIA_FILTER, mediaKindWhere(vsType)],
 					publicRating: { gt: 0 },
 				},
 			},
@@ -310,11 +337,12 @@ export async function getStats(
 	]);
 
 	const typeStats = new Map<
-		MediaType,
+		MediaKind,
 		{ count: number; ratingSum: number; ratingCount: number }
 	>();
 	for (const m of typeMediaRows) {
-		const stat = typeStats.get(m.type) ?? {
+		const kind = kindOfMedia(m);
+		const stat = typeStats.get(kind) ?? {
 			count: 0,
 			ratingSum: 0,
 			ratingCount: 0,
@@ -324,7 +352,7 @@ export async function getStats(
 			stat.ratingSum += m.review.rating;
 			stat.ratingCount++;
 		}
-		typeStats.set(m.type, stat);
+		typeStats.set(kind, stat);
 	}
 	const byType = MEDIA_TYPE_ORDER.map((t) => {
 		const stat = typeStats.get(t);
@@ -417,7 +445,7 @@ export async function getStats(
 	let unrated = 0;
 	// Same one-type rule as the vs-public charts.
 	for (const { rating, media } of reviewRatings) {
-		if (media.type !== vsType) continue;
+		if (kindOfMedia(media) !== vsType) continue;
 		const publicRating = media.publicRating;
 		if (isRealPublicRating(publicRating)) {
 			const tier = ratingTier(publicRating);
@@ -564,7 +592,7 @@ export async function getStats(
 	);
 	// my/pub are on my scale from here on; rawMy/rawPub keep the raw values.
 	const paired = reviewRatings.flatMap(({ rating, media }) =>
-		media.type === vsType &&
+		kindOfMedia(media) === vsType &&
 		rating != null &&
 		isRealPublicRating(media.publicRating)
 			? [
@@ -618,7 +646,7 @@ export async function getStats(
 		),
 		byReviewYear: compareBins(
 			allReviewDates.flatMap(({ createDate, rating, media }) =>
-				media.type === vsType &&
+				kindOfMedia(media) === vsType &&
 				rating != null &&
 				isRealPublicRating(media.publicRating)
 					? [

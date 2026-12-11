@@ -1,3 +1,4 @@
+import type { MediaKind } from "@/lib/media-kind";
 import { MediaType } from "@prisma/client";
 import { MediaCardRecord } from "@/components/media/types";
 
@@ -103,9 +104,9 @@ export function collectGenres(media: MediaCardRecord[]): string[] {
 export type FilterField = "genre" | "rating" | "runtime" | "difficulty";
 
 // The one place that says which filter dimensions apply to which media type; extend this, not scattered per-type ifs.
-const FILTERABLE_FIELDS_BY_TYPE: Record<MediaType, ReadonlySet<FilterField>> = {
+const FILTERABLE_FIELDS_BY_TYPE: Record<MediaKind, ReadonlySet<FilterField>> = {
 	[MediaType.MOVIE]: new Set(["genre", "rating", "runtime", "difficulty"]),
-	[MediaType.SHORT]: new Set(["genre", "rating", "runtime", "difficulty"]),
+	SHORT: new Set(["genre", "rating", "runtime", "difficulty"]),
 	[MediaType.TVSHOW]: new Set(["genre", "rating", "difficulty"]),
 	[MediaType.MANGA]: new Set(["genre", "rating", "difficulty"]),
 	[MediaType.COMIC]: new Set(["genre", "rating", "difficulty"]),

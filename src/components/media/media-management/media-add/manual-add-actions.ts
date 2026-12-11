@@ -1,6 +1,7 @@
 "use server";
 import { db } from "@/server/db/client";
 import { EnrichmentStatus, MediaType, Prisma } from "@prisma/client";
+import { type MediaKind, isMediaKind, mediaTypeOf } from "@/lib/media-kind";
 import { requireAdmin } from "@/lib/auth/require-admin";
 import { invalidateSearchIndex } from "@/server/lib/search-index-version";
 import { revalidateMediaPaths } from "@/server/cache/revalidate-media";
@@ -13,12 +14,13 @@ type SubTableFields = Pick<
 	"movie" | "tvShow" | "manga" | "comic" | "game" | "book"
 >;
 
-// Unlike ADDABLE_TYPES, this covers SHORT too, since a manual entry has no provider to search.
-function subTableFor(type: MediaType): SubTableFields {
-	switch (type) {
+// Unlike ADDABLE_TYPES, this covers shorts too, since a manual entry has no provider to search.
+function subTableFor(kind: MediaKind): SubTableFields {
+	switch (kind) {
+		case "SHORT":
+			return { movie: { create: { format: "SHORT" } } };
 		case MediaType.MOVIE:
-		case MediaType.SHORT:
-			return { movie: { create: {} } };
+			return { movie: { create: { format: "FILM" } } };
 		case MediaType.TVSHOW:
 			return { tvShow: { create: {} } };
 		case MediaType.MANGA:
@@ -33,7 +35,7 @@ function subTableFor(type: MediaType): SubTableFields {
 }
 
 export async function createManualMedia(input: {
-	type: MediaType;
+	type: MediaKind;
 	title: string;
 	overview: string | null;
 	releaseDate: string | null;
@@ -41,6 +43,7 @@ export async function createManualMedia(input: {
 }): Promise<number> {
 	await requireAdmin();
 	if (!input.title.trim()) throw new Error("Title is required");
+	if (!isMediaKind(input.type)) throw new Error("Unknown media type");
 
 	// A pasted cropped/ URL expires (24h sweep), so store its durable copy instead.
 	const posterUrl = input.posterUrl?.trim() || null;
@@ -52,7 +55,7 @@ export async function createManualMedia(input: {
 	const media = await db.media.create({
 		data: {
 			title: input.title.trim(),
-			type: input.type,
+			type: mediaTypeOf(input.type),
 			overview: input.overview?.trim() || null,
 			releaseDate: input.releaseDate ? new Date(input.releaseDate) : null,
 			posterPath,

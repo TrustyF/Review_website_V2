@@ -1,4 +1,5 @@
-import { EnrichmentStatus, MediaType } from "@prisma/client";
+import { EnrichmentStatus } from "@prisma/client";
+import { mediaKindWhere } from "@/lib/media-kind";
 import { dbPublic } from "@/server/db/client";
 import { toMediaCardRecord, toMediaRecord } from "@/components/media/types";
 import {
@@ -12,7 +13,7 @@ import {
 export async function loadExploreMovies(): Promise<ExploreMovie[]> {
 	const raw = await dbPublic.media.findMany({
 		where: {
-			type: MediaType.MOVIE,
+			...mediaKindWhere("MOVIE"),
 			enrichmentStatus: EnrichmentStatus.DONE,
 			isAdult: false,
 			review: { rating: { gte: EXPLORE_MIN_RATING } },

@@ -7,7 +7,8 @@ import { MediaType } from "@prisma/client";
 
 const mediaTypeMap: Record<string, MediaType> = {
 	movie: MediaType.MOVIE,
-	short: MediaType.SHORT,
+	// Shorts are now MOVIE + Movie.format SHORT; this historical import predates that.
+	short: MediaType.MOVIE,
 	tv: MediaType.TVSHOW,
 	manga: MediaType.MANGA,
 	comic: MediaType.COMIC,
@@ -66,7 +67,11 @@ async function main() {
 		createDate: Date;
 		updateDate: Date;
 		externalId: string | null;
-		review: { rating: number; difficulty: number | null; createDate: Date } | null;
+		review: {
+			rating: number;
+			difficulty: number | null;
+			createDate: Date;
+		} | null;
 	};
 	const transformed: TransformedItem[] = [];
 
@@ -127,7 +132,8 @@ async function main() {
 		[MediaType.GAME]: "game",
 		[MediaType.COMIC]: "comic",
 	} as const;
-	type ChildTable = (typeof CHILD_TABLE_BY_TYPE)[keyof typeof CHILD_TABLE_BY_TYPE];
+	type ChildTable =
+		(typeof CHILD_TABLE_BY_TYPE)[keyof typeof CHILD_TABLE_BY_TYPE];
 
 	// Single transaction keeps media + child rows together; sequential, not Promise.all
 	const created = await db.$transaction(async (tx) => {

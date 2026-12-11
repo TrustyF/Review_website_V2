@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { MediaTypeListPage } from "@/components/media/media-pages/media-type-list-page/media-type-list-page";
-import { MediaType } from "@prisma/client";
 import { getDictionary } from "@/lib/i18n/get-dictionary";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -17,7 +16,7 @@ export default async function ShortsPage() {
 	return (
 		<MediaTypeListPage
 			title={dict.nav.shorts}
-			type={MediaType.SHORT}
+			type="SHORT"
 			include={{ movie: true }}
 			switcher={[
 				{ href: "/movies", label: dict.nav.movies },

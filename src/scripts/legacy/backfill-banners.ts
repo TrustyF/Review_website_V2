@@ -10,7 +10,6 @@ import { updateGameFromIgdb } from "@/server/igdb/ingest/game";
 // One-time backfill for pre-backdrop rows; MANGA/COMIC skipped.
 type BannerType =
 	| typeof MediaType.MOVIE
-	| typeof MediaType.SHORT
 	| typeof MediaType.TVSHOW
 	| typeof MediaType.GAME;
 
@@ -24,7 +23,7 @@ async function backfillType(type: BannerType) {
 	for (const row of rows) {
 		if (!row.externalId) continue;
 		try {
-			if (type === MediaType.MOVIE || type === MediaType.SHORT) {
+			if (type === MediaType.MOVIE) {
 				const data = await fetchTmdbById(row.externalId, type);
 				await updateMovieFromTmdb(data);
 			} else if (type === MediaType.TVSHOW) {
@@ -51,7 +50,6 @@ async function main() {
 	// Each type talks to its own independently rate-limited API — run concurrently.
 	await Promise.all([
 		backfillType(MediaType.MOVIE),
-		backfillType(MediaType.SHORT),
 		backfillType(MediaType.TVSHOW),
 		backfillType(MediaType.GAME),
 	]);

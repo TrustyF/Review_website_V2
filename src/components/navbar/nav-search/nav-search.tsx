@@ -1,4 +1,5 @@
 "use client";
+import type { MediaKind } from "@/lib/media-kind";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
@@ -29,9 +30,9 @@ type DropdownPosition = { top: number; right: number };
 // iconSize: the mobile bar bumps it to match its hamburger.
 export function NavSearch({ iconSize = 18 }: { iconSize?: number }) {
 	const dict = useDictionary();
-	const typeLabels: Record<MediaType, string> = {
+	const typeLabels: Record<MediaKind, string> = {
 		[MediaType.MOVIE]: dict.nav.search.typeLabels.movie,
-		[MediaType.SHORT]: dict.nav.search.typeLabels.short,
+		SHORT: dict.nav.search.typeLabels.short,
 		[MediaType.TVSHOW]: dict.nav.search.typeLabels.tvShow,
 		[MediaType.MANGA]: dict.nav.search.typeLabels.manga,
 		[MediaType.COMIC]: dict.nav.search.typeLabels.comic,

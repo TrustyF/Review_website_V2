@@ -9,7 +9,7 @@ async function main() {
 		where: {
 			personId: { not: null },
 			role: {
-				origin: { in: [MediaType.MOVIE, MediaType.SHORT, MediaType.TVSHOW] },
+				origin: { in: [MediaType.MOVIE, MediaType.TVSHOW] },
 				name: { not: "Actor" },
 				NOT: { name: { in: [...NOTABLE_CREW_JOBS] } },
 			},

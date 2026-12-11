@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import Image from "next/image";
 import { Link } from "@/components/ui/link";
 import { MediaType } from "@prisma/client";
+import { type MediaKind, MEDIA_KINDS } from "@/lib/media-kind";
 import {
 	addMediaToLibrary,
 	searchMediaSources,
@@ -17,10 +18,10 @@ import {
 } from "@/components/media/media-management/media-add/addable-types";
 import styles from "./add-media.module.sass";
 
-// Covers every MediaType, not just AddableType, since manual entry needs no provider (e.g. SHORT).
-const TYPE_LABELS: Record<MediaType, string> = {
+// Covers every kind, not just AddableType, since manual entry needs no provider (e.g. SHORT).
+const TYPE_LABELS: Record<MediaKind, string> = {
 	[MediaType.MOVIE]: "Movie",
-	[MediaType.SHORT]: "Short",
+	SHORT: "Short",
 	[MediaType.TVSHOW]: "TV Show",
 	[MediaType.MANGA]: "Manga",
 	[MediaType.COMIC]: "Comic",
@@ -28,7 +29,7 @@ const TYPE_LABELS: Record<MediaType, string> = {
 	[MediaType.BOOK]: "Book",
 };
 
-const ALL_MEDIA_TYPES = Object.values(MediaType);
+const ALL_MEDIA_TYPES = MEDIA_KINDS;
 
 type Mode = "search" | "manual";
 
@@ -47,7 +48,7 @@ export default function AddMediaPage() {
 	const [addError, setAddError] = useState<string | null>(null);
 
 	// Manual entry, for media no provider has (or has wrong).
-	const [manualType, setManualType] = useState<MediaType>(MediaType.MOVIE);
+	const [manualType, setManualType] = useState<MediaKind>(MediaType.MOVIE);
 	const [manualTitle, setManualTitle] = useState("");
 	const [manualOverview, setManualOverview] = useState("");
 	const [manualReleaseDate, setManualReleaseDate] = useState("");
@@ -146,7 +147,7 @@ export default function AddMediaPage() {
 						<select
 							className={styles.manual_select}
 							value={manualType}
-							onChange={(e) => setManualType(e.target.value as MediaType)}>
+							onChange={(e) => setManualType(e.target.value as MediaKind)}>
 							{ALL_MEDIA_TYPES.map((t) => (
 								<option key={t} value={t}>
 									{TYPE_LABELS[t]}

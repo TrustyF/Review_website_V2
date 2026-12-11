@@ -5,7 +5,7 @@ import { MediaType } from "@prisma/client";
 
 // One-time backfill for video_link (movie/tv only, not "youtube" type).
 const CANDIDATE_TYPES: Record<string, MediaType[]> = {
-	movie: [MediaType.MOVIE, MediaType.SHORT],
+	movie: [MediaType.MOVIE],
 	tv: [MediaType.TVSHOW],
 };
 

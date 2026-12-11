@@ -1,3 +1,4 @@
+import { mediaKindWhere } from "@/lib/media-kind";
 import { EnrichmentStatus, Prisma } from "@prisma/client";
 import { dbPublic } from "@/server/db/client";
 import { toPosterSrc } from "@/server/resolvers/asset-paths";
@@ -14,7 +15,7 @@ const STACK_SIZE = 4;
 // Rated well enough and has a poster to stack.
 function whereFor(type: FinderType): Prisma.MediaWhereInput {
 	return {
-		type,
+		...mediaKindWhere(type),
 		enrichmentStatus: EnrichmentStatus.DONE,
 		isAdult: false,
 		posterPath: { not: null },

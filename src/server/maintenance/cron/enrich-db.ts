@@ -39,7 +39,6 @@ const SOURCE_HEALTH_CHECKS: Record<string, () => Promise<boolean>> = {
 
 const MEDIA_TYPE_SOURCE: Partial<Record<MediaType, string>> = {
 	[MediaType.MOVIE]: "tmdb",
-	[MediaType.SHORT]: "tmdb",
 	[MediaType.TVSHOW]: "tmdb",
 	[MediaType.MANGA]: "mangadex",
 	[MediaType.GAME]: "igdb",
@@ -82,7 +81,7 @@ async function enrichOne(media: Media) {
 	if (!media.externalId) return;
 	const externalId = media.externalId;
 
-	if (media.type === MediaType.MOVIE || media.type === MediaType.SHORT) {
+	if (media.type === MediaType.MOVIE) {
 		const data = await fetchTmdbById(externalId, media.type);
 		await updateMovieFromTmdb(data);
 	} else if (media.type === MediaType.TVSHOW) {
@@ -156,7 +155,6 @@ const dbSemaphore = createSemaphore(GLOBAL_DB_CONCURRENCY);
 // Bounds in-flight per type; real rate limiting in source clients.
 const QUEUE_CONCURRENCY: Record<MediaType, number> = {
 	[MediaType.MOVIE]: GLOBAL_DB_CONCURRENCY,
-	[MediaType.SHORT]: GLOBAL_DB_CONCURRENCY,
 	[MediaType.TVSHOW]: GLOBAL_DB_CONCURRENCY,
 	[MediaType.MANGA]: GLOBAL_DB_CONCURRENCY,
 	[MediaType.GAME]: GLOBAL_DB_CONCURRENCY,

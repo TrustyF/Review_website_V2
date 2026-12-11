@@ -190,11 +190,11 @@ export function toMediaRecord(raw: RawMediaRecord): MediaRecord {
 	const genres = (mediaGenres ?? []).map((mg) => mg.genre.name);
 	switch (raw.type) {
 		case "MOVIE":
-		case "SHORT":
 			if (!raw.movie) break;
 			return {
 				...base,
-				type: raw.type,
+				// Shorts are stored as MOVIE; records carry the kind so the UI can keep treating them apart.
+				type: raw.movie.format === "SHORT" ? "SHORT" : "MOVIE",
 				movie: raw.movie,
 				posterSrc,
 				bannerSrc,

@@ -1,4 +1,4 @@
-import type { MediaType } from "@prisma/client";
+import type { MediaKind } from "@/lib/media-kind";
 import {
 	BROAD_GENRES,
 	type StatsData,
@@ -19,7 +19,7 @@ export type TimelineRow = {
 		id: number;
 		title: string;
 		titleFr: string | null;
-		type: MediaType;
+		type: MediaKind;
 		releaseDate: Date | null;
 		mediaGenres: { genreId: number }[];
 	};

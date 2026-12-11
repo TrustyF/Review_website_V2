@@ -1,6 +1,6 @@
+import type { MediaKind } from "@/lib/media-kind";
 import { CSSProperties } from "react";
 import { MediaCardRecord } from "@/components/media/types";
-import { MediaType } from "@prisma/client";
 import {
 	ImageOptionsPage,
 	ImagePicker,
@@ -13,7 +13,7 @@ type Props = {
 	draft: MediaCardRecord;
 	fetchOptions: (
 		externalId: string,
-		type: MediaType,
+		type: MediaKind,
 		offset: number,
 		limit: number,
 	) => Promise<ImageOptionsPage>;

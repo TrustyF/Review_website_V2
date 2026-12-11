@@ -1,7 +1,7 @@
 "use client";
+import type { MediaKind } from "@/lib/media-kind";
 import styles from "./image-picker.module.sass";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { MediaType } from "@prisma/client";
 
 export type PickableImage = {
 	filePath: string;
@@ -16,7 +16,7 @@ export type ImageOptionsPage = { images: PickableImage[]; hasMore: boolean };
 // Only what this component reads (MediaCardRecord or bare search result satisfy this).
 type ImagePickerSource = {
 	id: number;
-	type: MediaType;
+	type: MediaKind;
 	externalId: string | null;
 };
 
@@ -25,7 +25,7 @@ type Props = {
 	// Only difference from posters; server fetches one page, never full candidate list
 	fetchOptions: (
 		externalId: string,
-		type: MediaType,
+		type: MediaKind,
 		offset: number,
 		limit: number,
 	) => Promise<ImageOptionsPage>;

@@ -39,7 +39,6 @@ function ConvertTypeToString(type: MediaType): string {
 	const TMDB_TYPE_MAP: Partial<Record<MediaType, string>> = {
 		TVSHOW: "tv",
 		MOVIE: "movie",
-		SHORT: "movie",
 	};
 	const segment = TMDB_TYPE_MAP[type];
 	if (!segment) throw new Error(`No TMDB endpoint for media type ${type}`);

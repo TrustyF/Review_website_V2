@@ -1,6 +1,6 @@
 "use client";
+import type { MediaKind } from "@/lib/media-kind";
 import { Eye } from "lucide-react";
-import { MediaType } from "@prisma/client";
 import { useWatched } from "@/components/watched/watched-context";
 import { Clickable } from "@/components/ui/clickable";
 import { Tip } from "@/components/tips/tip/tip";
@@ -13,7 +13,7 @@ import styles from "./watched-button.module.sass";
 
 type Props = {
 	mediaId: number;
-	type: MediaType;
+	type: MediaKind;
 	initialIsWatched: boolean;
 	className?: string | undefined;
 };

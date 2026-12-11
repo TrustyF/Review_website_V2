@@ -1,6 +1,6 @@
 "use client";
 import { useState, useTransition } from "react";
-import type { MediaType } from "@prisma/client";
+import type { MediaKind } from "@/lib/media-kind";
 import { getStats } from "@/components/stats/stats-actions";
 import { StatTiles } from "@/components/stats/stat-tiles/stat-tiles";
 import { StatsPageContent } from "@/components/stats/stats-page-content";
@@ -24,7 +24,7 @@ export function StatsPageClient({ initialStats }: Props) {
 	// Descending — most recent year first, "All" always leads.
 	const years = [...stats.years].sort((a, b) => b - a);
 
-	function selectScope(year: number | null, type: MediaType | null) {
+	function selectScope(year: number | null, type: MediaKind | null) {
 		if (year === stats.year && type === stats.type) return;
 		startTransition(async () => {
 			setStats(await getStats(year, type));

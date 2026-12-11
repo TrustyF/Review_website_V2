@@ -1,3 +1,4 @@
+import { mediaKindWhere } from "@/lib/media-kind";
 import { unstable_cache } from "next/cache";
 import {
 	EnrichmentStatus,
@@ -29,11 +30,7 @@ const MIN_GENRE_TITLES = 12;
 const MIN_DECADE_TITLES = 12;
 const DAY_SECONDS = 24 * 60 * 60;
 
-const SCREEN_TYPES: MediaType[] = [
-	MediaType.MOVIE,
-	MediaType.TVSHOW,
-	MediaType.SHORT,
-];
+const SCREEN_TYPES: MediaType[] = [MediaType.MOVIE, MediaType.TVSHOW];
 
 const BASE: Prisma.MediaWhereInput = {
 	type: { in: SCREEN_TYPES },
@@ -62,7 +59,13 @@ function gemsWhere(): Prisma.MediaWhereInput {
 				// Unknown revenue counts as small: it's mostly obscure films TMDB has no figure for.
 				{ OR: [{ revenue: null }, { revenue: { lt: GEM_MAX_REVENUE } }] },
 				// A recorded show is known through the show itself. Null (unclassified) counts as a film.
-				{ OR: [{ format: null }, { format: { not: MovieFormat.STAGE } }] },
+				// Shorts stay out too, as when they were their own type.
+				{
+					OR: [
+						{ format: null },
+						{ format: { notIn: [MovieFormat.STAGE, MovieFormat.SHORT] } },
+					],
+				},
 			],
 		},
 	};
@@ -102,7 +105,11 @@ async function queryPool(): Promise<Lens[]> {
 			},
 		}),
 		db.media.findMany({
-			where: { ...GOOD, type: MediaType.MOVIE, releaseDate: { not: null } },
+			where: {
+				...GOOD,
+				...mediaKindWhere("MOVIE"),
+				releaseDate: { not: null },
+			},
 			select: { releaseDate: true },
 		}),
 	]);
@@ -187,7 +194,7 @@ async function idsFor(lens: Lens, exclude: Set<number>): Promise<number[]> {
 			const rows = await dbPublic.media.findMany({
 				where: {
 					...GOOD,
-					type: MediaType.MOVIE,
+					...mediaKindWhere("MOVIE"),
 					releaseDate: decadeRange(lens.decade),
 				},
 				select,

@@ -1,5 +1,5 @@
 "use client";
-import { MediaType } from "@prisma/client";
+import type { MediaKind } from "@/lib/media-kind";
 import type { PublicReview } from "@/components/media/types";
 import { StarIcon } from "@/components/media/icons/star-icon";
 import { watchedOnLabel } from "@/components/media/media-verb-labels";
@@ -15,7 +15,7 @@ type Props = {
 	review: PublicReview | null | undefined;
 	// Not a Review column — derived from the "watched" MediaChangeLog milestone, the single source of truth for this date.
 	watchedDate?: Date | null | undefined;
-	type: MediaType;
+	type: MediaKind;
 };
 
 // Extra classes a caller can add on top of each piece's own default styling —

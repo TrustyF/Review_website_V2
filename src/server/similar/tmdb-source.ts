@@ -26,7 +26,7 @@ export async function tmdbMovieSource(
 			db.media.findFirst({
 				where: {
 					externalId: String(movie.id),
-					type: { in: [MediaType.MOVIE, MediaType.SHORT] },
+					type: MediaType.MOVIE,
 				},
 				select: { id: true, review: { select: { difficulty: true } } },
 			}),

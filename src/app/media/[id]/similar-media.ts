@@ -1,3 +1,4 @@
+import { mediaKindOf } from "@/lib/media-kind";
 import { cache } from "react";
 import { unstable_cache } from "next/cache";
 import { db, dbPublic } from "@/server/db/client";
@@ -24,7 +25,9 @@ async function querySimilarIds(mediaId: number): Promise<ScoredId[]> {
 			review: { select: { difficulty: true } },
 			countryId: true,
 			releaseDate: true,
-			movie: { select: { collectionId: true, originalLanguage: true } },
+			movie: {
+				select: { collectionId: true, originalLanguage: true, format: true },
+			},
 			tvShow: { select: { originalLanguage: true } },
 			mediaGenres: { select: { genreId: true } },
 			mediaKeywords: { select: { keywordId: true } },
@@ -41,7 +44,7 @@ async function querySimilarIds(mediaId: number): Promise<ScoredId[]> {
 	if (!source) return [];
 	return rankSimilar({
 		mediaId,
-		type: source.type,
+		type: mediaKindOf(source.type, source.movie?.format),
 		isAdult: source.isAdult,
 		difficulty: source.review?.difficulty ?? 0,
 		countryId: source.countryId,

@@ -8,7 +8,6 @@ import { fetchComicVineById } from "@/server/comicvine/client";
 function localSourceUrl(type: MediaType, externalId: string): string | null {
 	switch (type) {
 		case MediaType.MOVIE:
-		case MediaType.SHORT:
 			return `https://www.themoviedb.org/movie/${externalId}`;
 		case MediaType.TVSHOW:
 			return `https://www.themoviedb.org/tv/${externalId}`;
@@ -23,12 +22,7 @@ async function backfillLocal() {
 	const rows = await db.media.findMany({
 		where: {
 			type: {
-				in: [
-					MediaType.MOVIE,
-					MediaType.SHORT,
-					MediaType.TVSHOW,
-					MediaType.MANGA,
-				],
+				in: [MediaType.MOVIE, MediaType.TVSHOW, MediaType.MANGA],
 			},
 			sourceUrl: null,
 			externalId: { not: null },
@@ -77,7 +71,11 @@ async function backfillGames() {
 
 async function backfillComics() {
 	const rows = await db.media.findMany({
-		where: { type: MediaType.COMIC, sourceUrl: null, externalId: { not: null } },
+		where: {
+			type: MediaType.COMIC,
+			sourceUrl: null,
+			externalId: { not: null },
+		},
 		select: { id: true, title: true, externalId: true },
 	});
 

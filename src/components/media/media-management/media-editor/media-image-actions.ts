@@ -1,4 +1,5 @@
 "use server";
+import { type MediaKind, mediaTypeOf } from "@/lib/media-kind";
 import { db } from "@/server/db/client";
 import { revalidatePath, updateTag } from "next/cache";
 import { mediaCacheTag } from "@/server/cache/media-cache-tag";
@@ -45,12 +46,13 @@ function paginate<T>(items: T[], offset: number, limit: number): Page<T> {
 
 export async function getAlternativePosters(
 	externalId: string,
-	type: MediaType,
+	kind: MediaKind,
 	offset = 0,
 	limit = 20,
 ): Promise<Page<PickableImage>> {
 	await requireAdmin();
 	recordInvocation("action:getAlternativePosters");
+	const type = mediaTypeOf(kind);
 
 	if (type === MediaType.MANGA) {
 		const covers = await fetchMangaDexCovers(externalId);
@@ -173,12 +175,13 @@ export async function updateMediaPoster(
 // so MANGA/COMIC return no options and ImagePicker renders an empty grid.
 export async function getAlternativeBanners(
 	externalId: string,
-	type: MediaType,
+	kind: MediaKind,
 	offset = 0,
 	limit = 20,
 ): Promise<Page<PickableImage>> {
 	await requireAdmin();
 	recordInvocation("action:getAlternativeBanners");
+	const type = mediaTypeOf(kind);
 
 	if (type === MediaType.MANGA || type === MediaType.COMIC) {
 		return { images: [], hasMore: false };

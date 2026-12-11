@@ -1,3 +1,4 @@
+import type { MediaKind } from "@/lib/media-kind";
 import { Link } from "@/components/ui/link";
 import { MediaType } from "@prisma/client";
 import { toPersonPhotoSrc } from "@/server/resolvers/poster-resolver";
@@ -44,9 +45,7 @@ function CreditNames({
 		<span className={flex ? styles.credit_names_flex : styles.credit_names}>
 			{entries.map((entry, i) => (
 				<span key={entry.key}>
-					{!flex && i > 0 && (
-						<span className={styles.credit_separator}>,</span>
-					)}
+					{!flex && i > 0 && <span className={styles.credit_separator}>,</span>}
 					<Link href={entry.href} className={styles.credit_link}>
 						{entry.name}
 					</Link>
@@ -57,7 +56,7 @@ function CreditNames({
 }
 
 // Shared by MediaDirectorCredit and MediaCreditsDetails. Both need same grouped-by-role shape, just render different slices.
-async function groupCredits(mediaId: number, type: MediaType) {
+async function groupCredits(mediaId: number, type: MediaKind) {
 	const credits = await getMediaCredits(mediaId);
 
 	// Dedupe credits per role by id (not name); keep first.
@@ -158,7 +157,7 @@ export async function MediaDirectorCredit({
 	className,
 }: {
 	mediaId: number;
-	type: MediaType;
+	type: MediaKind;
 	// Lets the mobile header size this down from the shared default (media-detail.module.sass's .title_director).
 	className?: string | undefined;
 }) {
@@ -170,7 +169,8 @@ export async function MediaDirectorCredit({
 
 	return (
 		<span className={`${styles.title_director} ${className ?? ""}`}>
-			{dict.mediaDetail.byCreditPrefix} <CreditNames entries={directorEntries} />
+			{dict.mediaDetail.byCreditPrefix}{" "}
+			<CreditNames entries={directorEntries} />
 		</span>
 	);
 }
@@ -181,12 +181,11 @@ export async function MediaCreditsDetails({
 	type,
 }: {
 	mediaId: number;
-	type: MediaType;
+	type: MediaKind;
 }) {
-	const [{ studioEntries, actorEntries, otherRoles }, dict] = await Promise.all([
-		groupCredits(mediaId, type),
-		getDictionary(),
-	]);
+	const [{ studioEntries, actorEntries, otherRoles }, dict] = await Promise.all(
+		[groupCredits(mediaId, type), getDictionary()],
+	);
 
 	return (
 		<>

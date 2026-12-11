@@ -1,7 +1,7 @@
 "use client";
+import type { MediaKind } from "@/lib/media-kind";
 import { Eye } from "lucide-react";
 import { useSession } from "next-auth/react";
-import { MediaType } from "@prisma/client";
 import { useWatched } from "@/components/watched/watched-context";
 import { Clickable } from "@/components/ui/clickable";
 import { Tooltip } from "@/components/ui/tooltip";
@@ -14,7 +14,7 @@ import styles from "./media-hover-badge.module.sass";
 
 type Props = {
 	mediaId: number;
-	type: MediaType;
+	type: MediaKind;
 	className?: string | undefined;
 };
 

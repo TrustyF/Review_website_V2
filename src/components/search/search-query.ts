@@ -2,7 +2,8 @@
 // server actions dispatch one at a time and would queue up behind each other while typing.
 import Fuse from "fuse.js";
 import { db, dbPublic } from "@/server/db/client";
-import { EnrichmentStatus, MediaType } from "@prisma/client";
+import { EnrichmentStatus } from "@prisma/client";
+import { type MediaKind, mediaKindOf } from "@/lib/media-kind";
 // Import asset-paths (not poster-resolver) to avoid sharp binary.
 import { toPersonPhotoSrc, toPosterSrc } from "@/server/resolvers/asset-paths";
 import { hasPhotoEligibleRole } from "@/server/resolvers/person-photo-eligibility";
@@ -14,7 +15,7 @@ export type GlobalSearchResult =
 			kind: "media";
 			id: number;
 			title: string;
-			type: MediaType;
+			type: MediaKind;
 			posterSrc: string;
 			releaseDate: Date | null;
 	  }
@@ -68,7 +69,7 @@ type SearchableMedia = {
 	title: string;
 	titleFr: string | null;
 	alternateTitle: string | null;
-	type: MediaType;
+	type: MediaKind;
 	posterPath: string | null;
 	releaseDate: Date | null;
 	// TMDB popularity (movies/TV only; null for other types). Ranking tie-breaker.
@@ -156,7 +157,7 @@ async function fetchSearchEntriesFromDb(): Promise<SearchableEntry[]> {
 				type: true,
 				posterPath: true,
 				releaseDate: true,
-				movie: { select: { popularity: true } },
+				movie: { select: { popularity: true, format: true } },
 				tvShow: { select: { popularity: true } },
 			},
 			orderBy: { id: "asc" },
@@ -222,6 +223,7 @@ async function fetchSearchEntriesFromDb(): Promise<SearchableEntry[]> {
 		({ movie, tvShow, ...m }) => ({
 			kind: "media",
 			...m,
+			type: mediaKindOf(m.type, movie?.format),
 			popularity: movie?.popularity ?? tvShow?.popularity ?? null,
 			tierTexts: toTierTexts([m.title, m.titleFr, m.alternateTitle]),
 		}),

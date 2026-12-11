@@ -1,7 +1,7 @@
 "use client";
+import type { MediaKind } from "@/lib/media-kind";
 import { useEffect, useState } from "react";
 import { Clock, Eye, EyeOff, X } from "lucide-react";
-import { MediaType } from "@prisma/client";
 import { Clickable } from "@/components/ui/clickable";
 import { useWatched } from "@/components/watched/watched-context";
 import { useWatchlist } from "@/components/watchlist/watchlist-context";
@@ -15,7 +15,7 @@ import styles from "./media-selection.module.sass";
 
 type Props = {
 	// Currently visible (filtered) media, for "Select all" and the verb ("watched"/"read"/"played").
-	visibleMedia: { id: number; type: MediaType }[];
+	visibleMedia: { id: number; type: MediaKind }[];
 };
 
 // How long the post-action confirmation stays up.

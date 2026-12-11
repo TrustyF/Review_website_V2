@@ -53,9 +53,9 @@ function bookYearOf(publishedDate: string | null | undefined): number | null {
 
 type ProviderResult = Omit<MediaSearchResult, "library">;
 
-// Matches the ingest dedupe: a movie search also finds a title reclassified as SHORT.
+// Shorts are stored as MOVIE, so a movie search also finds titles marked as shorts.
 const LIBRARY_TYPES: Record<AddableType, MediaType[]> = {
-	[MediaType.MOVIE]: [MediaType.MOVIE, MediaType.SHORT],
+	[MediaType.MOVIE]: [MediaType.MOVIE],
 	[MediaType.TVSHOW]: [MediaType.TVSHOW],
 	[MediaType.MANGA]: [MediaType.MANGA],
 	[MediaType.COMIC]: [MediaType.COMIC],
