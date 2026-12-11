@@ -18,7 +18,9 @@ function earliestReleaseDate(game: IgdbGame): Date | null {
 		.map((rd) => rd.date)
 		.filter((d): d is number => d != null);
 	if (dates.length > 0) return new Date(Math.min(...dates) * 1000);
-	return game.first_release_date ? new Date(game.first_release_date * 1000) : null;
+	return game.first_release_date
+		? new Date(game.first_release_date * 1000)
+		: null;
 }
 
 // Fields other than status/publicRating only fill in if existing has no value; those two genuinely
@@ -30,22 +32,25 @@ function buildMediaFields(
 		overview: string | null;
 		releaseDate: Date | null;
 		posterPath: string | null;
+		publicRating: number | null;
 		bannerPath: string | null;
 	} | null,
 ) {
 	return {
 		title: existing?.title ?? game.name,
-		overview: existing?.overview ?? (game.summary ?? null),
+		overview: existing?.overview ?? game.summary ?? null,
 		releaseDate: existing?.releaseDate ?? earliestReleaseDate(game),
 		status:
 			game.status != null
 				? (STATUS_MAP[game.status] ?? MediaStatus.RELEASED)
 				: MediaStatus.RELEASED,
-		publicRating: game.total_rating != null ? game.total_rating / 10 : null,
-		posterPath: existing?.posterPath ?? (game.cover?.image_id ?? null),
+		publicRating:
+			game.total_rating != null
+				? game.total_rating / 10
+				: (existing?.publicRating ?? null),
+		posterPath: existing?.posterPath ?? game.cover?.image_id ?? null,
 		// IGDB doesn't rank artworks by relevance; closest-to-16:9 stands in (see pickBestArtwork).
-		bannerPath:
-			existing?.bannerPath ?? pickBestArtwork(game.artworks ?? []),
+		bannerPath: existing?.bannerPath ?? pickBestArtwork(game.artworks ?? []),
 		sourceUrl: game.url,
 	};
 }

@@ -77,8 +77,6 @@ const SCREEN_MEDIA_TYPES: MediaType[] = [
 	MediaType.TVSHOW,
 ];
 
-// TODO add trailers
-
 // Recent releases *you've rated* — not just "what's new" (that's RecentMediaListPage's job). Scoped to RECENT_MOVIES_MONTHS, but the date filter drops entirely below MIN_RECENT_MOVIES rather than showing a half-empty section.
 // excludeIds (the hero's and "Recently added" titles) is applied after an overfetch, so this query doesn't wait on theirs.
 async function getRecentMovies(excludeIds: Promise<number[]>) {

@@ -25,7 +25,7 @@ function buildOverview(volume: GoogleBooksVolume): string | null {
 	return volume.volumeInfo.description ?? null;
 }
 
-// Fields other than status/publicRating only fill in if existing has no value, preserving prior ingests/hand edits.
+// Fields other than status only fill in if existing has no value, preserving prior ingests/hand edits.
 function buildMediaFields(
 	volume: GoogleBooksVolume,
 	existing?: {
@@ -33,6 +33,7 @@ function buildMediaFields(
 		overview: string | null;
 		releaseDate: Date | null;
 		posterPath: string | null;
+		publicRating: number | null;
 		isAdult: boolean;
 	} | null,
 ) {
@@ -49,7 +50,7 @@ function buildMediaFields(
 		isAdult:
 			(existing?.isAdult ?? false) ||
 			volume.volumeInfo.maturityRating === "MATURE",
-		publicRating: null,
+		publicRating: existing?.publicRating ?? null,
 		posterPath:
 			existing?.posterPath ?? (thumbnail ? upgradeToHttps(thumbnail) : null),
 		sourceUrl:

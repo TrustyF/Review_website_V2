@@ -17,7 +17,7 @@ function buildOverview(volume: ComicVineVolume): string | null {
 	return null;
 }
 
-// Fields other than status/publicRating only fill in if existing has no value, preserving prior ingests/hand edits.
+// Fields other than status only fill in if existing has no value, preserving prior ingests/hand edits.
 function buildMediaFields(
 	volume: ComicVineVolume,
 	existing?: {
@@ -25,6 +25,7 @@ function buildMediaFields(
 		overview: string | null;
 		releaseDate: Date | null;
 		posterPath: string | null;
+		publicRating: number | null;
 	} | null,
 ) {
 	return {
@@ -35,8 +36,8 @@ function buildMediaFields(
 			(volume.start_year ? new Date(Number(volume.start_year), 0, 1) : null),
 		// No ongoing/completed/cancelled signal on the volume endpoint, so every tracked volume is treated as released.
 		status: MediaStatus.RELEASED,
-		publicRating: null,
-		posterPath: existing?.posterPath ?? (volume.image?.medium_url ?? null),
+		publicRating: existing?.publicRating ?? null,
+		posterPath: existing?.posterPath ?? volume.image?.medium_url ?? null,
 		sourceUrl:
 			volume.site_detail_url ??
 			`https://comicvine.gamespot.com/volume/4050-${volume.id}/`,
@@ -96,7 +97,7 @@ export async function updateComicFromComicVine(volume: ComicVineVolume) {
 				comic: {
 					update: {
 						chapterCount:
-							existing.comic?.chapterCount ?? (volume.count_of_issues ?? null),
+							existing.comic?.chapterCount ?? volume.count_of_issues ?? null,
 					},
 				},
 			},

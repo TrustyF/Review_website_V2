@@ -10,6 +10,7 @@ import {
 	fetchTmdbImages,
 	pickBestBackdrop,
 } from "@/server/tmdb/client";
+import { pickTrailers } from "@/server/tmdb/pick-trailer";
 
 // Anything unrecognized (including missing) falls back to RELEASED rather than guessed at.
 const MOVIE_STATUS_MAP: Record<string, MediaStatus> = {
@@ -65,6 +66,7 @@ export async function addMovieFromTmdb(data: TmdbMovieResponse) {
 				bannerPath,
 				countryId: country?.id ?? null,
 				sourceUrl: `https://www.themoviedb.org/movie/${externalId}`,
+				...pickTrailers(data.videos?.results),
 				lastEnrichedAt: new Date(),
 				enrichmentStatus: EnrichmentStatus.DONE,
 				movie: {
@@ -122,6 +124,8 @@ export async function updateMovieFromTmdb(data: TmdbMovieResponse) {
 				: await fetchTmdbFrenchTranslation(externalId, MediaType.MOVIE);
 		const collectionId = await resolveMovieCollection(tx, data);
 
+		const trailers = pickTrailers(data.videos?.results);
+
 		// Re-enrichment only fills in still-empty fields; budget/revenue/publicRating/popularity/status
 		// genuinely change over time at the source, so those always refresh.
 		await tx.media.update({
@@ -138,11 +142,14 @@ export async function updateMovieFromTmdb(data: TmdbMovieResponse) {
 				releaseDate:
 					existing.releaseDate ??
 					(data.release_date ? new Date(data.release_date) : null),
-				publicRating: data.vote_average,
+				// A source with no votes (0/null) doesn't wipe a hand-set rating.
+				publicRating: data.vote_average || existing.publicRating,
 				posterPath: existing.posterPath ?? data.poster_path,
 				bannerPath,
 				countryId: existing.countryId ?? country?.id ?? null,
 				sourceUrl: `https://www.themoviedb.org/movie/${externalId}`,
+				trailerKey: existing.trailerKey ?? trailers.trailerKey,
+				trailerKeyFr: existing.trailerKeyFr ?? trailers.trailerKeyFr,
 				lastEnrichedAt: new Date(),
 				enrichmentStatus: EnrichmentStatus.DONE,
 				movie: {

@@ -31,10 +31,21 @@ import { StarIcon } from "@/components/media/icons/star-icon";
 import { MediaPoster } from "@/components/media/primitives/poster";
 import { posterRatioFor } from "@/components/media/poster-ratio";
 import { EnrichedAgo } from "@/components/media/primitives/enriched-ago";
+import { parseYoutubeId } from "@/lib/youtube";
+import { TrailerField } from "@/components/media/media-management/media-editor/components/trailer-field";
 
 // Mirrors RECLASSIFIABLE_TYPES in media-editor-actions.ts — the types that
 // share the Movie submodel, so switching between them is a plain update.
 const RECLASSIFIABLE_TYPES: MediaType[] = ["MOVIE", "SHORT"];
+
+// The draft holds whatever was pasted; only the video id is stored. Checked here too
+// because production hides the server action's own error messages.
+function toTrailerKey(input: string | null): string | null {
+	if (!input?.trim()) return null;
+	const key = parseYoutubeId(input);
+	if (!key) throw new Error("That trailer isn't a YouTube link.");
+	return key;
+}
 
 export default function MediaEditorModal() {
 	const media = useReviewEditorStore((s) => s.media);
@@ -219,6 +230,8 @@ export default function MediaEditorModal() {
 		// errorMessageOr surfaces saveReview's own message when that's what failed, rather than
 		// a generic one that gives no clue which of the four requests rejected.
 		await save.run(async () => {
+			const trailerKey = toTrailerKey(draft.trailerKey);
+			const trailerKeyFr = toTrailerKey(draft.trailerKeyFr);
 			await Promise.all([
 				// draft.review stays unset until patchReview's first call, so this is
 				// false for an untouched, never-rated media — saveReview itself rejects a null rating.
@@ -248,6 +261,9 @@ export default function MediaEditorModal() {
 							? draft.releaseDate.toISOString().slice(0, 10)
 							: null,
 						isAdult: draft.isAdult,
+						publicRating: draft.publicRating,
+						trailerKey,
+						trailerKeyFr,
 					},
 					{ revalidate: false },
 				),
@@ -319,6 +335,9 @@ export default function MediaEditorModal() {
 		overview?: string | null;
 		releaseDate?: Date | null;
 		isAdult?: boolean;
+		publicRating?: number | null;
+		trailerKey?: string | null;
+		trailerKeyFr?: string | null;
 	}) {
 		setDraft((prev) => (prev ? { ...prev, ...patch } : prev));
 	}
@@ -497,6 +516,42 @@ export default function MediaEditorModal() {
 										)}
 								</label>
 							</div>
+						</div>
+						<div className={styles.source_fields}>
+							<label className={styles.field}>
+								Public rating
+								<div className={styles.rating_group}>
+									<input
+										type="number"
+										min={0}
+										max={10}
+										step="any"
+										className={styles.field_input}
+										value={draft?.publicRating ?? ""}
+										onChange={(e) => {
+											// min/max only bind the spinner arrows, not typed values.
+											const value = Number(e.target.value);
+											patchDetails({
+												publicRating:
+													e.target.value === ""
+														? null
+														: Math.min(10, Math.max(0, value)),
+											});
+										}}
+									/>
+									<StarIcon />
+								</div>
+							</label>
+							<TrailerField
+								label="Trailer"
+								value={draft?.trailerKey ?? null}
+								onChange={(value) => patchDetails({ trailerKey: value })}
+							/>
+							<TrailerField
+								label="Trailer (French)"
+								value={draft?.trailerKeyFr ?? null}
+								onChange={(value) => patchDetails({ trailerKeyFr: value })}
+							/>
 						</div>
 					</div>
 					<span className={styles.divider} />

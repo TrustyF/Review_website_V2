@@ -63,11 +63,11 @@ export async function fetchTmdbById(
 ): Promise<TmdbMovieResponse> {
 	const json = await cachedJson(
 		"tmdb",
-		// -kw: fixtures cached before keywords were appended lack them.
-		`${ConvertTypeToString(media_type)}-${id}-kw`,
+		// -kw-vid: fixtures cached before keywords/videos were appended lack them.
+		`${ConvertTypeToString(media_type)}-${id}-kw-vid`,
 		async () => {
 			const res = await tmdbFetch(
-				`${TMDB_BASE}/${ConvertTypeToString(media_type)}/${id}?&language=en-US&append_to_response=content_ratings,credits,external_ids,keywords`,
+				`${TMDB_BASE}/${ConvertTypeToString(media_type)}/${id}?&language=en-US&append_to_response=content_ratings,credits,external_ids,keywords,videos&include_video_language=en,fr`,
 			);
 
 			if (!res.ok) {
@@ -99,11 +99,11 @@ export async function fetchTmdbByName(
 }
 
 export async function fetchTvShowById(id: string): Promise<TmdbTvResponse> {
-	// -kw: same fixture split as fetchTmdbById.
-	const json = await cachedJson("tmdb", `tv-${id}-kw`, async () => {
+	// -kw-vid: same fixture split as fetchTmdbById.
+	const json = await cachedJson("tmdb", `tv-${id}-kw-vid`, async () => {
 		// aggregate_credits, not credits — see TmdbTvResponseSchema for why.
 		const res = await tmdbFetch(
-			`${TMDB_BASE}/tv/${id}?&language=en-US&append_to_response=content_ratings,aggregate_credits,external_ids,keywords`,
+			`${TMDB_BASE}/tv/${id}?&language=en-US&append_to_response=content_ratings,aggregate_credits,external_ids,keywords,videos&include_video_language=en,fr`,
 		);
 
 		if (!res.ok) {

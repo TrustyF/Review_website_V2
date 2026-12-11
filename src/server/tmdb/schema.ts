@@ -5,6 +5,17 @@ const zeroToNull = type("number").pipe((n) => (n === 0 ? null : n));
 const TmdbKeyword = type({ id: "number", name: "string" });
 export type TmdbKeywordInput = typeof TmdbKeyword.infer;
 
+const TmdbVideo = type({
+	key: "string",
+	name: "string",
+	site: "string",
+	type: "string",
+	official: "boolean",
+	published_at: "string",
+	iso_639_1: "string | null",
+});
+export type TmdbVideoInput = typeof TmdbVideo.infer;
+
 export const TmdbMovieResponseSchema = type({
 	id: "number",
 	title: "string",
@@ -27,6 +38,7 @@ export const TmdbMovieResponseSchema = type({
 	belongs_to_collection: type({ id: "number", name: "string" }).or("null"),
 	// Appended via append_to_response; movies nest them under `keywords`, TV under `results`.
 	"keywords?": { keywords: TmdbKeyword.array() },
+	"videos?": { results: TmdbVideo.array() },
 	genres: type({
 		id: "number",
 		name: "string",
@@ -94,6 +106,7 @@ export const TmdbTvResponseSchema = type({
 		name: "string",
 	}).array(),
 	"keywords?": { results: TmdbKeyword.array() },
+	"videos?": { results: TmdbVideo.array() },
 	// A distinct top-level field, not a crew job — backs a TV show's "by ..." byline (tv-show-credits.ts).
 	created_by: type({
 		id: "number",

@@ -33,6 +33,11 @@ model Media {
   directLink String?
   sourceUrl  String?
 
+  // YouTube video ids from TMDB's /videos (movies, shorts, TV), or pasted in the media editor.
+  // Filled once like posterPath, so a hand-picked one survives re-enrichment. See pick-trailer.ts.
+  trailerKey   String?
+  trailerKeyFr String?
+
   countryId     Int?
   originCountry Country? @relation(fields: [countryId], references: [id])
 

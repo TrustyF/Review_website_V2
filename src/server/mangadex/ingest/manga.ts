@@ -65,6 +65,7 @@ async function buildMediaFields(
 		overviewFr: string | null;
 		releaseDate: Date | null;
 		posterPath: string | null;
+		publicRating: number | null;
 		countryId: number | null;
 		isAdult: boolean;
 	} | null,
@@ -84,9 +85,14 @@ async function buildMediaFields(
 			pickFrenchTitle(manga.attributes.title, manga.attributes.altTitles),
 		alternateTitle:
 			existing?.alternateTitle ??
-			pickNativeTitle(manga.attributes.title, manga.attributes.altTitles, title),
+			pickNativeTitle(
+				manga.attributes.title,
+				manga.attributes.altTitles,
+				title,
+			),
 		overview: existing?.overview ?? pickLocalized(manga.attributes.description),
-		overviewFr: existing?.overviewFr ?? (manga.attributes.description.fr || null),
+		overviewFr:
+			existing?.overviewFr ?? (manga.attributes.description.fr || null),
 		releaseDate:
 			existing?.releaseDate ??
 			(manga.attributes.year ? new Date(manga.attributes.year, 0, 1) : null),
@@ -95,7 +101,7 @@ async function buildMediaFields(
 		isAdult:
 			(existing?.isAdult ?? false) ||
 			ADULT_CONTENT_RATINGS.has(manga.attributes.contentRating ?? ""),
-		publicRating: statistics?.rating.bayesian ?? null,
+		publicRating: statistics?.rating.bayesian ?? existing?.publicRating ?? null,
 		posterPath: existing?.posterPath ?? extractCoverFileName(manga),
 		countryId:
 			existing?.countryId ??

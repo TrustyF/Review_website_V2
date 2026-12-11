@@ -7,6 +7,7 @@ import { posterRatioFor } from "@/components/media/poster-ratio";
 import { StarIcon } from "@/components/media/icons/star-icon";
 import { HeartIcon } from "@/components/media/icons/heart-icon";
 import { BackButton } from "@/components/ui/back-button/back-button";
+import { TrailerButton } from "@/components/media/trailer-button/trailer-button";
 import { MediaTitle } from "@/components/media/primitives/title";
 import { MediaEditButton } from "@/components/media/primitives/edit-button";
 import { formatRuntime } from "@/components/media/primitives/runtime";
@@ -175,6 +176,13 @@ export default async function MediaDetailPage({
 			? (media.movie.taglineFr ?? media.movie.tagline)
 			: media.movie.tagline
 		: null;
+	// Either language beats no trailer, so each falls back to the other.
+	const trailerKey =
+		locale === "fr"
+			? (media.trailerKeyFr ?? media.trailerKey)
+			: (media.trailerKey ?? media.trailerKeyFr);
+	const trailerTitle =
+		locale === "fr" ? (media.titleFr ?? media.title) : media.title;
 	// Same story for runtime — it now sits in the secondary-facts block
 	// beside the review instead of the type-specific facts list.
 	const runtime = hasMovieSubmodel ? media.movie.runtime : null;
@@ -303,6 +311,9 @@ export default async function MediaDetailPage({
 							{tagline && <p className={styles.tagline}>{tagline}</p>}
 							{media.alternateTitle && (
 								<div className={styles.alt_title}>{media.alternateTitle}</div>
+							)}
+							{trailerKey && (
+								<TrailerButton trailerKey={trailerKey} title={trailerTitle} />
 							)}
 						</div>
 
@@ -454,6 +465,8 @@ export default async function MediaDetailPage({
 						dict={dict}
 						session={session}
 						tagline={tagline}
+						trailerKey={trailerKey}
+						trailerTitle={trailerTitle}
 						overview={overview}
 						runtimeLabel={runtimeLabel}
 						isUpcoming={isUpcoming}

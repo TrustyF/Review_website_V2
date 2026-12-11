@@ -574,6 +574,7 @@ export const fr = {
 		deletedBanner:
 			"Cet élément est mis à la corbeille — masqué de toutes les listes. Ouvrez l'éditeur pour le restaurer ou le supprimer définitivement.",
 		openOriginalSource: "Ouvrir la source d'origine",
+		trailer: "Bande-annonce",
 		detailsHeading: "Détails",
 		reviewHeading: "Critique",
 		overviewLabel: "Résumé",

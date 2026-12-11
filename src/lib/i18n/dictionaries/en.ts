@@ -575,6 +575,8 @@ export const en = {
 		deletedBanner:
 			"This item is soft-deleted — hidden from every list. Open the editor to restore it or delete it permanently.",
 		openOriginalSource: "Open original source",
+		// Button that opens the film or show's video trailer.
+		trailer: "Trailer",
 		detailsHeading: "Details",
 		reviewHeading: "Review",
 		overviewLabel: "Overview",

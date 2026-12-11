@@ -1,0 +1,63 @@
+@use "@/app/styles/variables" as *
+
+// Same centred backdrop + panel as avatar-picker.module.sass's modal.
+.backdrop
+  position: fixed
+  inset: 0
+  z-index: 200
+  display: flex
+  align-items: center
+  justify-content: center
+  padding: 2rem
+  background: var(--overlay-scrim)
+
+  @media (max-width: $mobile-breakpoint)
+    padding: 0.75rem
+
+// Width also capped by viewport height, so the 16:9 video always fits in landscape.
+.panel
+  display: flex
+  flex-flow: column
+  gap: 0.75rem
+  width: min(1100px, 100%, (100dvh - 9rem) * 16 / 9)
+  padding: 0.9rem
+  background: var(--modal-bg)
+  border: 1px solid var(--surface-border)
+  border-radius: 0.5rem
+
+.header
+  display: flex
+  align-items: center
+  justify-content: space-between
+  gap: 1rem
+
+.title
+  min-width: 0
+  overflow: hidden
+  font-size: 0.95rem
+  font-weight: 600
+  text-overflow: ellipsis
+  white-space: nowrap
+
+.close_button
+  flex-shrink: 0
+  display: flex
+  align-items: center
+  justify-content: center
+  width: 1.8rem
+  height: 1.8rem
+  border-radius: 50%
+  color: var(--accent1)
+  cursor: pointer
+
+  &:hover,
+  &:focus-visible
+    color: var(--foreground)
+
+.video
+  display: block
+  width: 100%
+  aspect-ratio: 16 / 9
+  border: none
+  border-radius: 0.25rem
+  background: var(--background)

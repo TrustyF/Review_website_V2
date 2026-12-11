@@ -5,6 +5,7 @@ import { requireAdmin } from "@/lib/auth/require-admin";
 import { MediaType } from "@prisma/client";
 import { recordInvocation } from "@/server/dev/invocation-tracker";
 import { MediaRecord, toMediaRecord } from "@/components/media/types";
+import { parseYoutubeId } from "@/lib/youtube";
 import { invalidateSearchIndex } from "@/server/lib/search-index-version";
 import { revalidateMediaPaths } from "@/server/cache/revalidate-media";
 import {
@@ -232,10 +233,23 @@ export async function saveMediaDetails(
 		overview: string | null;
 		releaseDate: string | null;
 		isAdult: boolean;
+		publicRating: number | null;
+		trailerKey: string | null;
+		trailerKeyFr: string | null;
 	},
 	{ revalidate = true }: { revalidate?: boolean } = {},
 ) {
 	await requireAdmin();
+
+	const { publicRating, trailerKey, trailerKeyFr } = details;
+	if (publicRating != null && !(publicRating >= 0 && publicRating <= 10)) {
+		throw new Error("Public rating must be between 0 and 10.");
+	}
+	for (const key of [trailerKey, trailerKeyFr]) {
+		if (key != null && parseYoutubeId(key) !== key) {
+			throw new Error("Trailer must be a YouTube video id.");
+		}
+	}
 
 	const existing = await db.media.findUnique({
 		where: { id: mediaId },
@@ -259,6 +273,9 @@ export async function saveMediaDetails(
 			overview: details.overview,
 			releaseDate,
 			isAdult: details.isAdult,
+			publicRating,
+			trailerKey,
+			trailerKeyFr,
 		},
 	});
 

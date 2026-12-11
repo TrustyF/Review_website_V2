@@ -3,6 +3,7 @@ import { ExternalLink } from "lucide-react";
 import { MediaRecord } from "@/components/media/types";
 import { posterRatioFor } from "@/components/media/poster-ratio";
 import { MediaPoster } from "@/components/media/primitives/poster";
+import { TrailerButton } from "@/components/media/trailer-button/trailer-button";
 import { MediaTitle } from "@/components/media/primitives/title";
 import {
 	MediaOverview,
@@ -23,6 +24,8 @@ type Props = {
 	dict: Dictionary;
 	session: Session | null;
 	tagline: string | null;
+	trailerKey: string | null | undefined;
+	trailerTitle: string;
 	overview: string | null;
 	runtimeLabel: string | null;
 	isUpcoming: boolean;
@@ -36,6 +39,8 @@ export function MediaDetailHeaderMobile({
 	dict,
 	session,
 	tagline,
+	trailerKey,
+	trailerTitle,
 	overview,
 	runtimeLabel,
 	isUpcoming,
@@ -121,13 +126,22 @@ export function MediaDetailHeaderMobile({
 				{media.alternateTitle && (
 					<div className={styles.alt_title}>{media.alternateTitle}</div>
 				)}
+				{trailerKey && (
+					<TrailerButton trailerKey={trailerKey} title={trailerTitle} />
+				)}
 				{overview && (
-					<MediaOverview overview={overview} bare textClassName={styles.overview} />
+					<MediaOverview
+						overview={overview}
+						bare
+						textClassName={styles.overview}
+					/>
 				)}
 			</div>
 
 			<div className={styles.review}>
-				<h2 className={pageStyles.section_title}>{dict.mediaDetail.reviewHeading}</h2>
+				<h2 className={pageStyles.section_title}>
+					{dict.mediaDetail.reviewHeading}
+				</h2>
 				<MediaReviewDisplay
 					review={media.review}
 					watchedDate={media.watchedDate}
