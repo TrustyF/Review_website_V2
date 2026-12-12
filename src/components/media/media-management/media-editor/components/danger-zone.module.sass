@@ -1,0 +1,26 @@
+.danger_button
+  display: inline-flex
+  align-items: center
+  height: 2.25rem
+  padding: 0 0.8rem
+  border: 1px solid var(--danger)
+  border-radius: 0.5rem
+  color: var(--danger)
+  font-size: 0.85rem
+  cursor: pointer
+
+  &:hover
+    background: var(--danger-tint)
+
+  &[aria-disabled="true"]
+    opacity: 0.5
+    cursor: default
+
+.plain_button
+  @extend .danger_button
+  border-color: var(--surface-border)
+  color: var(--accent2)
+
+  &:hover
+    background: transparent
+    color: var(--foreground)

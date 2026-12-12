@@ -1,4 +1,5 @@
 import { diffArrays } from "diff";
+import bodyStyles from "./review-body-modal.module.sass";
 import styles from "./review-diff.module.sass";
 
 type Props = {
@@ -84,7 +85,7 @@ export function ReviewDiff({ before, after, onApplyChange }: Props) {
 	}
 
 	return (
-		<div className={styles.wrapper}>
+		<div className={`${bodyStyles.box} ${styles.text}`}>
 			{parts.map((part, i) => {
 				if (!part.added && !part.removed) {
 					return <span key={i}>{part.value}</span>;

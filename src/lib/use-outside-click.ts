@@ -25,7 +25,10 @@ export function useOutsideClick(
 			if (!isInside) onOutside();
 		}
 		function handleKeyDown(e: KeyboardEvent) {
-			if (e.key === "Escape") onOutside();
+			if (e.key !== "Escape") return;
+			// Marks it handled, so a modal underneath doesn't close too.
+			e.preventDefault();
+			onOutside();
 		}
 
 		document.addEventListener("mousedown", handlePointerDown);

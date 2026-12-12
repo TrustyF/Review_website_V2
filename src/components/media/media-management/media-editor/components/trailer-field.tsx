@@ -14,10 +14,10 @@ export function TrailerField({ label, value, onChange }: Props) {
 	return (
 		<div className={styles.field}>
 			<label className={styles.field}>
-				{label}
+				<span className={styles.label}>{label}</span>
 				<input
 					type="text"
-					className={styles.field_input_wide}
+					className={styles.input}
 					placeholder="YouTube link"
 					value={value ?? ""}
 					onChange={(e) => onChange(e.target.value || null)}
@@ -33,12 +33,12 @@ export function TrailerField({ label, value, onChange }: Props) {
 					<img
 						src={`https://i.ytimg.com/vi/${key}/mqdefault.jpg`}
 						alt=""
-						className={styles.url_preview}
+						className={styles.preview}
 					/>
 				</a>
 			)}
 			{value?.trim() && !key && (
-				<span className={styles.url_invalid}>Not a YouTube link</span>
+				<span className={styles.error}>Not a YouTube link</span>
 			)}
 		</div>
 	);

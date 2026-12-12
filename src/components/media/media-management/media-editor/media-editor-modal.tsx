@@ -1,4 +1,5 @@
 "use client";
+import { useEffect, useState } from "react";
 import styles from "./media-editor-modal.module.sass";
 import { useReviewEditorStore } from "./review-editor-store";
 import {
@@ -6,34 +7,37 @@ import {
 	MediaRecord,
 	PublicReview,
 } from "@/components/media/types";
-import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
 import { useWatchlist } from "@/components/watchlist/watchlist-context";
 import { showError, showSuggestion } from "@/components/ui/notice/notice-store";
+import { Clickable } from "@/components/ui/clickable";
+import { Spinner } from "@/components/ui/spinner/spinner";
 import { errorMessageOr, useAsyncAction } from "@/lib/use-async-action";
+import { useDictionary } from "@/lib/i18n/i18n-context";
+import { useScrollLock } from "@/lib/use-scroll-lock";
+import { parseYoutubeId } from "@/lib/youtube";
+import { MEDIA_TYPE_LABEL_KEY } from "@/components/stats/stats-types";
 import {
 	finalizeMediaEditorSave,
 	getMediaForEditor,
-	hardDeleteMedia,
-	logRewatch,
 	saveMediaDetails,
 	saveReview,
-	setMediaDeleted,
-	updateMovieFormat,
 } from "@/components/media/media-management/media-editor/media-editor-actions";
 import {
 	updateMediaBanner,
 	updateMediaPoster,
 } from "@/components/media/media-management/media-editor/media-image-actions";
 import type { MovieFormat } from "@prisma/client";
-import { ReviewBodyModal } from "@/components/media/media-management/media-editor/components/review-body-modal";
-import { StarIcon } from "@/components/media/icons/star-icon";
-import { MediaPoster } from "@/components/media/primitives/poster";
-import { posterRatioFor } from "@/components/media/poster-ratio";
 import { EnrichedAgo } from "@/components/media/primitives/enriched-ago";
-import { parseYoutubeId } from "@/lib/youtube";
-import { TrailerField } from "@/components/media/media-management/media-editor/components/trailer-field";
-import { CollectionField } from "@/components/media/media-management/media-editor/components/collection-field";
+import { ReviewBodyModal } from "./components/review-body-modal";
+import { ReviewFields } from "./components/review-fields";
+import { DetailsFields, type DetailsPatch } from "./components/details-fields";
+import { TrailerField } from "./components/trailer-field";
+import { ImageUrlField } from "./components/image-url-field";
+import { PosterField } from "./components/poster-field";
+import { PastedImage } from "./components/pasted-image";
+import { DangerZone } from "./components/danger-zone";
+import { isImageUrl } from "./components/image-url";
+import { toDateInput } from "./components/date-input";
 
 // The draft holds whatever was pasted; only the video id is stored. Checked here too
 // because production hides the server action's own error messages.
@@ -44,188 +48,112 @@ function toTrailerKey(input: string | null): string | null {
 	return key;
 }
 
+// null when the field was left empty, meaning "keep the current image".
+function toImagePath(input: string, name: string): string | null {
+	const url = input.trim();
+	if (!url) return null;
+	if (!isImageUrl(url)) throw new Error(`That ${name} URL isn't a link.`);
+	return url;
+}
+
+// Comparable copy of what Save writes. Format, collection and deletion save themselves, so they're left out.
+function savedFields(media: MediaRecord): string {
+	const { review } = media;
+	return JSON.stringify([
+		media.title,
+		media.overview,
+		toDateInput(media.releaseDate),
+		media.isAdult,
+		media.publicRating,
+		media.trailerKey,
+		media.trailerKeyFr,
+		review
+			? [
+					review.rating,
+					review.liked,
+					review.difficulty,
+					review.body || null,
+					review.bodyFr || null,
+					toDateInput(review.createDate),
+				]
+			: null,
+	]);
+}
+
+// Mounted once in the layout. The editor itself unmounts on close, which resets all its state.
 export default function MediaEditorModal() {
 	const media = useReviewEditorStore((s) => s.media);
-	const close = useReviewEditorStore((s) => s.close);
-	const mediaId = media?.id ?? null;
-	const router = useRouter();
+	return media ? <MediaEditor key={media.id} media={media} /> : null;
+}
 
-	// Editable copy of the fetched record; every field edit patches this directly.
-	const [draft, setDraft] = useState<MediaRecord | null>(null);
-	// Rating as loaded, so Save can tell a new/changed rating apart from other edits.
-	const [loadedRating, setLoadedRating] = useState<number | null>(null);
+function MediaEditor({ media }: { media: MediaCardRecord }) {
+	const close = useReviewEditorStore((s) => s.close);
+	const dict = useDictionary();
 	const watchlist = useWatchlist();
 	const save = useAsyncAction();
-	// Also set outside save.run, by the load effect below.
-	const setSaveError = save.setError;
+	const [loadError, setLoadError] = useState<string | null>(null);
 
-	// Soft delete (toggle) / hard delete (irreversible), in the danger zone below —
-	// separate from save.pending/save.error since either can run without touching the draft.
-	const deletion = useAsyncAction();
-
-	// Format applies immediately on select, like the delete toggle — not deferred to Save.
-	const formatChange = useAsyncAction();
-
-	// Logging a rewatch is its own independent action — doesn't touch or wait on
-	// unsaved draft edits, so it gets its own request state instead of riding handleSave.
-	const rewatch = useAsyncAction();
-	const [rewatchLogged, setRewatchLogged] = useState(false);
-	// Hard delete needs an explicit second click before it actually fires —
-	// this just tracks whether that warning is currently showing.
-	const [confirmHardDelete, setConfirmHardDelete] = useState(false);
-
-	// Picked but not yet saved — applied to Media.posterPath on save, so you
-	// can try a few candidates against the preview before committing to one.
-	const [pendingPosterPath, setPendingPosterPath] = useState<string | null>(
-		null,
-	);
-	// Same idea as pendingPosterPath, for Media.bannerPath.
-	const [pendingBannerPath, setPendingBannerPath] = useState<string | null>(
-		null,
-	);
-
-	// A manually pasted poster/banner URL (no picker/provider). An unproxied host would
-	// throw in next/image, so it gets a plain <img> until saved through resolvePoster/resolveBanner.
-	const [posterUrlInput, setPosterUrlInput] = useState("");
-	const [bannerUrlInput, setBannerUrlInput] = useState("");
-
-	// Body editing (textarea + AI suggestion diff) lives in its own modal —
-	// see ReviewBodyModal — so it gets enough room to lay out side by side.
+	// The card's trimmed record is enough for the header and poster; the draft is the full row, fetched fresh.
+	const [loaded, setLoaded] = useState<MediaRecord | null>(null);
+	const [draft, setDraft] = useState<MediaRecord | null>(null);
+	// Pasted image URLs, downloaded and stored only on Save.
+	const [posterUrl, setPosterUrl] = useState("");
+	const [bannerUrl, setBannerUrl] = useState("");
+	// A poster chosen in the picker. Replaces posterUrl and vice versa, so the latest choice wins.
+	const [pickedPoster, setPickedPoster] = useState<{
+		path: string;
+		previewSrc: string;
+	} | null>(null);
 	const [isBodyModalOpen, setIsBodyModalOpen] = useState(false);
 
-	// Reseed the draft the moment a new record shows up in the store — done during
-	// render, not an effect, so the preview never flashes empty before popping in.
-	const [draftSource, setDraftSource] = useState<MediaCardRecord | null>(null);
-	if (media !== null && media !== draftSource) {
-		setDraft(null);
-		setDraftSource(media);
-		setSaveError(null);
-		setPendingPosterPath(null);
-		setPendingBannerPath(null);
-		setIsBodyModalOpen(false);
-		setPosterUrlInput("");
-		setBannerUrlInput("");
-		deletion.setError(null);
-		setConfirmHardDelete(false);
-		setRewatchLogged(false);
-		formatChange.setError(null);
-	}
+	const isDirty =
+		pickedPoster !== null ||
+		Boolean(posterUrl.trim() || bannerUrl.trim()) ||
+		(draft !== null &&
+			loaded !== null &&
+			savedFields(draft) !== savedFields(loaded));
+	const canSave = draft !== null && isDirty && !save.pending;
 
-	// Cards hand over a trimmed record; the draft is the full row, fetched fresh.
 	useEffect(() => {
-		if (mediaId === null) return;
 		let cancelled = false;
-		getMediaForEditor(mediaId)
+		getMediaForEditor(media.id)
 			.then((full) => {
 				if (cancelled) return;
 				if (full) {
+					setLoaded(full);
 					setDraft(full);
-					setLoadedRating(full.review?.rating ?? null);
-				} else setSaveError("This media no longer exists.");
+				} else setLoadError("This media no longer exists.");
 			})
 			.catch(() => {
-				if (!cancelled) setSaveError("Couldn't load this media. Try again.");
+				if (!cancelled) setLoadError("Couldn't load this media. Try again.");
 			});
 		return () => {
 			cancelled = true;
 		};
-	}, [mediaId, media, setSaveError]);
+	}, [media.id]);
 
-	// Locks the background page's scroll while the modal (which scrolls internally)
-	// is open. Body has min-height not height, so <html> is the real scroller — both need it.
-	useEffect(() => {
-		if (mediaId === null) return;
-		const html = document.documentElement;
-		const previousHtmlOverflow = html.style.overflow;
-		const previousBodyOverflow = document.body.style.overflow;
-		html.style.overflow = "hidden";
-		document.body.style.overflow = "hidden";
-		return () => {
-			html.style.overflow = previousHtmlOverflow;
-			document.body.style.overflow = previousBodyOverflow;
-		};
-	}, [mediaId]);
+	useScrollLock();
 
-	// Hidden until getMediaForEditor lands, unless loading failed and there's an error to show.
-	if (mediaId === null || (draft === null && save.error === null)) return null;
-
-	// Just swaps in the preview URL — no download or DB write, so trying a
-	// poster costs nothing. Media.posterPath is only touched on save.
-	function applyPosterUrl() {
-		const url = posterUrlInput.trim();
-		if (!url) return;
-		setPendingPosterPath(url);
-	}
-
-	function applyBannerUrl() {
-		const url = bannerUrlInput.trim();
-		if (!url) return;
-		setPendingBannerPath(url);
-	}
-
-	// MediaEditorModal stays mounted permanently and just renders null while closed,
-	// so state isn't reset by unmounting — without this, a stale pending poster would linger.
 	function handleClose() {
-		setPendingPosterPath(null);
-		setPendingBannerPath(null);
-		setIsBodyModalOpen(false);
-		deletion.setError(null);
-		setConfirmHardDelete(false);
+		if (save.pending) return;
+		if (isDirty && !window.confirm("Discard your unsaved changes?")) return;
 		close();
 	}
 
-	// Toggles isDeleted both ways (button reads "Soft delete"/"Restore" accordingly).
-	// Applies immediately rather than waiting for Save — nothing here to preview first.
-	async function handleToggleDeleted() {
-		if (!draft) return;
-		const nextIsDeleted = !draft.isDeleted;
-		await deletion.run(async () => {
-			await setMediaDeleted(draft.id, nextIsDeleted);
-			setDraft((prev) => (prev ? { ...prev, isDeleted: nextIsDeleted } : prev));
-		}, "Failed to update. Try again.");
-	}
-
-	// SHORT also flips the record's kind, since shorts are MOVIE rows with their own catalog.
-	async function handleFormatChange(format: MovieFormat) {
-		if (!draft) return;
-		await formatChange.run(async () => {
-			await updateMovieFormat(draft.id, format);
-			setDraft((prev) =>
-				prev && (prev.type === "MOVIE" || prev.type === "SHORT")
-					? {
-							...prev,
-							type: format === "SHORT" ? "SHORT" : "MOVIE",
-							movie: { ...prev.movie, format },
-						}
-					: prev,
-			);
-		}, errorMessageOr("Failed to update format."));
-	}
-
-	// Only reachable after confirmHardDelete's second click. Sends the browser home
-	// afterward, since the open page might be /media/[id] for the thing just deleted.
-	async function handleHardDelete() {
-		if (!draft) return;
-		await deletion.run(
-			async () => {
-				await hardDeleteMedia(draft.id);
-				close();
-				router.push("/");
-			},
-			"Failed to delete. Try again.",
-			{ stayPendingOnSuccess: true },
-		);
-	}
-
-	// Fires immediately on click, no draft/confirmation step — matches logRewatch's
-	// one-click design. rewatchLogged is transient UI state, reset on reopen.
-	async function handleLogRewatch() {
-		if (!draft) return;
-		await rewatch.run(async () => {
-			await logRewatch(draft.id);
-			setRewatchLogged(true);
-		}, "Failed to log rewatch. Try again.");
-	}
+	// Ctrl/Cmd+S saves, Escape closes. The body modal sits on top and keeps its own keys.
+	useEffect(() => {
+		if (isBodyModalOpen) return;
+		function handleKeyDown(e: KeyboardEvent) {
+			if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s") {
+				e.preventDefault();
+				if (canSave) handleSave();
+			} else if (e.key === "Escape" && !e.defaultPrevented) {
+				handleClose();
+			}
+		}
+		window.addEventListener("keydown", handleKeyDown);
+		return () => window.removeEventListener("keydown", handleKeyDown);
+	});
 
 	async function handleSave() {
 		if (!draft) return;
@@ -234,57 +162,44 @@ export default function MediaEditorModal() {
 		await save.run(async () => {
 			const trailerKey = toTrailerKey(draft.trailerKey);
 			const trailerKeyFr = toTrailerKey(draft.trailerKeyFr);
+			const posterPath = pickedPoster?.path ?? toImagePath(posterUrl, "poster");
+			const bannerPath = toImagePath(bannerUrl, "banner");
+			// All four skip revalidation to avoid 4x ISR writes; finalizeMediaEditorSave does it once.
+			const options = { revalidate: false };
 			await Promise.all([
-				// draft.review stays unset until patchReview's first call, so this is
-				// false for an untouched, never-rated media — saveReview itself rejects a null rating.
-
-				// All four save with revalidate: false to avoid 4x ISR writes;
-				// finalizeMediaEditorSave below does the one write that's actually needed.
-				draft.review
-					? saveReview(
-							draft.id,
-							{
-								rating: draft.review.rating,
-								liked: draft.review.liked,
-								difficulty: draft.review.difficulty,
-								body: draft.review.body,
-								bodyFr: draft.review.bodyFr,
-								createDate: draft.review.createDate,
-							},
-							{ revalidate: false },
-						)
-					: Promise.resolve(),
+				// Unset until patchReview's first call, so an untouched, never-rated media skips this.
+				draft.review &&
+					saveReview(
+						draft.id,
+						{
+							rating: draft.review.rating,
+							liked: draft.review.liked,
+							difficulty: draft.review.difficulty,
+							body: draft.review.body,
+							bodyFr: draft.review.bodyFr,
+							createDate: draft.review.createDate,
+						},
+						options,
+					),
 				saveMediaDetails(
 					draft.id,
 					{
 						title: draft.title,
 						overview: draft.overview,
-						releaseDate: draft.releaseDate
-							? draft.releaseDate.toISOString().slice(0, 10)
-							: null,
+						releaseDate: toDateInput(draft.releaseDate) || null,
 						isAdult: draft.isAdult,
 						publicRating: draft.publicRating,
 						trailerKey,
 						trailerKeyFr,
 					},
-					{ revalidate: false },
+					options,
 				),
-				pendingPosterPath
-					? updateMediaPoster(draft.id, pendingPosterPath, {
-							revalidate: false,
-						})
-					: Promise.resolve(),
-				pendingBannerPath
-					? updateMediaBanner(draft.id, pendingBannerPath, {
-							revalidate: false,
-						})
-					: Promise.resolve(),
+				posterPath && updateMediaPoster(draft.id, posterPath, options),
+				bannerPath && updateMediaBanner(draft.id, bannerPath, options),
 			]);
 			await finalizeMediaEditorSave(draft.id, draft.type, {
 				includeActivity: Boolean(draft.review),
 			});
-			setPendingPosterPath(null);
-			setPendingBannerPath(null);
 			close();
 			suggestWatchlistRemoval(draft);
 		}, errorMessageOr("Failed to save. Try again."));
@@ -293,7 +208,7 @@ export default function MediaEditorModal() {
 	// Rating something means you've watched it, so offer to take it off your own watchlist.
 	function suggestWatchlistRemoval(saved: MediaRecord) {
 		const rating = saved.review?.rating ?? null;
-		if (rating === null || rating === loadedRating) return;
+		if (rating === null || rating === (loaded?.review?.rating ?? null)) return;
 		if (!watchlist.isInWatchlist(saved.id)) return;
 		showSuggestion(`Rated. Remove “${saved.title}” from your watchlist?`, {
 			label: "Remove",
@@ -305,8 +220,7 @@ export default function MediaEditorModal() {
 		});
 	}
 
-	// Generic patch helper for the review sub-record: fills in defaults for
-	// any fields not yet edited, then applies the given patch on top.
+	// Fills in defaults for any review fields not yet edited, then applies the patch on top.
 	function patchReview(patch: Partial<PublicReview>) {
 		setDraft((prev) => {
 			if (!prev) return prev;
@@ -330,381 +244,168 @@ export default function MediaEditorModal() {
 		});
 	}
 
-	// Generic patch helper for base Media fields — normally owned by a provider's
-	// ingest, editable here for media with no (or a wrong) provider match.
-	function patchDetails(patch: {
-		title?: string;
-		overview?: string | null;
-		releaseDate?: Date | null;
-		isAdult?: boolean;
-		publicRating?: number | null;
-		trailerKey?: string | null;
-		trailerKeyFr?: string | null;
-	}) {
+	function patchDetails(patch: DetailsPatch) {
 		setDraft((prev) => (prev ? { ...prev, ...patch } : prev));
 	}
 
+	function stagePoster(path: string, previewSrc: string | null) {
+		setPickedPoster(previewSrc === null ? null : { path, previewSrc });
+		setPosterUrl(previewSrc === null ? path : "");
+	}
+
+	function changePosterUrl(url: string) {
+		setPosterUrl(url);
+		setPickedPoster(null);
+	}
+
+	// SHORT also flips the record's kind, since shorts are MOVIE rows with their own catalog.
+	function applyFormat(format: MovieFormat) {
+		setDraft((prev) =>
+			prev && (prev.type === "MOVIE" || prev.type === "SHORT")
+				? {
+						...prev,
+						type: format === "SHORT" ? "SHORT" : "MOVIE",
+						movie: { ...prev.movie, format },
+					}
+				: prev,
+		);
+	}
+
+	const shown = draft ?? media;
+	const pastedPoster = isImageUrl(posterUrl) ? posterUrl.trim() : null;
+	const pastedBanner = isImageUrl(bannerUrl) ? bannerUrl.trim() : null;
+	const error = loadError ?? save.error;
+
 	return (
-		<div className={styles.wrapper}>
-			<div className={styles.wrapper_body}>
+		<div
+			className={styles.wrapper}
+			role="dialog"
+			aria-modal="true"
+			aria-label={`Edit ${shown.title}`}>
+			<div className={styles.header}>
+				<div className={styles.header_content}>
+					<div className={styles.heading}>
+						<h1 className={styles.title}>{shown.title || "Untitled"}</h1>
+						<span className={styles.meta}>
+							{[
+								dict.nav.search.typeLabels[MEDIA_TYPE_LABEL_KEY[shown.type]],
+								toDateInput(shown.releaseDate).slice(0, 4),
+								draft?.isDeleted && "Hidden",
+							]
+								.filter(Boolean)
+								.join(" · ")}
+						</span>
+					</div>
+					<span
+						className={styles.save_status}
+						data-error={error !== null}
+						role="status">
+						{error ?? (isDirty && !save.pending ? "Unsaved changes" : null)}
+					</span>
+					<Clickable
+						className={styles.close_button}
+						disabled={save.pending}
+						title="Close (Esc)"
+						onClick={handleClose}>
+						Close
+					</Clickable>
+					<Clickable
+						className={styles.save_button}
+						disabled={!canSave}
+						title="Save (Ctrl+S)"
+						onClick={handleSave}>
+						{save.pending ? "Saving…" : "Save"}
+					</Clickable>
+				</div>
+			</div>
+
+			<div className={styles.body}>
 				<div className={styles.poster_column}>
+					<PosterField
+						media={shown}
+						pickedSrc={pickedPoster?.previewSrc ?? null}
+						pastedSrc={pastedPoster}
+						onStage={stagePoster}
+						onUndo={() => changePosterUrl("")}
+					/>
 					{draft && (
-						<>
-							<MediaPoster
-								src={draft.posterSrc}
-								title={draft.title}
-								ratio={posterRatioFor(draft.type)}
-								fade={false}
-							/>
-							<EnrichedAgo
-								lastEnrichedAt={draft.lastEnrichedAt}
-								className={styles.enriched_ago}
-							/>
-						</>
+						<EnrichedAgo
+							lastEnrichedAt={draft.lastEnrichedAt}
+							className={styles.enriched_ago}
+						/>
 					)}
 				</div>
 
 				<div className={styles.content_column}>
-					{/* Base Media fields — normally owned by a source's ingest,
-				editable here for the rare case of no/wrong provider match. */}
-					<div className={styles.details_group}>
-						{draft && (draft.type === "MOVIE" || draft.type === "SHORT") && (
-							<label className={styles.field}>
-								Format
-								<select
-									className={styles.field_input}
-									value={draft.movie.format ?? "FILM"}
-									disabled={formatChange.pending}
-									onChange={(e) =>
-										handleFormatChange(e.target.value as MovieFormat)
-									}>
-									<option value="FILM">Film</option>
-									<option value="SHORT">Short</option>
-									<option value="DOCUMENTARY">Documentary</option>
-									<option value="STAGE">Stage recording</option>
-								</select>
-							</label>
-						)}
-						{formatChange.error && (
-							<div className={styles.save_error}>{formatChange.error}</div>
-						)}
-						{draft && <CollectionField key={draft.id} mediaId={draft.id} />}
-						<label className={styles.field}>
-							Title
-							<input
-								type="text"
-								className={styles.field_input_wide}
-								value={draft?.title ?? ""}
-								onChange={(e) => patchDetails({ title: e.target.value })}
+					{!draft && !loadError && <Spinner />}
+					{draft && (
+						<>
+							<ReviewFields
+								mediaId={draft.id}
+								review={draft.review ?? null}
+								onPatch={patchReview}
+								onEditBody={() => setIsBodyModalOpen(true)}
 							/>
-						</label>
-						<label className={styles.field}>
-							Overview
-							<textarea
-								className={styles.field_textarea}
-								value={draft?.overview ?? ""}
-								onChange={(e) =>
-									patchDetails({ overview: e.target.value || null })
+							<DetailsFields
+								draft={draft}
+								onPatch={patchDetails}
+								onFormatSaved={applyFormat}
+							/>
+							<section className={styles.section}>
+								<h2 className={styles.section_title}>Images and trailers</h2>
+								<div className={styles.columns}>
+									<ImageUrlField
+										label="Poster"
+										value={posterUrl}
+										onChange={changePosterUrl}
+									/>
+									<div className={styles.field}>
+										<ImageUrlField
+											label="Banner"
+											value={bannerUrl}
+											onChange={setBannerUrl}
+										/>
+										{pastedBanner ? (
+											<PastedImage
+												key={pastedBanner}
+												src={pastedBanner}
+												className={styles.preview}
+											/>
+										) : (
+											draft.bannerSrc && (
+												// eslint-disable-next-line @next/next/no-img-element
+												<img
+													src={draft.bannerSrc}
+													alt=""
+													className={styles.preview}
+												/>
+											)
+										)}
+									</div>
+									<TrailerField
+										label="Trailer"
+										value={draft.trailerKey}
+										onChange={(value) => patchDetails({ trailerKey: value })}
+									/>
+									<TrailerField
+										label="Trailer (French)"
+										value={draft.trailerKeyFr}
+										onChange={(value) => patchDetails({ trailerKeyFr: value })}
+									/>
+								</div>
+							</section>
+							<DangerZone
+								mediaId={draft.id}
+								title={draft.title}
+								isDeleted={draft.isDeleted}
+								onDeletedChange={(isDeleted) =>
+									setDraft((prev) => (prev ? { ...prev, isDeleted } : prev))
 								}
+								onHardDeleted={close}
 							/>
-						</label>
-						<div className={styles.details_row}>
-							<div className={styles.date_group}>
-								<label className={styles.field}>
-									Release date
-									<input
-										type="date"
-										className={styles.field_input_date}
-										value={
-											draft?.releaseDate
-												? new Date(draft.releaseDate).toISOString().slice(0, 10)
-												: ""
-										}
-										onChange={(e) =>
-											patchDetails({
-												releaseDate: e.target.value
-													? new Date(e.target.value)
-													: null,
-											})
-										}
-									/>
-								</label>
-								<label className={styles.field}>
-									Watched on
-									<input
-										type="date"
-										className={styles.field_input_date}
-										value={
-											draft?.review?.createDate
-												? new Date(draft.review.createDate)
-														.toISOString()
-														.slice(0, 10)
-												: ""
-										}
-										onChange={(e) =>
-											e.target.value &&
-											patchReview({ createDate: new Date(e.target.value) })
-										}
-									/>
-								</label>
-							</div>
-
-							<div className={styles.details_row_secondary}>
-								<label className={styles.field}>
-									+18
-									<input
-										type="checkbox"
-										className={styles.field_checkbox}
-										checked={draft?.isAdult ?? false}
-										onChange={(e) =>
-											patchDetails({ isAdult: e.target.checked })
-										}
-									/>
-								</label>
-								<label className={styles.field}>
-									Poster URL
-									<div className={styles.url_input_row}>
-										<input
-											type="text"
-											className={styles.field_input_wide}
-											placeholder="https://…"
-											value={posterUrlInput}
-											onChange={(e) => setPosterUrlInput(e.target.value)}
-										/>
-										<button type="button" onClick={applyPosterUrl}>
-											Use
-										</button>
-									</div>
-									{posterUrlInput.trim() && (
-										// Plain <img> (pasted URL any host, proxied/cached only once saved). eslint-disable @next/next/no-img-element.
-										<img
-											src={posterUrlInput.trim()}
-											alt=""
-											className={styles.url_preview}
-										/>
-									)}
-									{pendingPosterPath === posterUrlInput.trim() &&
-										posterUrlInput.trim() && (
-											<span className={styles.url_applied}>
-												Will apply on save
-											</span>
-										)}
-								</label>
-								<label className={styles.field}>
-									Banner URL
-									<div className={styles.url_input_row}>
-										<input
-											type="text"
-											className={styles.field_input_wide}
-											placeholder="https://…"
-											value={bannerUrlInput}
-											onChange={(e) => setBannerUrlInput(e.target.value)}
-										/>
-										<button type="button" onClick={applyBannerUrl}>
-											Use
-										</button>
-									</div>
-									{bannerUrlInput.trim() && (
-										// Same reasoning as the poster URL preview above.
-										// eslint-disable-next-line @next/next/no-img-element
-										<img
-											src={bannerUrlInput.trim()}
-											alt=""
-											className={styles.url_preview}
-										/>
-									)}
-									{pendingBannerPath === bannerUrlInput.trim() &&
-										bannerUrlInput.trim() && (
-											<span className={styles.url_applied}>
-												Will apply on save
-											</span>
-										)}
-								</label>
-							</div>
-						</div>
-						<div className={styles.source_fields}>
-							<label className={styles.field}>
-								Public rating
-								<div className={styles.rating_group}>
-									<input
-										type="number"
-										min={0}
-										max={10}
-										step="any"
-										className={styles.field_input}
-										value={draft?.publicRating ?? ""}
-										onChange={(e) => {
-											// min/max only bind the spinner arrows, not typed values.
-											const value = Number(e.target.value);
-											patchDetails({
-												publicRating:
-													e.target.value === ""
-														? null
-														: Math.min(10, Math.max(0, value)),
-											});
-										}}
-									/>
-									<StarIcon />
-								</div>
-							</label>
-							<TrailerField
-								label="Trailer"
-								value={draft?.trailerKey ?? null}
-								onChange={(value) => patchDetails({ trailerKey: value })}
-							/>
-							<TrailerField
-								label="Trailer (French)"
-								value={draft?.trailerKeyFr ?? null}
-								onChange={(value) => patchDetails({ trailerKeyFr: value })}
-							/>
-						</div>
-					</div>
-					<span className={styles.divider} />
-
-					<div className={styles.review_fields}>
-						{/* Quick stats: short, single-value fields grouped in a row */}
-						<div className={styles.quick_review}>
-							<label className={styles.field}>
-								Rating
-								<div className={styles.rating_group}>
-									<input
-										type="number"
-										min={0}
-										max={10}
-										step={0.5}
-										className={styles.field_input}
-										value={draft?.review?.rating ?? ""}
-										onChange={(e) =>
-											patchReview({
-												rating:
-													e.target.value === "" ? null : Number(e.target.value),
-											})
-										}
-									/>
-									<StarIcon />
-								</div>
-							</label>
-							<label className={styles.field}>
-								Liked
-								<input
-									type="checkbox"
-									className={styles.field_checkbox}
-									checked={draft?.review?.liked ?? false}
-									onChange={(e) => patchReview({ liked: e.target.checked })}
-								/>
-							</label>
-							<label className={styles.field}>
-								Difficulty
-								<input
-									type="number"
-									min={0}
-									max={2}
-									step={1}
-									className={styles.field_input}
-									value={draft?.review?.difficulty ?? 0}
-									onChange={(e) => {
-										// min/max only affect the spinner arrows, not a typed/pasted
-										// value — clamp by hand so a stray "-3" or "99" can't reach patchReview.
-										const parsed = Number(e.target.value);
-										const clamped = Number.isFinite(parsed)
-											? Math.min(2, Math.max(0, Math.round(parsed)))
-											: 0;
-										patchReview({ difficulty: clamped });
-									}}
-								/>
-							</label>
-							<div className={styles.field}>
-								Rewatch
-								<button
-									type="button"
-									className={styles.rewatch_button}
-									disabled={rewatch.pending || rewatchLogged}
-									onClick={handleLogRewatch}>
-									{rewatchLogged
-										? "Logged"
-										: rewatch.pending
-											? "Logging…"
-											: "Log today"}
-								</button>
-								{rewatch.error && (
-									<div className={styles.save_error}>{rewatch.error}</div>
-								)}
-							</div>
-						</div>
-
-						{/* Review body preview + edit button; actual editing (and the AI
-					diff) happens in ReviewBodyModal, which has room to lay them side by side. */}
-						<div className={styles.body_group}>
-							<label className={styles.field}>Body</label>
-
-							<button
-								type="button"
-								style={{ width: "5rem" }}
-								onClick={() => setIsBodyModalOpen(true)}>
-								Edit body
-							</button>
-						</div>
-					</div>
-
-					<span className={styles.divider} />
-
-					<div className={styles.danger_zone}>
-						<div className={styles.danger_zone_label}>Danger zone</div>
-						{draft?.isDeleted && (
-							<div className={styles.deleted_notice}>
-								Soft-deleted — hidden from every list.
-							</div>
-						)}
-						<div className={styles.danger_actions}>
-							<button
-								type="button"
-								onClick={handleToggleDeleted}
-								disabled={deletion.pending}>
-								{draft?.isDeleted ? "Restore" : "Soft delete"}
-							</button>
-
-							{!confirmHardDelete ? (
-								<button
-									type="button"
-									className={styles.danger_button}
-									onClick={() => setConfirmHardDelete(true)}
-									disabled={deletion.pending}>
-									Delete permanently…
-								</button>
-							) : (
-								<span className={styles.confirm_delete}>
-									Permanently delete &quot;{draft?.title}&quot;? This removes
-									its review, credits, and change log too, and cannot be undone.
-									<button
-										type="button"
-										className={styles.danger_button}
-										onClick={handleHardDelete}
-										disabled={deletion.pending}>
-										{deletion.pending ? "Deleting…" : "Yes, delete forever"}
-									</button>
-									<button
-										type="button"
-										onClick={() => setConfirmHardDelete(false)}
-										disabled={deletion.pending}>
-										Cancel
-									</button>
-								</span>
-							)}
-						</div>
-						{deletion.error && (
-							<div className={styles.save_error}>{deletion.error}</div>
-						)}
-					</div>
-
-					{save.error && <div className={styles.save_error}>{save.error}</div>}
+						</>
+					)}
 				</div>
-			</div>
-
-			<div className={styles.actions}>
-				<button onClick={handleSave} disabled={save.pending}>
-					{save.pending ? "Saving…" : "Save"}
-				</button>
-				<button onClick={handleClose}>Close</button>
 			</div>
 
 			{isBodyModalOpen && draft && (

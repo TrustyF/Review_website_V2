@@ -80,7 +80,10 @@ export function CollectionField({ mediaId }: { mediaId: number }) {
 
 	return (
 		<div className={editorStyles.field}>
-			Collection
+			<span className={editorStyles.label}>
+				Collection{" "}
+				<span className={editorStyles.label_note}>· saves right away</span>
+			</span>
 			{!loaded ? (
 				<span className={styles.muted}>Loading…</span>
 			) : current && !renaming ? (
@@ -110,14 +113,14 @@ export function CollectionField({ mediaId }: { mediaId: number }) {
 				<div className={styles.rename}>
 					<input
 						type="text"
-						className={editorStyles.field_input_wide}
+						className={editorStyles.input}
 						placeholder="Name"
 						value={nameDraft}
 						onChange={(e) => setNameDraft(e.target.value)}
 					/>
 					<input
 						type="text"
-						className={editorStyles.field_input_wide}
+						className={editorStyles.input}
 						placeholder="French name (optional)"
 						value={nameFrDraft}
 						onChange={(e) => setNameFrDraft(e.target.value)}
@@ -145,7 +148,7 @@ export function CollectionField({ mediaId }: { mediaId: number }) {
 			{loaded && !renaming && (
 				<input
 					type="text"
-					className={editorStyles.field_input_wide}
+					className={editorStyles.input}
 					placeholder={
 						current
 							? "Move to another collection…"
@@ -153,6 +156,12 @@ export function CollectionField({ mediaId }: { mediaId: number }) {
 					}
 					value={query}
 					onChange={(e) => setQuery(e.target.value)}
+					onKeyDown={(e) => {
+						if (e.key !== "Escape" || !query) return;
+						// Clears the search; the editor skips an Escape that's already handled.
+						e.preventDefault();
+						setQuery("");
+					}}
 				/>
 			)}
 			{trimmed && !renaming && (
@@ -188,7 +197,9 @@ export function CollectionField({ mediaId }: { mediaId: number }) {
 					)}
 				</ul>
 			)}
-			{action.error && <span className={styles.error}>{action.error}</span>}
+			{action.error && (
+				<span className={editorStyles.error}>{action.error}</span>
+			)}
 		</div>
 	);
 }

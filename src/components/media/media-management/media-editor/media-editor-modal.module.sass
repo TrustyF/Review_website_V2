@@ -1,5 +1,7 @@
 @use "@/app/styles/variables" as *
 
+$header-height: 4.5rem
+
 .wrapper
   background-color: var(--modal-bg)
   position: fixed
@@ -9,290 +11,306 @@
   height: 100vh
   overflow-y: auto
   z-index: 100
+  // Dark browser chrome for the date pickers and number spinners.
+  color-scheme: dark
 
-.wrapper_body
-  width: 80vw
-  margin: auto
-  padding: 2rem 0
+// Stays on top so the save state and Save are reachable from any scroll position.
+.header
+  position: sticky
+  top: 0
+  z-index: 2
+  background-color: var(--modal-bg)
+  border-bottom: 1px solid var(--surface-border)
 
+.header_content
+  display: flex
+  flex-flow: row
+  align-items: center
+  gap: 1rem
+  width: $content-width
+  max-width: 90vw
+  height: $header-height
+  margin: 0 auto
+
+.heading
+  flex: 1
+  min-width: 0
+  display: flex
+  flex-flow: column
+  gap: 0.4rem
+
+.title
+  overflow: hidden
+  text-overflow: ellipsis
+  white-space: nowrap
+  font-size: 1.2rem
+  font-weight: 600
+  // line-height 1 plus overflow hidden would clip descenders.
+  line-height: 1.2
+
+.meta
+  color: var(--accent2)
+  font-size: 0.8rem
+
+.save_status
+  max-width: 18rem
+  color: var(--accent2)
+  font-size: 0.8rem
+  line-height: 1.3
+  text-align: right
+
+  &[data-error="true"]
+    color: var(--danger)
+
+.save_button
+  flex: none
+  padding: 0.6rem 1.3rem
+  border-radius: 2rem
+  background: var(--brand)
+  color: var(--background)
+  font-family: $font-body
+  font-size: 0.95rem
+  font-weight: 600
+  cursor: pointer
+
+  &:hover
+    background: var(--brand-hover)
+
+  &[aria-disabled="true"]
+    background: var(--accent1-tint)
+    color: var(--accent2)
+    cursor: default
+
+.close_button
+  flex: none
+  padding: 0.6rem 0.5rem
+  color: var(--accent2)
+  font-size: 0.9rem
+  cursor: pointer
+
+  &:hover
+    color: var(--foreground)
+
+  &[aria-disabled="true"]
+    opacity: 0.5
+    cursor: default
+
+.body
   display: flex
   flex-flow: row
   align-items: flex-start
-  gap: 2rem
+  gap: 2.5rem
+  width: $content-width
+  max-width: 90vw
+  margin: 0 auto
+  padding: 2rem 0 4rem
 
-.divider
-  background-color: var(--accent1)
-  width: 100%
-  height: 1px
+  @media (max-width: $mobile-breakpoint)
+    flex-flow: column
 
-// Sticky so stays in view while content scrolls
+// Sticky so it stays in view while the fields scroll.
 .poster_column
   position: sticky
-  top: 2rem
+  top: calc(#{$header-height} + 2rem)
+  // Sticky makes a stacking context; this lifts the poster picker over the fields beside it.
+  z-index: 1
   flex: none
-  width: 16rem
-
+  width: 13rem
   display: flex
   flex-flow: column
+  gap: 0.75rem
+
+  @media (max-width: $mobile-breakpoint)
+    position: relative
+    top: 0
+
+.poster_button
+  cursor: pointer
+  transition: filter 150ms ease
+
+  &:hover
+    filter: brightness(0.8)
+
+  @media (prefers-reduced-motion: reduce)
+    transition: none
+
+.poster_status
+  display: flex
   align-items: center
+  justify-content: space-between
   gap: 0.5rem
+
+.poster_undo
+  color: var(--accent2)
+  font-size: 0.8rem
+  cursor: pointer
+
+  &:hover
+    color: var(--foreground)
+
+// A pasted URL can be on any host, so it skips MediaPoster's next/image but keeps its look.
+.pasted_poster
+  display: block
+  width: 100%
+  border-radius: 0.25rem
+  background: var(--accent1-tint)
+  box-shadow: 0 2px 6px var(--overlay-backdrop)
+  object-fit: cover
 
 .enriched_ago
   color: var(--accent1)
   font-family: $font-mono
-  font-size: 0.85rem
+  font-size: 0.75rem
 
 .content_column
   flex: 1
   min-width: 0
-
+  width: 100%
   display: flex
   flex-flow: column
-  gap: 2rem
+  gap: 2.5rem
 
-.details_group
+.section
   display: flex
   flex-flow: column
-  gap: 0.75rem
-  padding: 0 20px
+  gap: 1.25rem
 
-// Grid so date_group is auto, details_row_secondary is 1fr (not shrink-to-fit)
-.details_row
+.section_title
+  padding-bottom: 0.5rem
+  border-bottom: 1px solid var(--accent1)
+  font-size: 1.2rem
+  font-weight: 600
+
+.row
+  display: flex
+  flex-flow: row wrap
+  align-items: flex-end
+  gap: 1.25rem 1.75rem
+
+.columns
   display: grid
-  grid-template-columns: auto 1fr
+  grid-template-columns: repeat(2, minmax(0, 1fr))
   align-items: start
-  gap: 2rem
+  gap: 1.25rem 1.75rem
 
-// Release date + Watched on, side by side as one grid cell (see .details_row)
-.date_group
-  display: flex
-  flex-flow: row
-  gap: 2rem
+  @media (max-width: $mobile-breakpoint)
+    grid-template-columns: minmax(0, 1fr)
 
-// Grouped right of date_group; min-width:0 lets fields shrink
-.details_row_secondary
-  display: flex
-  flex-flow: row wrap
-  justify-content: flex-end
-  gap: 2rem
-  min-width: 0
-
-// Public rating and the two trailers.
-.source_fields
-  display: flex
-  flex-flow: row wrap
-  align-items: flex-start
-  gap: 2rem
-
-.review_fields
-  display: flex
-  flex-flow: row
-  gap: 2rem
-  padding: 20px
+// --- Shared by the field components in ./components ---
 
 .field
   display: flex
   flex-flow: column
-  gap: 0.25rem
+  align-items: flex-start
+  gap: 0.5rem
   min-width: 0
+
+  // A labelled input inside a field that also holds its preview.
+  & > label
+    width: 100%
+
+.label
+  color: var(--accent2)
+  font-size: 0.75rem
+  text-transform: uppercase
+
+// For controls that don't wait for Save.
+.label_note
   color: var(--accent1)
+  text-transform: none
+
+.hint
+  color: var(--accent2)
   font-size: 0.8rem
+  line-height: 1.3
 
-.field_input_wide
+.error
+  color: var(--danger)
+  font-size: 0.8rem
+  line-height: 1.3
+
+.input
   width: 100%
-  max-width: 30rem
   min-width: 0
-  padding: 0.1rem 0.3rem
-  border: none
-  border-bottom: 1px solid var(--accent1)
-  background: transparent
-  color: var(--foreground)
-  font-family: $font-body
-  font-size: 1.1rem
-
-.field_textarea
-  width: 100%
-  max-width: 30rem
-  min-height: 4rem
-  padding: 0.4rem
-  border: 1px solid var(--accent1)
-  border-radius: 0.25rem
-  background: transparent
+  height: 2.25rem
+  padding: 0 0.6rem
+  border: 1px solid var(--surface-border)
+  border-radius: 0.4rem
+  background: var(--background)
   color: var(--foreground)
   font-family: $font-body
   font-size: 1rem
+
+  &::placeholder
+    color: var(--accent1)
+
+  &:hover
+    border-color: var(--accent1)
+
+  &:focus
+    outline: none
+    border-color: var(--brand)
+
+.input_number
+  @extend .input
+  width: 5rem
+
+.input_date
+  @extend .input
+  width: 10rem
+
+.textarea
+  @extend .input
+  height: auto
+  min-height: 7rem
+  padding: 0.5rem 0.6rem
+  color: var(--body)
+  line-height: 1.5
   resize: vertical
 
-// Shared by poster/banner URL fields; preview aspect ratio from image only
-.url_input_row
+.with_icon
   display: flex
-  flex-flow: row
-  gap: 0.5rem
-  min-width: 0
+  align-items: center
+  gap: 0.4rem
 
-  button
-    padding: 0 8px
-    cursor: pointer
-
-.url_preview
-  height: 6rem
-  border-radius: 0.25rem
-  margin-top: 0.25rem
-
-.url_applied
-  color: var(--accent1)
-  font-size: 0.75rem
-
-.url_invalid
-  color: var(--danger)
-  font-size: 0.75rem
-
-// Short, single-value fields (Rating/Liked/Difficulty/Rewatch) laid out side by side
-// instead of stacked, so this row doesn't tower over .body_group next to it.
-.quick_review
+.pills
   display: flex
   flex-flow: row wrap
-  align-items: flex-start
-  gap: 2rem
+  gap: 0.5rem
 
-// Default field look: transparent, underlined, matches review typography
-.field_input
-  width: 4rem
-  padding: 0.1rem 0.3rem
-  border: none
-  border-bottom: 1px solid var(--accent1)
-  background: transparent
-  color: var(--foreground)
-  font-family: $font-body
-  font-size: 1.1rem
+.pill
+  @include toggle-pill
+  display: inline-flex
+  align-items: center
+  gap: 0.4rem
+  height: 2.25rem
 
-// Same as field_input but wide for mm/dd/yyyy
-.field_input_date
-  width: 9.5rem
-  padding: 0.1rem 0.3rem
-  border: none
-  border-bottom: 1px solid var(--accent1)
-  background: transparent
-  color: var(--foreground)
-  font-family: $font-body
-  font-size: 1.1rem
+  &[aria-disabled="true"]
+    opacity: 0.5
+    cursor: default
 
-.field_checkbox
-  accent-color: var(--foreground)
-
-// Same underlined no-box look, auto-width and clickable
-.rewatch_button
-  width: auto
-  padding: 0.1rem 0.3rem
-  border: none
-  border-bottom: 1px solid var(--accent1)
-  background: transparent
-  color: var(--foreground)
-  font-family: $font-body
-  font-size: 1.1rem
+.button
+  display: inline-flex
+  align-items: center
+  height: 2.25rem
+  padding: 0 0.8rem
+  border-radius: 0.5rem
+  background: var(--brand-muted)
+  color: var(--brand)
+  font-size: 0.85rem
   cursor: pointer
 
-  &:disabled
+  &:hover
+    color: var(--brand-hover)
+
+  &[aria-disabled="true"]
+    opacity: 0.5
     cursor: default
-    opacity: 0.6
 
-.rating_group
-  display: flex
-  flex-flow: row
-  align-items: center
-  gap: 0.2rem
-
-.body_group
-  display: flex
-  flex-flow: column
-  align-items: flex-start
-  gap: 0.5rem
-
-// Read-only glimpse of the body — actual editing happens in
-// ReviewBodyModal. Clamped so a long review doesn't blow out the row.
-.body_preview
-  width: 30rem
-  max-height: 8rem
-  overflow-y: auto
-  padding: 0.5rem
-  border: 1px solid var(--accent1)
+.preview
+  height: 6rem
+  max-width: 100%
+  aspect-ratio: 16 / 9
   border-radius: 0.25rem
-  color: var(--body)
-  font-family: $font-body
-  font-size: 1rem
-  line-height: 1.5rem
-  white-space: pre-wrap
-
-  em
-    color: var(--accent1)
-    font-style: italic
-
-.actions
-  position: fixed
-  right: 0
-  top: 0
-  display: flex
-  flex-flow: row
-  gap: 0.5rem
-  padding: 10px
-
-  button
-    padding: 5px 8px
-
-.save_error
-  color: var(--danger)
-  padding: 0 20px
-
-.picker_group
-  display: flex
-  flex-flow: column
-  gap: 0.4rem
-  width: 100%
-
-.picker_label
-  color: var(--accent1)
-  font-size: 0.8rem
-
-.banner_preview
-  width: 100%
-  max-width: 5rem
-  aspect-ratio: 16/9
+  background: var(--accent1-tint)
   object-fit: cover
-  border-radius: 0.25rem
-
-.danger_zone
-  display: flex
-  flex-flow: column
-  gap: 0.5rem
-  padding: 0 20px
-
-.danger_zone_label
-  color: var(--danger)
-  font-size: 0.8rem
-
-.deleted_notice
-  color: var(--danger)
-  font-size: 0.85rem
-
-.danger_actions
-  display: flex
-  flex-flow: row
-  align-items: center
-  gap: 0.5rem
-
-  button
-    padding: 5px 8px
-    cursor: pointer
-
-.danger_button
-  border-color: var(--danger)
-  color: var(--danger)
-
-.confirm_delete
-  display: flex
-  flex-flow: row
-  align-items: center
-  gap: 0.5rem
-  color: var(--danger)
-  font-size: 0.85rem
-
