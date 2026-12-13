@@ -2,6 +2,7 @@
 import { requireAdmin } from "@/lib/auth/require-admin";
 import Anthropic from "@anthropic-ai/sdk";
 import {
+	CLAUDE_MODEL,
 	CLAUDE_PROOFREAD_MODEL,
 	claudeCostUsd,
 	TRANSLATION_MODELS,
@@ -13,8 +14,10 @@ import {
 	REVIEW_TRANSLATION_SYSTEM,
 	unmarkTranslatedMarkup,
 } from "@/lib/i18n/review-translation";
+import { buildExpansionRequest } from "@/lib/review-expansion";
+import { getExpansionContext } from "@/server/reviews/review-expansion-context";
 
-// AI proofreading/translation for review bodies. Read-only: callers decide what to copy in.
+// AI proofreading/translation/expansion for review bodies. Read-only: callers decide what to copy in.
 
 const MARKUP_PLACEHOLDER_REGEX = /⟦MARKUP(\d+)⟧/g;
 
@@ -39,21 +42,22 @@ function restoreMarkup(text: string, spans: string[]): string {
 async function generateText(
 	model: string,
 	systemText: string,
-	content: string,
+	content: string | Anthropic.MessageParam[],
+	// Low by default: thinking is billed as output, and most of these tasks gain little from more.
+	effort: "low" | "medium" = "low",
 ): Promise<{ text: string; costUsd: number }> {
 	const client = new Anthropic();
 	const response = await client.messages.create({
 		model,
 		// Thinking is always on and counts toward this, so leave room beyond the reply itself.
 		max_tokens: 16000,
-		// Low on both: thinking is billed as output, and neither task gains much from more.
-		output_config: { effort: "low" },
-		// Below the ~1024-token minimum this prompt won't actually get cached
-		// today, but marking it costs nothing and covers it if it ever grows.
+		output_config: { effort },
+		// Only the expansion prompt is long enough to actually be cached; harmless on the others.
 		system: [
 			{ type: "text", text: systemText, cache_control: { type: "ephemeral" } },
 		],
-		messages: [{ role: "user", content }],
+		messages:
+			typeof content === "string" ? [{ role: "user", content }] : content,
 	});
 	console.info(`[review-ai] ${model}`, response.usage);
 	if (response.stop_reason !== "end_turn") {
@@ -102,4 +106,31 @@ export async function suggestReviewTranslation(
 		marked,
 	);
 	return { text: unmarkTranslatedMarkup(text, urls), costUsd };
+}
+
+// Read-only — writes a draft's notes out as a full review in the style of the published ones.
+export async function suggestReviewExpansion(
+	mediaId: number,
+	notes: string,
+): Promise<{ text: string; costUsd: number }> {
+	await requireAdmin();
+	if (!notes.trim()) return { text: "", costUsd: 0 };
+
+	const { media, cast, samples } = await getExpansionContext(mediaId);
+	const { marked, urls } = markMarkupForTranslation(notes);
+
+	const { system, messages } = buildExpansionRequest(
+		samples,
+		media,
+		cast,
+		marked,
+	);
+	// Medium: low made up reasons that weren't in the notes, high padded.
+	const { text, costUsd } = await generateText(
+		CLAUDE_MODEL,
+		system,
+		messages,
+		"medium",
+	);
+	return { text: unmarkTranslatedMarkup(text, urls).trim(), costUsd };
 }

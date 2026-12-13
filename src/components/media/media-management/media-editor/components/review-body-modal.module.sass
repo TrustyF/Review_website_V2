@@ -65,9 +65,28 @@
   font-size: 0.8rem
   line-height: 1.1rem
 
+.column_actions
+  display: flex
+  flex-flow: row wrap
+  justify-content: flex-end
+  gap: 0.5rem
+
 .column_action
   flex: none
   height: 2rem
+
+.footer_row
+  display: flex
+  flex-flow: row wrap
+  gap: 0 1rem
+
+.footer_action
+  width: fit-content
+  color: var(--brand)
+  cursor: pointer
+
+  &:hover
+    color: var(--brand-hover)
 
 .toolbar
   display: flex
@@ -119,6 +138,9 @@
   gap: 1rem
   color: var(--accent2)
   font-size: 0.85rem
+
+.expansion
+  white-space: pre-wrap
 
 .syntax_help
   flex: 1
