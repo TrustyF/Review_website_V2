@@ -25,6 +25,9 @@ const IMAGE_CLOSE_REGEX = new RegExp(
 // Standalone token for markup restored verbatim (spacers); its index points into `urls` too.
 const KEEP_PREFIX = "⟦KEEP";
 const KEEP_REGEX = new RegExp(`${KEEP_PREFIX}(\\d+)⟧`, "g");
+// Stands for the "-# " that opens a caption line. Trailing spaces are the model's, if any.
+const CAPTION_LINE = "⟦CAPTION_LINE⟧";
+const CAPTION_LINE_REGEX = new RegExp(`${CAPTION_LINE}[ \\t]*`, "g");
 
 export function markMarkupForTranslation(body: string): {
 	marked: string;
@@ -43,6 +46,8 @@ export function markMarkupForTranslation(body: string): {
 			linkText,
 			linkUrl,
 			spacer,
+			_spacerHeight,
+			captionMarker,
 		) => {
 			if (spoilerText !== undefined) {
 				return `${SPOILER_OPEN}${spoilerText}${SPOILER_CLOSE}`;
@@ -59,6 +64,7 @@ export function markMarkupForTranslation(body: string): {
 				const index = urls.push(match) - 1;
 				return `${KEEP_PREFIX}${index}⟧`;
 			}
+			if (captionMarker !== undefined) return CAPTION_LINE;
 			const index = urls.push(linkUrl) - 1;
 			return `${LINK_OPEN}${linkText}${LINK_CLOSE_PREFIX}${index}⟧`;
 		},
@@ -70,6 +76,7 @@ export function unmarkTranslatedMarkup(text: string, urls: string[]): string {
 	const withSpoilers = text
 		.replaceAll(SPOILER_OPEN, "||")
 		.replaceAll(SPOILER_CLOSE, "||")
+		.replace(CAPTION_LINE_REGEX, "-# ")
 		.replace(
 			KEEP_REGEX,
 			(full, indexStr: string) => urls[Number(indexStr)] ?? full,
@@ -96,10 +103,10 @@ export function unmarkTranslatedMarkup(text: string, urls: string[]): string {
 }
 
 // For prompts that rewrite marked text in English (translation words its own version).
-export const REVIEW_MARKER_INSTRUCTIONS = `The text may contain marker tokens. ${SPOILER_OPEN}some phrase${SPOILER_CLOSE} hides a spoiler: whatever he wrote inside stays inside the pair, and nothing else goes in. ${LINK_OPEN}some phrase${LINK_CLOSE_PREFIX}0⟧ and ${IMAGE_OPEN}some phrase${IMAGE_CLOSE_PREFIX}1⟧ are a link and an image, and ${KEEP_PREFIX}2⟧ is a spacer: keep each one exactly as it is, with images and spacers as their own paragraph, near the point they go with. Never add markers that aren't in the notes.`;
+export const REVIEW_MARKER_INSTRUCTIONS = `The text may contain marker tokens. ${SPOILER_OPEN}some phrase${SPOILER_CLOSE} hides a spoiler: whatever he wrote inside stays inside the pair, and nothing else goes in. ${LINK_OPEN}some phrase${LINK_CLOSE_PREFIX}0⟧ and ${IMAGE_OPEN}some phrase${IMAGE_CLOSE_PREFIX}1⟧ are a link and an image, and ${KEEP_PREFIX}2⟧ is a spacer: keep each one exactly as it is, with images and spacers as their own paragraph, near the point they go with. ${CAPTION_LINE} opens a small caption: keep it at the start of that caption's text, as its own paragraph. Never add markers that aren't in the notes.`;
 
 export const REVIEW_TRANSLATION_SYSTEM = `You translate review text for a personal movie/TV/manga/game log from English to French. Keep the reviewer's opinions and tone — a natural translation that reads as if written in French, not a literal one.
 
 ${FRENCH_STYLE_RULES}
 
-The text contains marker tokens in pairs, e.g. ${SPOILER_OPEN}some phrase${SPOILER_CLOSE} or ${LINK_OPEN}some phrase${LINK_CLOSE_PREFIX}0⟧ or ${IMAGE_OPEN}some phrase${IMAGE_CLOSE_PREFIX}1⟧ (the phrase may be empty; an image's phrase may also contain ${IMAGE_CAPTION} followed by its caption, keep that token between the two translated parts) — translate the phrase inside a pair normally, as part of the surrounding sentence, but leave the marker tokens themselves exactly as they are, immediately before/after the translated phrase: don't add, remove, rename, reorder, or explain them. Standalone tokens like ${KEEP_PREFIX}2⟧ stand for layout and must stay exactly where they are. Reply with only the translated text: no preamble, no explanation, no surrounding quotes.`;
+The text contains marker tokens in pairs, e.g. ${SPOILER_OPEN}some phrase${SPOILER_CLOSE} or ${LINK_OPEN}some phrase${LINK_CLOSE_PREFIX}0⟧ or ${IMAGE_OPEN}some phrase${IMAGE_CLOSE_PREFIX}1⟧ (the phrase may be empty; an image's phrase may also contain ${IMAGE_CAPTION} followed by its caption, keep that token between the two translated parts) — translate the phrase inside a pair normally, as part of the surrounding sentence, but leave the marker tokens themselves exactly as they are, immediately before/after the translated phrase: don't add, remove, rename, reorder, or explain them. Standalone tokens like ${KEEP_PREFIX}2⟧ stand for layout and must stay exactly where they are. ${CAPTION_LINE} opens a caption: leave it at the start of its line and translate the text after it. Reply with only the translated text: no preamble, no explanation, no surrounding quotes.`;

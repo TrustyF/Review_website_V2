@@ -193,7 +193,13 @@ type ReviewImage = {
 	caption: string | undefined;
 };
 type ReviewBodyBlock =
-	| { kind: "paragraph"; key: number; nodes: ReactNode[]; hasSpoiler: boolean }
+	| {
+			kind: "paragraph";
+			key: number;
+			nodes: ReactNode[];
+			hasSpoiler: boolean;
+			isCaption: boolean;
+	  }
 	| { kind: "images"; key: number; images: ReviewImage[] }
 	| { kind: "spacer"; key: number; height: string | undefined };
 
@@ -201,7 +207,7 @@ function isBlank(node: ReactNode): boolean {
 	return typeof node === "string" && node.trim() === "";
 }
 
-// Parses ||spoiler||, ![alt](url), [text](url) and [spacer] over the entire input in one pass (rather than per-paragraph) so a spoiler can span a paragraph break.
+// Parses ||spoiler||, ![alt](url), [text](url), [spacer] and "-# " captions over the entire input in one pass (rather than per-paragraph) so a spoiler can span a paragraph break.
 function splitReviewBody(
 	text: string,
 	spoilersInteractive: boolean,
@@ -212,6 +218,7 @@ function splitReviewBody(
 	const blocks: ReviewBodyBlock[] = [];
 	let currentNodes: ReactNode[] = [];
 	let currentHasSpoiler = false;
+	let currentIsCaption = false;
 	let blockKey = 0;
 	let inlineKey = 0;
 
@@ -223,10 +230,12 @@ function splitReviewBody(
 				key: blockKey++,
 				nodes: currentNodes,
 				hasSpoiler: currentHasSpoiler,
+				isCaption: currentIsCaption,
 			});
 		}
 		currentNodes = [];
 		currentHasSpoiler = false;
+		currentIsCaption = false;
 	}
 
 	function pushPlainText(raw: string) {
@@ -282,6 +291,10 @@ function splitReviewBody(
 					height: match[9] && `${match[9]}px`,
 				});
 			}
+		} else if (match[10] !== undefined) {
+			// Starts its own block, which runs to the next blank line like any paragraph.
+			flushParagraph();
+			currentIsCaption = true;
 		} else {
 			const linkText = match[6]!;
 			const url = match[7]!;
@@ -405,7 +418,12 @@ export function ReviewBody({
 				) : (
 					<Fragment key={block.key}>
 						{block.key === noticeBlockKey && <SpoilerNotice />}
-						<p className={paragraphClassName}>{block.nodes}</p>
+						<p
+							className={
+								block.isCaption ? styles.text_caption : paragraphClassName
+							}>
+							{block.nodes}
+						</p>
 					</Fragment>
 				),
 			)}

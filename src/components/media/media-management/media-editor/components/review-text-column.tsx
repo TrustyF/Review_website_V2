@@ -112,6 +112,14 @@ export function ReviewTextColumn({
 		insertBlock(textarea, at, at, "[spacer", "]");
 	}
 
+	// Turns the selection into its own centered caption paragraph.
+	function handleCenteredCaption() {
+		const textarea = textareaRef.current;
+		if (!textarea) return;
+		const { selectionStart, selectionEnd } = textarea;
+		insertBlock(textarea, selectionStart, selectionEnd, "-# ", "");
+	}
+
 	// Inserts ![selection](clipboard URL) as its own paragraph; an empty selection leaves the cursor in the alt brackets.
 	// A /cropped/ URL is first copied into the media's review-image dir, since crops expire after 24h.
 	async function handleImage() {
@@ -222,6 +230,13 @@ export function ReviewTextColumn({
 						disabled={readOnly}
 						onClick={handleCaption}>
 						Caption
+					</Clickable>
+					<Clickable
+						className={styles.tool}
+						title="Turn the selected text into a centered caption, no image needed"
+						disabled={readOnly}
+						onClick={handleCenteredCaption}>
+						Centered caption
 					</Clickable>
 					<Clickable
 						className={styles.tool}

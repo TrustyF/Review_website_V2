@@ -34,6 +34,13 @@ export function ReviewSyntaxHelp() {
 					contain a double quote.
 				</dd>
 				<dt>
+					<code>-# text</code>
+				</dt>
+				<dd>
+					Centered caption without an image. Goes at the start of a line and
+					runs to the next blank line; links and spoilers work inside.
+				</dd>
+				<dt>
 					<code>[spacer]</code> / <code>[spacer =40]</code>
 				</dt>
 				<dd>Blank vertical space, optionally N px tall.</dd>

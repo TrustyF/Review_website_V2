@@ -32,7 +32,7 @@ function tokenizeBody(body: string): Atom[] {
 				pushWords(atoms, paragraph.slice(lastIndex, match.index));
 			}
 
-			// Images (groups 2-5) and spacers (8-9) are dropped: too heavy / pointless in a 60-word excerpt.
+			// Images (groups 2-5) and spacers (8-9) are dropped: too heavy / pointless in a 60-word excerpt. A caption (10) loses its marker, not its text.
 			const [, spoilerText, , , , , linkText, linkUrl] = match;
 			if (spoilerText != null) {
 				atoms.push({ kind: "spoiler" });
