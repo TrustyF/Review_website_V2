@@ -4,7 +4,6 @@ import { useAsyncAction } from "@/lib/use-async-action";
 import { useScrollLock } from "@/lib/use-scroll-lock";
 import {
 	suggestReviewCorrection,
-	suggestReviewExpansion,
 	suggestReviewTranslation,
 } from "@/components/media/media-management/media-editor/review-ai-actions";
 import {
@@ -30,6 +29,9 @@ import editorStyles from "../media-editor-modal.module.sass";
 import styles from "./review-body-modal.module.sass";
 
 const AUTOSAVE_DELAY_MS = 2000;
+
+const OUT_OF_CREDITS =
+	"Out of Claude API credits. Top up on the Claude Console's Billing page, then try again.";
 
 const TABS = [
 	{ value: "en", label: "English" },
@@ -157,7 +159,6 @@ export function ReviewBodyModal({
 			setSaved({ body: initialBody, bodyFr: initialBodyFr });
 			setDraftSavedAt(null);
 			setDraftError(null);
-			setReplacedNotes(null);
 		} catch {
 			setDraftError("Couldn't discard the draft.");
 		}
@@ -216,82 +217,36 @@ export function ReviewBodyModal({
 	const [suggestion, setSuggestion] = useState<string | null>(null);
 	const suggest = useAsyncAction();
 
-	const expand = useAsyncAction();
-	const [expansion, setExpansion] = useState<{
-		text: string;
-		costUsd: number;
-	} | null>(null);
-	// The notes an expansion replaced, kept because autosave overwrites them in the draft.
-	const [replacedNotes, setReplacedNotes] = useState<{
-		notes: string;
-		text: string;
-	} | null>(null);
-
 	const translate = useAsyncAction();
 	const [translateModel, setTranslateModel] = useState<TranslationModelId>(
 		TRANSLATION_MODELS[0].id,
 	);
-	const [lastTranslation, setLastTranslation] = useState<{
-		label: string;
-		costUsd: number;
-	} | null>(null);
+	const [lastTranslation, setLastTranslation] = useState<string | null>(null);
 
 	async function handleSuggest() {
 		if (!body.trim()) return;
-		expand.setError(null);
 		await suggest.run(async () => {
-			setSuggestion(await suggestReviewCorrection(body));
-			setExpansion(null);
+			const text = await suggestReviewCorrection(body);
+			if (text === null) suggest.setError(OUT_OF_CREDITS);
+			else setSuggestion(text);
 		}, "Failed to get a suggestion. Try again.");
-	}
-
-	async function handleExpand() {
-		if (!body.trim()) return;
-		suggest.setError(null);
-		await expand.run(async () => {
-			setExpansion(await suggestReviewExpansion(mediaId, body));
-		}, "Failed to write it out. Try again.");
-	}
-
-	function handleUseExpansion() {
-		if (!expansion) return;
-		setReplacedNotes({ notes: body, text: expansion.text });
-		setBody(expansion.text);
-		setExpansion(null);
-		// Compared against the notes, so it no longer applies.
-		setSuggestion(null);
-	}
-
-	function handleRestoreNotes() {
-		if (!replacedNotes) return;
-		if (
-			body !== replacedNotes.text &&
-			!window.confirm("Go back to your notes and lose the edits since?")
-		) {
-			return;
-		}
-		setBody(replacedNotes.notes);
-		setReplacedNotes(null);
-		setSuggestion(null);
 	}
 
 	async function handleTranslate() {
 		if (!body.trim()) return;
 		await translate.run(async () => {
-			const { text, costUsd } = await suggestReviewTranslation(
-				body,
-				translateModel,
-			);
+			const text = await suggestReviewTranslation(body, translateModel);
+			if (text === null) {
+				translate.setError(OUT_OF_CREDITS);
+				return;
+			}
 			setBodyFr(text);
 			const label =
 				TRANSLATION_MODELS.find((option) => option.id === translateModel)
 					?.label ?? translateModel;
-			setLastTranslation({ label, costUsd });
+			setLastTranslation(label);
 		}, "Failed to translate. Try again.");
 	}
-
-	const aiPending = suggest.pending || expand.pending;
-	const aiError = expand.error ?? suggest.error;
 
 	useScrollLock();
 
@@ -368,28 +323,15 @@ export function ReviewBodyModal({
 					/>
 					<div className={styles.column}>
 						<div className={styles.column_header}>
-							<span className={editorStyles.label}>Suggestions</span>
-							<div className={styles.column_actions}>
-								<Clickable
-									className={`${editorStyles.button} ${styles.column_action}`}
-									title="Turn the notes in the English field into a full review, in the style of your published ones"
-									disabled={aiPending || !draftLoaded || !body.trim()}
-									onClick={handleExpand}>
-									{expand.pending ? "Writing…" : "Write it out"}
-								</Clickable>
-								<Clickable
-									className={`${editorStyles.button} ${styles.column_action}`}
-									disabled={aiPending || !draftLoaded || !body.trim()}
-									onClick={handleSuggest}>
-									{suggest.pending ? "Checking…" : "Suggest corrections"}
-								</Clickable>
-							</div>
+							<span className={editorStyles.label}>Proofreading</span>
+							<Clickable
+								className={`${editorStyles.button} ${styles.column_action}`}
+								disabled={suggest.pending || !draftLoaded || !body.trim()}
+								onClick={handleSuggest}>
+								{suggest.pending ? "Checking…" : "Suggest corrections"}
+							</Clickable>
 						</div>
-						{expansion !== null ? (
-							<div className={`${styles.box} ${styles.expansion}`}>
-								{expansion.text}
-							</div>
-						) : suggestion !== null ? (
+						{suggestion !== null ? (
 							<ReviewDiff
 								before={body}
 								after={suggestion}
@@ -397,46 +339,14 @@ export function ReviewBodyModal({
 							/>
 						) : (
 							<div className={`${styles.box} ${styles.placeholder}`}>
-								<span>
-									Write it out expands your notes into a full review, in the
-									style of your published ones.
-								</span>
-								<span>
-									Suggest corrections shows grammar and wording fixes, compared
-									against your text.
-								</span>
+								AI corrections show up here, compared against your text.
 							</div>
 						)}
 						<div className={styles.column_footer}>
-							{aiError ? (
-								<span className={editorStyles.error}>{aiError}</span>
-							) : expansion !== null ? (
-								<div className={styles.footer_row}>
-									<Clickable
-										className={styles.footer_action}
-										onClick={handleUseExpansion}>
-										Replace my notes with this
-									</Clickable>
-									<Clickable
-										className={styles.footer_action}
-										onClick={() => setExpansion(null)}>
-										Dismiss
-									</Clickable>
-									<span>${expansion.costUsd.toFixed(4)}</span>
-								</div>
+							{suggest.error ? (
+								<span className={editorStyles.error}>{suggest.error}</span>
 							) : (
-								<div className={styles.footer_row}>
-									{suggestion !== null && (
-										<span>Click a highlighted change to apply it</span>
-									)}
-									{replacedNotes && (
-										<Clickable
-											className={styles.footer_action}
-											onClick={handleRestoreNotes}>
-											Restore my notes
-										</Clickable>
-									)}
-								</div>
+								suggestion !== null && "Click a highlighted change to apply it"
 							)}
 						</div>
 					</div>
@@ -478,7 +388,7 @@ export function ReviewBodyModal({
 							) : (
 								lastTranslation &&
 								!translate.pending &&
-								`Last translation: ${lastTranslation.label}, $${lastTranslation.costUsd.toFixed(4)}`
+								`Last translation: ${lastTranslation}`
 							)}
 						</div>
 					</div>

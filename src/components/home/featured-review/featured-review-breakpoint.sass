@@ -1,2 +1,14 @@
+@use "sass:math"
+
 // Shared switch point for both cards' .card_link media queries — separate from $mobile-breakpoint so it can move independently.
 $featured-review-mobile-breakpoint: 600px
+
+// media-detail.module.sass's .banner_image ratio, and the 16/9 source banners both pages crop.
+$detail-banner-ratio: math.div(1045, 370)
+$banner-source-ratio: math.div(16, 9)
+
+// Centers a $ratio crop on the same point as the detail page's shorter one: object-position shifts less in a
+// taller frame, so --focus-y (0-100) is scaled up. Clamped unitless, since object-position's % basis is negative.
+@mixin detail-banner-center($ratio)
+  $scale: math.div(1 - math.div($banner-source-ratio, $detail-banner-ratio), 1 - math.div($banner-source-ratio, $ratio))
+  object-position: 50% calc(clamp(0, 50 + (var(--focus-y) - 50) * #{$scale}, 100) * 1%)

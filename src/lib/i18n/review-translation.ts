@@ -5,8 +5,8 @@ import { FRENCH_STYLE_RULES } from "@/lib/i18n/french-style";
 
 // Unlike review-ai-actions.ts's extractMarkup, keeps span text inline (sentinel-wrapped) so
 // translation reaches it. URLs are pulled out entirely, never shown to the model.
-export const SPOILER_OPEN = "⟦SPOILER_OPEN⟧";
-export const SPOILER_CLOSE = "⟦SPOILER_CLOSE⟧";
+const SPOILER_OPEN = "⟦SPOILER_OPEN⟧";
+const SPOILER_CLOSE = "⟦SPOILER_CLOSE⟧";
 const LINK_OPEN = "⟦LINK_OPEN⟧";
 const LINK_CLOSE_PREFIX = "⟦LINK_CLOSE";
 const LINK_CLOSE_REGEX = new RegExp(
@@ -101,9 +101,6 @@ export function unmarkTranslatedMarkup(text: string, urls: string[]): string {
 		},
 	);
 }
-
-// For prompts that rewrite marked text in English (translation words its own version).
-export const REVIEW_MARKER_INSTRUCTIONS = `The text may contain marker tokens. ${SPOILER_OPEN}some phrase${SPOILER_CLOSE} hides a spoiler: whatever he wrote inside stays inside the pair, and nothing else goes in. ${LINK_OPEN}some phrase${LINK_CLOSE_PREFIX}0⟧ and ${IMAGE_OPEN}some phrase${IMAGE_CLOSE_PREFIX}1⟧ are a link and an image, and ${KEEP_PREFIX}2⟧ is a spacer: keep each one exactly as it is, with images and spacers as their own paragraph, near the point they go with. ${CAPTION_LINE} opens a small caption: keep it at the start of that caption's text, as its own paragraph. Never add markers that aren't in the notes.`;
 
 export const REVIEW_TRANSLATION_SYSTEM = `You translate review text for a personal movie/TV/manga/game log from English to French. Keep the reviewer's opinions and tone — a natural translation that reads as if written in French, not a literal one.
 

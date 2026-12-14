@@ -81,7 +81,7 @@ export function FeaturedReviewCardMobile({
 						fill
 						sizes="100vw"
 						className={styles.banner_image}
-						style={{ objectPosition: `50% ${media.bannerFocusY}%` }}
+						style={{ "--focus-y": media.bannerFocusY } as CSSProperties}
 						fetchPriority="high"
 					/>
 					<div className={styles.banner_backdrop} />

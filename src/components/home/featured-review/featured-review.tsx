@@ -230,17 +230,19 @@ function FeaturedReviewCard({
 			tabIndex={exiting ? -1 : undefined}>
 			{media.bannerSrc && (
 				<div className={styles.banner}>
-					<Image
-						src={media.bannerSrc}
-						alt=""
-						fill
-						sizes="(max-width: 950px) 100vw, 950px"
-						className={styles.banner_image}
-						style={{ objectPosition: `50% ${media.bannerFocusY}%` }}
-						// fetchPriority (not preload/priority) is what actually sets fetchpriority=high on the
-						// request — the initial hero is the page's LCP candidate, a swapped-in card wants it too.
-						fetchPriority="high"
-					/>
+					<div className={styles.banner_frame}>
+						<Image
+							src={media.bannerSrc}
+							alt=""
+							fill
+							sizes="(max-width: 950px) 100vw, 1045px"
+							className={styles.banner_image}
+							style={{ "--focus-y": media.bannerFocusY } as CSSProperties}
+							// fetchPriority (not preload/priority) is what actually sets fetchpriority=high on the
+							// request — the initial hero is the page's LCP candidate, a swapped-in card wants it too.
+							fetchPriority="high"
+						/>
+					</div>
 					<div className={styles.banner_backdrop} />
 				</div>
 			)}

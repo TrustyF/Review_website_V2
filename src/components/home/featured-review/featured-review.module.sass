@@ -1,3 +1,4 @@
+@use "sass:math"
 @use "@/app/styles/variables" as *
 @use "./featured-review-breakpoint" as *
 
@@ -97,14 +98,28 @@ $page-padding: 1.25rem
   position: relative
   width: 100%
   aspect-ratio: 21/9
+  overflow: hidden
   background-color: var(--background)
 
   @media (max-width: $content-width)
     width: calc(100% + #{$page-padding} * 2)
     margin-inline: calc(#{$page-padding} * -1)
 
+// Same 110% centered bleed as the detail page's banner, clipped by .banner.
+.banner_frame
+  position: absolute
+  inset: 0 -5%
+
+  @media (max-width: $content-width)
+    inset: 0
+
 .banner_image
   object-fit: cover
+  // .banner_frame is 110% as wide as the 21/9 banner.
+  @include detail-banner-center(math.div(21, 9) * 1.1)
+
+  @media (max-width: $content-width)
+    @include detail-banner-center(math.div(21, 9))
 
 .banner_backdrop
   position: absolute
