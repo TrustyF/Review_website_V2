@@ -4,7 +4,9 @@ import {
 	type CSSProperties,
 	Fragment,
 	type KeyboardEvent as ReactKeyboardEvent,
+	type MouseEvent as ReactMouseEvent,
 	ReactNode,
+	useCallback,
 	useContext,
 	useLayoutEffect,
 	useRef,
@@ -18,6 +20,7 @@ import { Clickable } from "@/components/ui/clickable";
 import { useDictionary } from "@/lib/i18n/i18n-context";
 import { useShowSpoilers } from "@/lib/spoilers/show-spoilers-context";
 import { EyeOff } from "lucide-react";
+import { ReviewImageLightbox } from "./review-image-lightbox";
 import styles from "./review.module.sass";
 
 // http(s) only, or a same-site relative path — never a scheme like
@@ -344,6 +347,8 @@ type ReviewBodyProps = {
 	imageClassName?: string | undefined;
 	// Explains the first spoiler: in-bar overlay, else SpoilerNotice above its paragraph. Needs a ReviewSpoilerProvider.
 	spoilerNotice?: boolean | undefined;
+	// Click an image to open it full-screen. Off inside links and clamped excerpts.
+	expandableImages?: boolean | undefined;
 };
 
 // Renders a review body as paragraphs with spoilers/links inline in their original position.
@@ -355,7 +360,14 @@ export function ReviewBody({
 	linksAsText = false,
 	imageClassName,
 	spoilerNotice = false,
+	expandableImages = false,
 }: ReviewBodyProps) {
+	const [expanded, setExpanded] = useState<ReviewImage | null>(null);
+	const triggerRef = useRef<HTMLElement | null>(null);
+	const closeLightbox = useCallback(() => {
+		setExpanded(null);
+		triggerRef.current?.focus({ preventScroll: true });
+	}, []);
 	// null until measured; only false (no bar line wide enough) shows the above-paragraph notice.
 	const [overlayFits, setOverlayFits] = useState<boolean | null>(null);
 	const blocks = splitReviewBody(
@@ -372,6 +384,10 @@ export function ReviewBody({
 			: undefined;
 	const renderImage = (image: ReviewImage, key: number) => {
 		const { url, alt, size, caption } = image;
+		const open = (target: HTMLElement) => {
+			triggerRef.current = target;
+			setExpanded(image);
+		};
 		// Captioned: the figure takes the width so a % still resolves against the body, the img fills it.
 		const imgStyle = caption
 			? { height: size.height, ...(size.width ? { width: "100%" } : {}) }
@@ -383,9 +399,21 @@ export function ReviewBody({
 				key={key}
 				src={url}
 				alt={alt}
-				className={imageClassName ?? styles.image}
+				className={`${imageClassName ?? styles.image} ${expandableImages ? styles.image_expandable : ""}`}
 				style={imgStyle}
 				loading="lazy"
+				{...(expandableImages && {
+					role: "button",
+					tabIndex: 0,
+					"aria-haspopup": "dialog" as const,
+					onClick: (e: ReactMouseEvent<HTMLImageElement>) =>
+						open(e.currentTarget),
+					onKeyDown: (e: ReactKeyboardEvent<HTMLImageElement>) => {
+						if (e.key !== "Enter" && e.key !== " ") return;
+						e.preventDefault();
+						open(e.currentTarget);
+					},
+				})}
 			/>
 		);
 		if (!caption) return img;
@@ -428,6 +456,13 @@ export function ReviewBody({
 						</p>
 					</Fragment>
 				),
+			)}
+			{expanded && (
+				<ReviewImageLightbox
+					url={expanded.url}
+					alt={expanded.alt}
+					onClose={closeLightbox}
+				/>
 			)}
 		</>
 	);

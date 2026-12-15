@@ -18,6 +18,7 @@ import {
 import { fetchImportedImage, saveCroppedImageAction } from "./crop-actions";
 import { useIsAdmin } from "@/lib/use-is-admin";
 import { AssetBrowser } from "@/components/media/asset-browser/asset-browser";
+import { Clickable } from "@/components/ui/clickable";
 import styles from "./image-crop-dev.module.sass";
 
 const DEFAULT_SHAPE: CropShapeId = "freeform";
@@ -36,6 +37,10 @@ const PREVIEW_SIZE = 160;
 
 // Where the compression slider starts; the shapes' own defaults range from 50 (posters) to 85 (freeform).
 const DEFAULT_QUALITY = 80;
+
+// Review image preset: big enough to be worth expanding in the lightbox.
+const REVIEW_PRESET_WIDTH = 1000;
+const REVIEW_PRESET_QUALITY = 70;
 
 // How much smaller the avatar "safe zone" guide is than the outer crop circle.
 // 0.86 leaves a 7%-of-diameter margin; visual guide only, doesn't affect save.
@@ -119,6 +124,13 @@ export function ImageCropTool() {
 		Number.isInteger(parsedOutputWidth) &&
 		parsedOutputWidth >= MIN_OUTPUT_WIDTH &&
 		parsedOutputWidth <= MAX_OUTPUT_WIDTH;
+	const cropWidth = cropArea ? Math.round(cropArea.width) : null;
+	// Resizing past the crop's own width only stretches it: a bigger file, no extra detail.
+	const upscaling =
+		resizeEnabled &&
+		outputWidthValid &&
+		cropWidth !== null &&
+		parsedOutputWidth > cropWidth;
 
 	// Shared by the file picker and URL import so both reset exactly the same state.
 	function loadFile(picked: File) {
@@ -219,6 +231,18 @@ export function ImageCropTool() {
 		setFreeCrop(FULL_CROP);
 	}
 
+	function handleReviewPreset() {
+		setResizeEnabled(true);
+		setOutputWidth(String(REVIEW_PRESET_WIDTH));
+		setQualityEnabled(true);
+		setQuality(REVIEW_PRESET_QUALITY);
+	}
+	const reviewPresetActive =
+		resizeEnabled &&
+		parsedOutputWidth === REVIEW_PRESET_WIDTH &&
+		qualityEnabled &&
+		quality === REVIEW_PRESET_QUALITY;
+
 	// Back to a fresh tool: default shape, no ratio lock, no resize, crop box reset.
 	function handleClearSettings() {
 		handleShapeChange(DEFAULT_SHAPE);
@@ -318,6 +342,13 @@ export function ImageCropTool() {
 						{shape.label}
 					</label>
 				))}
+				<Clickable
+					className={styles.preset_button}
+					data-active={reviewPresetActive}
+					title={`Resize to ${REVIEW_PRESET_WIDTH}px wide, compression quality ${REVIEW_PRESET_QUALITY}`}
+					onClick={handleReviewPreset}>
+					Review image ({REVIEW_PRESET_WIDTH}px, q{REVIEW_PRESET_QUALITY})
+				</Clickable>
 				<button
 					type="button"
 					className={styles.clear_button}
@@ -512,6 +543,11 @@ export function ImageCropTool() {
 										? `→ ${parsedOutputWidth} × ${Math.round(parsedOutputWidth / cropRatio)} px`
 										: `${MIN_OUTPUT_WIDTH}–${MAX_OUTPUT_WIDTH} px`}
 								</span>
+								{upscaling && (
+									<span className={styles.upscale_warning}>
+										Crop is only {cropWidth}px wide, so this upscales it
+									</span>
+								)}
 							</>
 						)}
 					</div>

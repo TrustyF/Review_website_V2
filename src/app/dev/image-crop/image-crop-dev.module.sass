@@ -1,3 +1,5 @@
+@use "@/app/styles/variables" as *
+
 .wrapper
   width: 820px
   max-width: 100%
@@ -18,9 +20,13 @@
   gap: 12px
   font-size: 0.85rem
 
-// Pushed to the end of the shape row.
-.clear_button
+// Pushes itself and Clear settings to the end of the shape row.
+.preset_button
+  @include toggle-pill
   margin-left: auto
+  padding: 0.2rem 0.6rem
+
+.clear_button
   padding: 0.2rem 0.6rem
   font-size: 0.8rem
 
@@ -118,6 +124,9 @@
 
 .resize_hint
   opacity: 0.7
+
+.upscale_warning
+  color: var(--warning)
 
 .quality_slider
   width: 12rem
