@@ -32,16 +32,15 @@ model Review {
 
   // Curated by an admin via the homepage's "manage featured reviews" modal
   // (featured-manager-modal.tsx) — takes priority over plain recency in
-  // FeaturedReview's hero (see app/page.tsx's getFeaturedReviewItems). No
-  // expiry field on purpose: the modal already makes un-featuring a
-  // one-click action, so a separate auto-expiry would just be a second way
-  // to do the same thing.
+  // FeaturedReview's hero (see app/page.tsx's getFeaturedReviewItems).
   featured Boolean @default(false)
+  // Optional auto-unpin time; null = featured until removed by hand. Cleared
+  // lazily by unpinExpiredFeatured when the homepage or the modal loads.
+  featuredUntil DateTime?
 
   // Curated by an admin via /admin/digest's review picker — the weekly
   // digest's "latest reviews" section shows exactly this set instead of
-  // whatever was reviewed in the past week. Same no-expiry rationale as
-  // `featured` above.
+  // whatever was reviewed in the past week. No expiry.
   inDigest Boolean @default(false)
 
   // Set once, the first time body actually goes from unset to set — see

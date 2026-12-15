@@ -20,47 +20,40 @@ function dateFor(
 	return media.watchedDate;
 }
 
-// Newest first; media missing the chosen date sorts last rather than being dropped.
-function sortMediaByDate(
-	media: MediaCardRecord[],
-	option: MediaDateSortOption,
-): MediaCardRecord[] {
-	return [...media].sort((a, b) => {
-		const dateA = dateFor(a, option);
-		const dateB = dateFor(b, option);
+export type MediaYearGroup<T = MediaCardRecord> = {
+	year: number | null;
+	items: T[];
+};
+
+// Buckets items by calendar year of dateOf, newest first, newest-first within each year too.
+// Items without a date get their own group at the end rather than being dropped.
+export function groupByYear<T>(
+	items: T[],
+	dateOf: (item: T) => Date | null,
+): MediaYearGroup<T>[] {
+	const sorted = [...items].sort((a, b) => {
+		const dateA = dateOf(a);
+		const dateB = dateOf(b);
 		if (dateA === null && dateB === null) return 0;
 		if (dateA === null) return 1;
 		if (dateB === null) return -1;
 		return dateB.getTime() - dateA.getTime();
 	});
-}
 
-export type MediaYearGroup = {
-	year: number | null;
-	items: MediaCardRecord[];
-};
-
-// Buckets media by calendar year, newest first; media missing that date gets its own group at the end rather than being dropped.
-export function groupMediaByYear(
-	media: MediaCardRecord[],
-	option: MediaDateSortOption,
-): MediaYearGroup[] {
-	const sorted = sortMediaByDate(media, option);
-
-	const years = new Map<number | null, MediaCardRecord[]>();
+	const years = new Map<number | null, T[]>();
 	for (const item of sorted) {
-		const date = dateFor(item, option);
-		const year = date ? date.getFullYear() : null;
+		const year = dateOf(item)?.getFullYear() ?? null;
 		const bucket = years.get(year);
 		if (bucket) bucket.push(item);
 		else years.set(year, [item]);
 	}
+	// Map keeps insertion order, which is already newest-first with null last.
+	return [...years.entries()].map(([year, items]) => ({ year, items }));
+}
 
-	return [...years.entries()]
-		.sort(([a], [b]) => {
-			if (a === null) return 1;
-			if (b === null) return -1;
-			return b - a;
-		})
-		.map(([year, items]) => ({ year, items }));
+export function groupMediaByYear(
+	media: MediaCardRecord[],
+	option: MediaDateSortOption,
+): MediaYearGroup[] {
+	return groupByYear(media, (item) => dateFor(item, option));
 }

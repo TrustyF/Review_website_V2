@@ -29,6 +29,16 @@ import { ForYouSection } from "@/components/home/for-you-section/for-you-section
 import { FinderSection } from "@/components/home/finder-section/finder-section";
 import { ExplorePromo } from "@/components/home/explore-promo/explore-promo";
 import { sample } from "@/components/home/home-rotation";
+import { unpinExpiredFeatured } from "@/server/featured/unpin-expired-featured";
+import {
+	ADMIN_WATCHLIST_WHERE,
+	EVERY_TYPE_RELATION,
+	RECENT_RELEASES_ORDER_BY,
+	RECENT_RELEASES_WHERE,
+	RECENTLY_ADDED_ORDER_BY,
+	RECENTLY_ADDED_WHERE,
+	SCREEN_MEDIA_TYPES,
+} from "@/components/home/recent-rows/recent-query";
 import {
 	EnrichmentStatus,
 	MediaStatus,
@@ -47,8 +57,9 @@ const HERO_SIZE = 1 + RECENT_REVIEWS_COUNT;
 // "From the archive" still excludes.
 const RECENT_MOVIES_COUNT = 6;
 const RECENTLY_ADDED_COUNT = 6;
-// Titles the hero and "Recently added" can show above "Recent releases", which overfetches by this much.
-const SHOWN_ABOVE_MAX = HERO_SIZE + RECENTLY_ADDED_COUNT;
+// Titles "Recently added" can show above "Recent releases", which overfetches by this much.
+// The hero isn't excluded: both rows may repeat its titles.
+const SHOWN_ABOVE_MAX = RECENTLY_ADDED_COUNT;
 const MY_WATCHLIST_COUNT = 6;
 const ANTICIPATED_RELEASES_COUNT = 3;
 // How far back "recent" reaches for getRecentMovies.
@@ -60,41 +71,24 @@ const ANTICIPATED_SOON_MONTHS = 2;
 // Floor below which the date filter is dropped, so the section doesn't look sparse after a quiet stretch.
 const MIN_RECENT_MOVIES = 6;
 
-// Every type-specific relation toMediaRecord might need — the reviewed feed spans all media types.
-const EVERY_TYPE_RELATION = {
-	movie: true,
-	tvShow: true,
-	manga: true,
-	comic: true,
-	game: true,
-	book: true,
-} as const;
-
 // Screen releases only — these home sections cover movies/shorts/TV, not the full catalog.
 const RECENT_MEDIA_GROUP_KEYS = Object.keys(
 	RECENT_MEDIA_GROUPS,
 ) as RecentMediaGroup[];
 
-const SCREEN_MEDIA_TYPES: MediaType[] = [MediaType.MOVIE, MediaType.TVSHOW];
-
 // Recent releases *you've rated* — not just "what's new" (that's RecentMediaListPage's job). Scoped to RECENT_MOVIES_MONTHS, but the date filter drops entirely below MIN_RECENT_MOVIES rather than showing a half-empty section.
-// excludeIds (the hero's and "Recently added" titles) is applied after an overfetch, so this query doesn't wait on theirs.
+// excludeIds ("Recently added" titles) is applied after an overfetch, so this query doesn't wait on theirs.
 async function getRecentMovies(excludeIds: Promise<number[]>) {
 	const cutoff = new Date();
 	cutoff.setMonth(cutoff.getMonth() - RECENT_MOVIES_MONTHS);
-	const where: Prisma.MediaWhereInput = {
-		type: { in: SCREEN_MEDIA_TYPES },
-		enrichmentStatus: EnrichmentStatus.DONE,
-		isAdult: false,
-		review: { rating: { not: null } },
-	};
+	const where = RECENT_RELEASES_WHERE;
 	const include = { movie: true, tvShow: true, review: true } as const;
 
 	const [recent, exclude] = await Promise.all([
 		dbPublic.media.findMany({
 			where: { ...where, releaseDate: { gte: cutoff } },
 			include,
-			orderBy: { releaseDate: "desc" },
+			orderBy: RECENT_RELEASES_ORDER_BY,
 			take: RECENT_MOVIES_COUNT + SHOWN_ABOVE_MAX,
 		}),
 		excludeIds,
@@ -108,7 +102,7 @@ async function getRecentMovies(excludeIds: Promise<number[]>) {
 	const fallback = await dbPublic.media.findMany({
 		where,
 		include,
-		orderBy: { releaseDate: "desc" },
+		orderBy: RECENT_RELEASES_ORDER_BY,
 		take: MIN_RECENT_MOVIES + SHOWN_ABOVE_MAX,
 	});
 	return fallback
@@ -153,20 +147,12 @@ async function getAnticipatedReleases() {
 	return items.map((item) => item.media);
 }
 
-// Latest rated titles of every type, by "watched on" date. excludeIds drops what the hero already shows.
-async function getRecentlyAdded(excludeIds: number[]) {
+// Latest rated titles of every type, by "watched on" date. May repeat the hero's titles.
+async function getRecentlyAdded() {
 	return dbPublic.media.findMany({
-		where: {
-			enrichmentStatus: EnrichmentStatus.DONE,
-			isAdult: false,
-			id: { notIn: excludeIds },
-			review: {
-				rating: { not: null },
-				// OR: [{ body: null }, { body: "" }],
-			},
-		},
+		where: RECENTLY_ADDED_WHERE,
 		include: { ...EVERY_TYPE_RELATION, review: true },
-		orderBy: { review: { createDate: "desc" } },
+		orderBy: RECENTLY_ADDED_ORDER_BY,
 		take: RECENTLY_ADDED_COUNT,
 	});
 }
@@ -174,11 +160,7 @@ async function getRecentlyAdded(excludeIds: number[]) {
 // The ADMIN account's watchlist (not the visitor's) — same "whose watchlist" convention as getAnticipatedReleases, just without that function's release-date/unrated filtering. Newest-added first. excludeIds drops anything already shown in "Anticipated releases".
 async function getMyWatchlist(excludeIds: number[]) {
 	const items = await db.watchlistItem.findMany({
-		where: {
-			user: { role: UserRole.ADMIN },
-			mediaId: { notIn: excludeIds },
-			media: { isDeleted: false },
-		},
+		where: { ...ADMIN_WATCHLIST_WHERE, mediaId: { notIn: excludeIds } },
 		include: { media: { include: { ...EVERY_TYPE_RELATION, review: true } } },
 		orderBy: { addedAt: "desc" },
 		take: MY_WATCHLIST_COUNT,
@@ -212,6 +194,7 @@ const REVIEWED_ORDER_BY: Prisma.MediaOrderByWithRelationInput[] = [
 async function getFeaturedReviewItems() {
 	const take = HERO_SIZE;
 	const include = { ...EVERY_TYPE_RELATION, review: true } as const;
+	await unpinExpiredFeatured();
 	const [featured, recent, pool] = await Promise.all([
 		dbPublic.media.findMany({
 			where: {
@@ -305,14 +288,10 @@ export default async function HomePage() {
 	// dbPublic excludes soft-deleted media. The hero, "Recently added" and "Recent releases" block the first paint;
 	// everything else starts now but is awaited inside its own Suspense boundary.
 	const reviewedPromise = getFeaturedReviewItems();
-	const heroIds = reviewedPromise.then((items) => items.map((m) => m.id));
-	// Each row skips titles already shown in the rows above it.
-	const recentlyAddedPromise = heroIds.then(getRecentlyAdded);
+	// Each row skips titles already shown in the rows above it, except that these two may repeat the hero's.
+	const recentlyAddedPromise = getRecentlyAdded();
 	const recentMoviesPromise = getRecentMovies(
-		Promise.all([heroIds, recentlyAddedPromise]).then(([hero, added]) => [
-			...hero,
-			...added.map((m) => m.id),
-		]),
+		recentlyAddedPromise.then((added) => added.map((m) => m.id)),
 	);
 	const anticipatedPromise = getAnticipatedReleases();
 	// Everything above "From the archive". Anticipated is unrated, so it can't overlap.

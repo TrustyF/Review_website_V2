@@ -21,6 +21,11 @@ const STATIC_ROUTES = [
 	"/stats",
 	"/explore",
 	"/hidden-gems",
+	"/recently-added",
+	"/recent-releases",
+	"/recently-read",
+	"/recently-played",
+	"/watchlisted",
 ];
 
 // Keeps the latest date per key — hub pages are as fresh as their newest media.

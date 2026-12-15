@@ -88,3 +88,42 @@
   &:disabled
     opacity: 0.5
     cursor: default
+
+// Shows the row's expiry; opens .expiry_options. Brand-tinted once an expiry is set.
+.expiry_chip
+  flex-shrink: 0
+  padding: 0.25rem 0.6rem
+  border-radius: 0.4rem
+  color: var(--accent1)
+  font-size: 0.8rem
+  cursor: pointer
+
+  &:hover
+    color: var(--foreground)
+
+  &[data-set="true"],
+  &[data-open="true"]
+    color: var(--brand)
+
+// Same panel look as media-sort-popover.module.sass's .popover; top/right set inline on open.
+.expiry_menu
+  position: fixed
+  z-index: 110
+  padding: 0.6rem
+  width: 8rem
+  display: flex
+  flex-flow: column
+  gap: 0.5rem
+  background-color: var(--surface)
+  border: 1px solid var(--surface-border)
+  border-radius: 0.5rem
+  box-shadow: 0 4px 16px var(--overlay-backdrop)
+
+.expiry_option
+  color: var(--foreground)
+  font-size: 0.85rem
+  cursor: pointer
+
+  &:hover,
+  &[aria-current="true"]
+    color: var(--brand)

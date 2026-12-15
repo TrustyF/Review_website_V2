@@ -20,6 +20,8 @@ export async function RecentMoviesSection({ items }: Props) {
 				icon={Clapperboard}
 				title={dict.home.recentReleases}
 				subtitle={dict.home.subtitles.recentReleases}
+				seeAll={{ href: "/recent-releases", label: dict.home.seeAll }}
+				titleHref="/recent-releases"
 			/>
 			<MediaCardDisplayProvider showTitle={false} fade={false}>
 				<OneRowMediaGrid items={items} />

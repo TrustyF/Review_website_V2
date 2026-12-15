@@ -21,6 +21,8 @@ export async function RecentlyAddedSection({ items }: Props) {
 				icon={History}
 				title={dict.home.recentlyAdded}
 				subtitle={dict.home.subtitles.recentlyAdded}
+				seeAll={{ href: "/recently-added", label: dict.home.seeAll }}
+				titleHref="/recently-added"
 			/>
 			<MediaCardDisplayProvider showTitle={false} fade={false}>
 				<OneRowMediaGrid items={items} />

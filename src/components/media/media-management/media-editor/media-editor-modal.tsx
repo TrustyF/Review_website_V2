@@ -234,6 +234,7 @@ function MediaEditor({ media }: { media: MediaCardRecord }) {
 				body: prev.review?.body ?? null,
 				bodyFr: prev.review?.bodyFr ?? null,
 				featured: prev.review?.featured ?? false,
+				featuredUntil: prev.review?.featuredUntil ?? null,
 				inDigest: prev.review?.inDigest ?? false,
 				reviewDate: prev.review?.reviewDate ?? null,
 				createDate: prev.review?.createDate ?? new Date(),

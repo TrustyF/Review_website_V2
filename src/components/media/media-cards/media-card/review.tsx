@@ -88,6 +88,7 @@ export function MediaReviewBody({
 					text={text}
 					paragraphClassName={styles.body_line}
 					spoilerNotice
+					expandableImages
 				/>
 			</ReviewSpoilerProvider>
 		</div>

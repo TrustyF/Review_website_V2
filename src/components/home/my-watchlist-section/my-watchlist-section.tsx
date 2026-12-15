@@ -21,6 +21,8 @@ export async function MyWatchlistSection({ items }: Props) {
 				icon={WatchlistIcon}
 				title={dict.watchlist.title}
 				subtitle={dict.home.subtitles.myWatchlist}
+				seeAll={{ href: "/watchlisted", label: dict.home.seeAll }}
+				titleHref="/watchlisted"
 			/>
 			<MediaCardDisplayProvider showTitle={false} fade={false}>
 				<OneRowMediaGrid items={items} />

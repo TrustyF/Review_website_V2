@@ -1,11 +1,21 @@
 "use client";
-import { useEffect, useState } from "react";
+import {
+	CSSProperties,
+	ReactNode,
+	useCallback,
+	useEffect,
+	useRef,
+	useState,
+} from "react";
 import Image from "next/image";
+import { Clickable } from "@/components/ui/clickable";
+import { useOutsideClick } from "@/lib/use-outside-click";
 import { useFeaturedManagerStore } from "./featured-manager-store";
 import {
 	FeaturedReviewSummary,
 	getFeaturedReviews,
 	searchUnfeaturedReviews,
+	setFeaturedExpiry,
 	setReviewFeatured,
 } from "./featured-manager-actions";
 import styles from "./featured-manager-modal.module.sass";
@@ -13,16 +23,106 @@ import styles from "./featured-manager-modal.module.sass";
 // How long to wait after the last keystroke before querying the server.
 const DEBOUNCE_MS = 200;
 
+// null = featured until removed by hand.
+const EXPIRY_OPTIONS: { label: string; days: number | null }[] = [
+	{ label: "No expiry", days: null },
+	{ label: "1 day", days: 1 },
+	{ label: "3 days", days: 3 },
+	{ label: "1 week", days: 7 },
+	{ label: "2 weeks", days: 14 },
+	{ label: "1 month", days: 30 },
+];
+
+function expiryLabel(featuredUntil: Date | null): string {
+	if (!featuredUntil) return "No expiry";
+	const date = featuredUntil.toLocaleDateString("en-GB", {
+		day: "numeric",
+		month: "short",
+	});
+	return `Until ${date}`;
+}
+
+// Chip that opens a dropdown of durations. position: fixed, placed from the chip's rect on open,
+// so the list's overflow can't clip it and nothing below shifts.
+function ExpiryDropdown({
+	featuredUntil,
+	pending,
+	onPick,
+}: {
+	featuredUntil: Date | null;
+	pending: boolean;
+	onPick: (days: number | null) => void;
+}) {
+	const [position, setPosition] = useState<CSSProperties | null>(null);
+	const chipRef = useRef<HTMLDivElement>(null);
+	const menuRef = useRef<HTMLDivElement>(null);
+	const close = useCallback(() => setPosition(null), []);
+	useOutsideClick([chipRef, menuRef], close, {
+		enabled: position !== null,
+		escapeToo: true,
+	});
+
+	// Scrolling would leave the fixed menu behind, so close instead of following.
+	useEffect(() => {
+		if (!position) return;
+		document.addEventListener("scroll", close, true);
+		return () => document.removeEventListener("scroll", close, true);
+	}, [position, close]);
+
+	function toggle() {
+		if (position) return close();
+		const rect = chipRef.current?.getBoundingClientRect();
+		if (!rect) return;
+		setPosition({
+			top: rect.bottom + 4,
+			right: window.innerWidth - rect.right,
+		});
+	}
+
+	return (
+		<>
+			<Clickable
+				ref={chipRef}
+				className={styles.expiry_chip}
+				aria-expanded={position !== null}
+				data-set={featuredUntil !== null}
+				data-open={position !== null}
+				onClick={toggle}>
+				{pending ? "Saving…" : expiryLabel(featuredUntil)}
+			</Clickable>
+			{position && (
+				<div ref={menuRef} className={styles.expiry_menu} style={position}>
+					{EXPIRY_OPTIONS.map((option) => (
+						<Clickable
+							key={option.label}
+							className={styles.expiry_option}
+							aria-current={option.days === null && featuredUntil === null}
+							onClick={() => {
+								close();
+								onPick(option.days);
+							}}>
+							{option.label}
+						</Clickable>
+					))}
+				</div>
+			)}
+		</>
+	);
+}
+
 function ResultRow({
 	item,
 	actionLabel,
 	onAction,
 	pending,
+	extra,
 }: {
 	item: FeaturedReviewSummary;
 	actionLabel: string;
 	onAction: () => void;
 	pending: boolean;
+	// Sits before the action button.
+	extra?: ReactNode;
 }) {
 	return (
 		<li className={styles.row}>
@@ -34,6 +134,7 @@ function ResultRow({
 				className={styles.row_poster}
 			/>
 			<span className={styles.row_title}>{item.title}</span>
+			{extra}
 			<button
 				type="button"
 				className={styles.row_action}
@@ -123,6 +224,17 @@ export function FeaturedManagerModal() {
 			});
 	}
 
+	// The server sets the date, so the row shows a placeholder until the refetch lands.
+	function changeExpiry(item: FeaturedReviewSummary, days: number | null) {
+		setPendingId(item.id);
+		setFeaturedExpiry(item.id, days)
+			.catch(() => {})
+			.finally(() => {
+				setPendingId(null);
+				refetchFeatured();
+			});
+	}
+
 	return (
 		<div className={styles.wrapper}>
 			<div className={styles.wrapper_body}>
@@ -143,6 +255,13 @@ export function FeaturedManagerModal() {
 									actionLabel="Remove"
 									pending={pendingId === item.id}
 									onAction={() => toggle(item, false)}
+									extra={
+										<ExpiryDropdown
+											featuredUntil={item.featuredUntil}
+											pending={pendingId === item.id}
+											onPick={(days) => changeExpiry(item, days)}
+										/>
+									}
 								/>
 							))}
 						</ul>

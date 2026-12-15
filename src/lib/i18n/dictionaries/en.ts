@@ -412,6 +412,8 @@ export const en = {
 			randomPick: "Past reviews",
 			activity: "Latest changes",
 			recentReleases: "Out in the last few months",
+			// The full /recent-releases page, which isn't limited to recent months.
+			recentReleasesPage: "The latest releases I've rated",
 			recentlyAdded: "The latest titles I've rated",
 			recentlyRead: "Latest books, manga and comics",
 			recentlyPlayed: "Latest games played",

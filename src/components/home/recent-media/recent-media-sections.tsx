@@ -27,6 +27,7 @@ export function RecentMediaSections({
 
 	// Every type in a group shares the same verb, so the first one titles the shared row.
 	const groupType = RECENT_MEDIA_GROUPS[group][0];
+	const watchedHref = group === "GAME" ? "/recently-played" : "/recently-read";
 
 	return (
 		<MediaCardDisplayProvider showTitle={false} fade={false}>
@@ -50,6 +51,8 @@ export function RecentMediaSections({
 								? dict.home.subtitles.recentlyPlayed
 								: dict.home.subtitles.recentlyRead
 						}
+						seeAll={{ href: watchedHref, label: dict.home.seeAll }}
+						titleHref={watchedHref}
 					/>
 					<OneRowMediaGrid items={recentlyWatched} />
 				</section>

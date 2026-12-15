@@ -414,6 +414,7 @@ export const fr = {
 			randomPick: "Anciennes critiques",
 			activity: "Dernières modifications",
 			recentReleases: "Sortis ces derniers mois",
+			recentReleasesPage: "Les dernières sorties que j'ai notées",
 			recentlyAdded: "Les derniers titres que j'ai notés",
 			recentlyRead: "Derniers livres, mangas et comics",
 			recentlyPlayed: "Derniers jeux joués",
