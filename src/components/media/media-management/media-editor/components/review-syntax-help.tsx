@@ -33,6 +33,11 @@ export function ReviewSyntaxHelp() {
 					<code>{'![alt](url =300 "caption")'}</code>. The caption can&apos;t
 					contain a double quote.
 				</dd>
+				<dt>Image rows</dt>
+				<dd>
+					Images on the same line, or on lines right after each other, sit side
+					by side. Leave a blank line between them to stack them instead.
+				</dd>
 				<dt>
 					<code>-# text</code>
 				</dt>

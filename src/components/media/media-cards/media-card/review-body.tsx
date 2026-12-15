@@ -4,9 +4,7 @@ import {
 	type CSSProperties,
 	Fragment,
 	type KeyboardEvent as ReactKeyboardEvent,
-	type MouseEvent as ReactMouseEvent,
 	ReactNode,
-	useCallback,
 	useContext,
 	useLayoutEffect,
 	useRef,
@@ -20,7 +18,6 @@ import { Clickable } from "@/components/ui/clickable";
 import { useDictionary } from "@/lib/i18n/i18n-context";
 import { useShowSpoilers } from "@/lib/spoilers/show-spoilers-context";
 import { EyeOff } from "lucide-react";
-import { ReviewImageLightbox } from "./review-image-lightbox";
 import styles from "./review.module.sass";
 
 // http(s) only, or a same-site relative path — never a scheme like
@@ -188,7 +185,7 @@ function SpoilerText({
 }
 
 // A paragraph's worth of inline content, split apart only on \n\n; a spoiler never forces its own paragraph break even if its captured text contains \n\n.
-// Images and spacers split the paragraph they sit in; successive images (only whitespace between) share one row.
+// Images and spacers split the paragraph they sit in; successive images share a row unless a blank line separates them.
 type ReviewImage = {
 	url: string;
 	alt: string;
@@ -224,8 +221,10 @@ function splitReviewBody(
 	let currentIsCaption = false;
 	let blockKey = 0;
 	let inlineKey = 0;
+	// End of the last image's markup, to tell a row (same/adjacent line) from a column (blank line between).
+	let lastImageEnd = 0;
 
-	// A whitespace-only paragraph is dropped, so it can't separate two images either.
+	// A whitespace-only paragraph is dropped; blank lines between images are read via lastImageEnd instead.
 	function flushParagraph() {
 		if (!currentNodes.every(isBlank)) {
 			blocks.push({
@@ -281,8 +280,10 @@ function splitReviewBody(
 					caption: match[5]?.trim() || undefined,
 				};
 				const last = blocks.at(-1);
-				if (last?.kind === "images") last.images.push(image);
+				const sameRow = !/\n[ \t]*\n/.test(text.slice(lastImageEnd, index));
+				if (last?.kind === "images" && sameRow) last.images.push(image);
 				else blocks.push({ kind: "images", key: blockKey++, images: [image] });
+				lastImageEnd = index + match[0].length;
 			}
 		} else if (match[8] !== undefined) {
 			// Layout only, so dropped along with images where those are hidden.
@@ -343,8 +344,6 @@ type ReviewBodyProps = {
 	imageClassName?: string | undefined;
 	// Explains the first spoiler: in-bar overlay, else SpoilerNotice above its paragraph. Needs a ReviewSpoilerProvider.
 	spoilerNotice?: boolean | undefined;
-	// Click an image to open it full-screen. Off inside links and clamped excerpts.
-	expandableImages?: boolean | undefined;
 };
 
 // Renders a review body as paragraphs with spoilers/links inline in their original position.
@@ -356,14 +355,7 @@ export function ReviewBody({
 	linksAsText = false,
 	imageClassName,
 	spoilerNotice = false,
-	expandableImages = false,
 }: ReviewBodyProps) {
-	const [expanded, setExpanded] = useState<ReviewImage | null>(null);
-	const triggerRef = useRef<HTMLElement | null>(null);
-	const closeLightbox = useCallback(() => {
-		setExpanded(null);
-		triggerRef.current?.focus({ preventScroll: true });
-	}, []);
 	// null until measured; only false (no bar line wide enough) shows the above-paragraph notice.
 	const [overlayFits, setOverlayFits] = useState<boolean | null>(null);
 	const blocks = splitReviewBody(
@@ -380,10 +372,6 @@ export function ReviewBody({
 			: undefined;
 	const renderImage = (image: ReviewImage, key: number) => {
 		const { url, alt, size, caption } = image;
-		const open = (target: HTMLElement) => {
-			triggerRef.current = target;
-			setExpanded(image);
-		};
 		// Captioned: the figure takes the width so a % still resolves against the body, the img fills it.
 		const imgStyle = caption
 			? { height: size.height, ...(size.width ? { width: "100%" } : {}) }
@@ -395,21 +383,9 @@ export function ReviewBody({
 				key={key}
 				src={url}
 				alt={alt}
-				className={`${imageClassName ?? styles.image} ${expandableImages ? styles.image_expandable : ""}`}
+				className={imageClassName ?? styles.image}
 				style={imgStyle}
 				loading="lazy"
-				{...(expandableImages && {
-					role: "button",
-					tabIndex: 0,
-					"aria-haspopup": "dialog" as const,
-					onClick: (e: ReactMouseEvent<HTMLImageElement>) =>
-						open(e.currentTarget),
-					onKeyDown: (e: ReactKeyboardEvent<HTMLImageElement>) => {
-						if (e.key !== "Enter" && e.key !== " ") return;
-						e.preventDefault();
-						open(e.currentTarget);
-					},
-				})}
 			/>
 		);
 		if (!caption) return img;
@@ -452,13 +428,6 @@ export function ReviewBody({
 						</p>
 					</Fragment>
 				),
-			)}
-			{expanded && (
-				<ReviewImageLightbox
-					url={expanded.url}
-					alt={expanded.alt}
-					onClose={closeLightbox}
-				/>
 			)}
 		</>
 	);
