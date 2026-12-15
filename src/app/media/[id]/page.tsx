@@ -7,14 +7,17 @@ import { posterRatioFor } from "@/components/media/poster-ratio";
 import { StarIcon } from "@/components/media/icons/star-icon";
 import { HeartIcon } from "@/components/media/icons/heart-icon";
 import { BackButton } from "@/components/ui/back-button/back-button";
-import { TrailerButton } from "@/components/media/trailer-button/trailer-button";
+import { TrailerCard } from "@/components/media/trailer/trailer-card";
 import { MediaTitle } from "@/components/media/primitives/title";
 import { MediaEditButton } from "@/components/media/primitives/edit-button";
 import { formatRuntime } from "@/components/media/primitives/runtime";
 import { PosterEditTrigger } from "@/components/media/media-management/media-detail-inline-editor/poster-edit-trigger";
 import { BannerEditTrigger } from "@/components/media/media-management/media-detail-inline-editor/banner-edit-trigger";
 import { MediaPublishButton } from "@/components/media/media-management/media-detail-inline-editor/media-publish-button";
-import { MediaOverview } from "@/components/media/media-cards/media-card/review";
+import {
+	MediaOverview,
+	OverviewLeadProvider,
+} from "@/components/media/media-cards/media-card/review";
 import { ReviewBodyEditTrigger } from "@/components/media/media-management/media-detail-inline-editor/review-body-edit-trigger";
 import { AddToListButtonSection } from "@/components/lists/add-to-list-button/add-to-list-button-section";
 import { AddToWatchlistButtonSection } from "@/components/watchlist/add-to-watchlist-button/add-to-watchlist-button-section";
@@ -183,6 +186,13 @@ export default async function MediaDetailPage({
 			: (media.trailerKey ?? media.trailerKeyFr);
 	const trailerTitle =
 		locale === "fr" ? (media.titleFr ?? media.title) : media.title;
+	// Follows the overview: above it in the review column when it stands in for the body, else in Details.
+	const trailerCard = trailerKey ? (
+		<TrailerCard trailerKey={trailerKey} title={trailerTitle} />
+	) : null;
+	// Desktop only (mobile has both elsewhere): trailer + overview unless both moved to the review column.
+	const overviewRowOnDesktop =
+		!overviewInReview && (!!trailerCard || !!overview);
 	// Same story for runtime — it now sits in the secondary-facts block
 	// beside the review instead of the type-specific facts list.
 	const runtime = hasMovieSubmodel ? media.movie.runtime : null;
@@ -311,9 +321,6 @@ export default async function MediaDetailPage({
 							{tagline && <p className={styles.tagline}>{tagline}</p>}
 							{media.alternateTitle && (
 								<div className={styles.alt_title}>{media.alternateTitle}</div>
-							)}
-							{trailerKey && (
-								<TrailerButton trailerKey={trailerKey} title={trailerTitle} />
 							)}
 						</div>
 
@@ -450,11 +457,14 @@ export default async function MediaDetailPage({
 						)}
 
 						<div className={styles.review_col}>
-							<ReviewBodyEditTrigger
-								media={media}
-								overview={overview}
-								isUpcoming={isUpcoming}
-							/>
+							<OverviewLeadProvider
+								lead={overviewInReview ? trailerCard : null}>
+								<ReviewBodyEditTrigger
+									media={media}
+									overview={overview}
+									isUpcoming={isUpcoming}
+								/>
+							</OverviewLeadProvider>
 						</div>
 
 						<MediaEditButton media={media} className={styles.edit_button} />
@@ -464,10 +474,10 @@ export default async function MediaDetailPage({
 						media={media}
 						dict={dict}
 						session={session}
-						tagline={tagline}
+						hasReviewText={!!reviewText}
+						overview={overview}
 						trailerKey={trailerKey}
 						trailerTitle={trailerTitle}
-						overview={overview}
 						runtimeLabel={runtimeLabel}
 						isUpcoming={isUpcoming}
 					/>
@@ -476,11 +486,16 @@ export default async function MediaDetailPage({
 						<h2 className={styles.section_title}>
 							{dict.mediaDetail.detailsHeading}
 						</h2>
-						{overview && !overviewInReview && (
-							<MediaOverview
-								overview={overview}
-								className={styles.overview_details}
-							/>
+						{overviewRowOnDesktop && (
+							<div className={`${styles.overview_row} ${styles.desktop_only}`}>
+								{trailerCard}
+								{overview && (
+									<MediaOverview
+										overview={overview}
+										className={styles.overview_details}
+									/>
+								)}
+							</div>
 						)}
 
 						<MediaTypeFacts media={media} dict={dict} />

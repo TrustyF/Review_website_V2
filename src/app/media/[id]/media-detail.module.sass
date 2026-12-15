@@ -19,6 +19,10 @@ $var_banner_width: 110%
   flex-flow: column
   gap: 5rem
 
+  // 5rem is a lot of empty screen on a phone.
+  @media (max-width: 640px)
+    gap: 3rem
+
 // Overlaid on the poster's top-left corner (position: relative lives on
 // .poster_column, not here) instead of sitting in the column's own flex flow,
 // so it doesn't push the poster down.
@@ -301,9 +305,18 @@ $var_banner_width: 110%
   flex-flow: column
   gap: 0.75rem
 
-// This section's overview duplicates media-detail-header-mobile.tsx's own copy
-// (right after the tagline there), so it's hidden here once that takes over.
-.overview_details
+// Trailer beside the overview in Details.
+.overview_row
+  display: flex
+  align-items: flex-start
+  gap: 2rem
+
+  .overview_details
+    flex: 1
+    min-width: 0
+
+// After .overview_row so it wins over its display at equal specificity.
+.desktop_only
   @media (max-width: 640px)
     display: none
 

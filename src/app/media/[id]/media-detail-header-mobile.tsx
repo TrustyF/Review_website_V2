@@ -3,7 +3,7 @@ import { ExternalLink } from "lucide-react";
 import { MediaRecord } from "@/components/media/types";
 import { posterRatioFor } from "@/components/media/poster-ratio";
 import { MediaPoster } from "@/components/media/primitives/poster";
-import { TrailerButton } from "@/components/media/trailer-button/trailer-button";
+import { TrailerCard } from "@/components/media/trailer/trailer-card";
 import { MediaTitle } from "@/components/media/primitives/title";
 import {
 	MediaOverview,
@@ -23,10 +23,11 @@ type Props = {
 	media: MediaRecord;
 	dict: Dictionary;
 	session: Session | null;
-	tagline: string | null;
+	// Without it, rating/date sit under the title (as on desktop) instead of in a Review section.
+	hasReviewText: boolean;
+	overview: string | null;
 	trailerKey: string | null | undefined;
 	trailerTitle: string;
-	overview: string | null;
 	runtimeLabel: string | null;
 	isUpcoming: boolean;
 };
@@ -38,10 +39,10 @@ export function MediaDetailHeaderMobile({
 	media,
 	dict,
 	session,
-	tagline,
+	hasReviewText,
+	overview,
 	trailerKey,
 	trailerTitle,
-	overview,
 	runtimeLabel,
 	isUpcoming,
 }: Props) {
@@ -122,12 +123,19 @@ export function MediaDetailHeaderMobile({
 						</Suspense>
 					</div>
 				</div>
-				{tagline && <p className={styles.tagline}>{tagline}</p>}
 				{media.alternateTitle && (
 					<div className={styles.alt_title}>{media.alternateTitle}</div>
 				)}
-				{trailerKey && (
-					<TrailerButton trailerKey={trailerKey} title={trailerTitle} />
+				{!hasReviewText && (
+					<MediaReviewDisplay
+						review={media.review}
+						watchedDate={media.watchedDate}
+						type={media.type}
+						releaseDate={media.releaseDate}
+						isUpcoming={isUpcoming}
+						ratingClassName={styles.review_rating}
+						dateClassName={styles.review_date}
+					/>
 				)}
 				{overview && (
 					<MediaOverview
@@ -138,21 +146,29 @@ export function MediaDetailHeaderMobile({
 				)}
 			</div>
 
-			<div className={styles.review}>
-				<h2 className={pageStyles.section_title}>
-					{dict.mediaDetail.reviewHeading}
-				</h2>
-				<MediaReviewDisplay
-					review={media.review}
-					watchedDate={media.watchedDate}
-					type={media.type}
-					releaseDate={media.releaseDate}
-					isUpcoming={isUpcoming}
-					ratingClassName={styles.review_rating}
-					dateClassName={styles.review_date}
-					bodyClassName={styles.review_body}
-				/>
-			</div>
+			{trailerKey && (
+				<div className={styles.trailer}>
+					<TrailerCard trailerKey={trailerKey} title={trailerTitle} wide />
+				</div>
+			)}
+
+			{hasReviewText && (
+				<div className={styles.review}>
+					<h2 className={pageStyles.section_title}>
+						{dict.mediaDetail.reviewHeading}
+					</h2>
+					<MediaReviewDisplay
+						review={media.review}
+						watchedDate={media.watchedDate}
+						type={media.type}
+						releaseDate={media.releaseDate}
+						isUpcoming={isUpcoming}
+						ratingClassName={styles.review_rating}
+						dateClassName={styles.review_date}
+						bodyClassName={styles.review_body}
+					/>
+				</div>
+			)}
 		</div>
 	);
 }

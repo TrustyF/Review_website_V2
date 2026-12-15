@@ -1,4 +1,5 @@
 "use client";
+import { createContext, ReactNode, useContext } from "react";
 import type { MediaKind } from "@/lib/media-kind";
 import type { PublicReview } from "@/components/media/types";
 import { StarIcon } from "@/components/media/icons/star-icon";
@@ -60,6 +61,19 @@ export function MediaReviewMeta({
 	);
 }
 
+// Shown just above the overview when it stands in for a missing body (the detail page's trailer).
+const OverviewLeadContext = createContext<ReactNode>(null);
+
+export function OverviewLeadProvider({
+	lead,
+	children,
+}: {
+	lead: ReactNode;
+	children: ReactNode;
+}) {
+	return <OverviewLeadContext value={lead}>{children}</OverviewLeadContext>;
+}
+
 // The review text with its own .body styling, so it still looks right wherever placed (not just inside MediaReview's own wrapper).
 // Shows `overview` in the body's place when there's no body text.
 export function MediaReviewBody({
@@ -71,13 +85,19 @@ export function MediaReviewBody({
 	overview?: string | null | undefined;
 } & Pick<ClassNameOverrides, "bodyClassName">) {
 	const locale = useLocale();
+	const lead = useContext(OverviewLeadContext);
 	// Falls back to English silently when no French translation has been
 	// written yet — see Review.bodyFr in rating.prisma.
 	const text =
 		locale === "fr" ? (review?.bodyFr ?? review?.body) : review?.body;
 	if (!text) {
 		if (!overview) return null;
-		return <MediaOverview overview={overview} inReview />;
+		return (
+			<>
+				{lead && <div className={styles.overview_lead}>{lead}</div>}
+				<MediaOverview overview={overview} inReview />
+			</>
+		);
 	}
 
 	// One provider per review so a revealed spoiler doesn't bleed into another review's card.
