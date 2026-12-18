@@ -9,14 +9,18 @@ import styles from "./sign-out-button.module.sass";
 // permanent space on every page — to sit beside this account's own controls.
 export function SignOutButton({
 	bare = false,
+	className,
 }: {
 	// Drops the tinted box, where it sits among plain links.
 	bare?: boolean;
+	// Replaces the built-in look entirely.
+	className?: string | undefined;
 }) {
 	const dict = useDictionary();
+	const look = bare ? `${styles.sign_out} ${styles.bare}` : styles.sign_out;
 	return (
 		<Clickable
-			className={bare ? `${styles.sign_out} ${styles.bare}` : styles.sign_out}
+			className={className ?? look}
 			onClick={() => signOut({ callbackUrl: "/" })}>
 			<LogOut size={18} />
 			{dict.account.signOut}

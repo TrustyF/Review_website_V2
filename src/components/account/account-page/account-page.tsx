@@ -12,7 +12,7 @@ import { AccountMain, accountFigures } from "./account-sections";
 import styles from "./account-page.module.sass";
 
 // Profile column on the left, content on the right; under the counts,
-// when you joined, your mix of media and your top genres.
+// your mix of media and your top genres.
 export async function AccountPage({ data }: { data: AccountPageData }) {
 	const [dict, locale] = await Promise.all([getDictionary(), getLocale()]);
 	const joined = data.memberSince.toLocaleDateString(
@@ -22,15 +22,22 @@ export async function AccountPage({ data }: { data: AccountPageData }) {
 	const biggest = data.seenMix[0]?.count ?? 1;
 	return (
 		<div className={styles.wrapper}>
-			<div className={styles.side}>
+			<aside className={styles.side}>
 				<div className={styles.profile}>
 					<AvatarPicker initialSrc={data.image} groups={getAvatarGroups()} />
 					<div className={styles.identity}>
 						<h1 className={styles.name}>{data.heading}</h1>
 						{data.email && data.heading !== data.email && (
-							<p className={styles.email}>{data.email}</p>
+							<p className={styles.meta}>{data.email}</p>
 						)}
-						<p className={styles.joined}>{dict.account.memberSince(joined)}</p>
+						<p className={styles.meta}>{joined}</p>
+					</div>
+					<div className={styles.actions}>
+						<Link href="/account/settings" className={styles.action}>
+							<Settings />
+							{dict.account.settingsTitle}
+						</Link>
+						<SignOutButton className={styles.action} />
 					</div>
 					<div className={styles.figures}>
 						{accountFigures(data, dict).map((figure) => (
@@ -38,17 +45,10 @@ export async function AccountPage({ data }: { data: AccountPageData }) {
 								key={figure.href}
 								href={figure.href}
 								className={styles.figure}>
+								<span>{figure.label}</span>
 								<span className={styles.figure_value}>{figure.value}</span>
-								<span className={styles.figure_label}>{figure.label}</span>
 							</Link>
 						))}
-					</div>
-					<div className={styles.links}>
-						<Link href="/account/settings" className={styles.link}>
-							<Settings size={16} />
-							{dict.account.settingsTitle}
-						</Link>
-						<SignOutButton bare />
 					</div>
 				</div>
 
@@ -61,6 +61,7 @@ export async function AccountPage({ data }: { data: AccountPageData }) {
 									<li
 										key={kind}
 										className={styles.mix_row}
+										data-lead={count === biggest}
 										style={{ "--share": count / biggest } as CSSProperties}>
 										<span className={styles.mix_label}>
 											{
@@ -92,7 +93,7 @@ export async function AccountPage({ data }: { data: AccountPageData }) {
 						)}
 					</div>
 				)}
-			</div>
+			</aside>
 			<AccountMain data={data} dict={dict} />
 		</div>
 	);

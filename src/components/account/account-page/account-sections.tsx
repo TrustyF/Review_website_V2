@@ -56,8 +56,7 @@ function AccountMediaRow({
 	dimWatched = true,
 }: RowProps) {
 	return (
-		<section
-			className={`${sectionStyles.wrapper} ${styles.area} ${items.length > 0 ? styles.area_grid : ""}`}>
+		<section className={sectionStyles.wrapper}>
 			<HomeSectionHeader
 				title={title}
 				icon={icon}
@@ -66,7 +65,7 @@ function AccountMediaRow({
 				{...(items.length > 0 ? { seeAll: { href, label: seeAllLabel } } : {})}
 			/>
 			{items.length === 0 ? (
-				<p className={`${sectionStyles.body} ${styles.empty}`}>{empty}</p>
+				<p className={styles.empty}>{empty}</p>
 			) : (
 				<MediaCardDisplayProvider
 					showTitle={false}
@@ -81,7 +80,7 @@ function AccountMediaRow({
 
 type MainProps = { data: AccountPageData; dict: Dictionary };
 
-// Right-hand column: lists (with the request button), watchlist and seen.
+// Right-hand column: lists (with the request button), watchlist and seen, spaced rather than boxed.
 export function AccountMain({ data, dict }: MainProps) {
 	return (
 		<div className={styles.main}>
@@ -90,7 +89,7 @@ export function AccountMain({ data, dict }: MainProps) {
 				text={dict.tips.recommendationLists}
 				after="recommendation"
 				side="bottom">
-				<section className={`${sectionStyles.wrapper} ${styles.area}`}>
+				<section className={sectionStyles.wrapper}>
 					{/* Wraps the button under the heading on phones instead of squeezing it. */}
 					<div className={styles.lists_head}>
 						<HomeSectionHeader
@@ -120,11 +119,9 @@ export function AccountMain({ data, dict }: MainProps) {
 						</Tip>
 					</div>
 					{data.lists.length === 0 ? (
-						<p className={`${sectionStyles.body} ${styles.empty}`}>
-							{dict.account.recommendationsEmpty}
-						</p>
+						<p className={styles.empty}>{dict.account.recommendationsEmpty}</p>
 					) : (
-						<div className={`${sectionStyles.body} ${styles.lists}`}>
+						<div className={styles.lists}>
 							{data.lists.slice(0, MAX_LISTS).map((list) => (
 								<ListPreviewCard
 									key={list.id}

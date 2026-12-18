@@ -2,10 +2,11 @@
 
 .wrapper
   @include content-wrapper
-  margin: 0 auto 3rem auto
+  margin: 0 auto 4rem auto
   display: grid
-  grid-template-columns: 14rem minmax(0, 1fr)
-  gap: 3rem
+  // Leaves the content column the 680px the poster rows need for 5 cards.
+  grid-template-columns: 13rem minmax(0, 1fr)
+  gap: 3.5rem
   align-items: start
 
   // Profile on top, content, then the taste blocks last.
@@ -13,23 +14,24 @@
     display: flex
     flex-flow: column
     align-items: stretch
-    gap: 2.5rem
+    gap: 2.75rem
 
 // Not sticky: with the taste blocks it outgrows short screens and hides its bottom.
 .side
   display: flex
   flex-flow: column
-  gap: 2rem
+  gap: 2.5rem
 
   @media (max-width: $mobile-breakpoint)
     display: contents
 
 .profile
+  --avatar-size: 5.5rem
   display: flex
   flex-flow: column
   gap: 1.25rem
 
-  // Avatar beside the name; counts and links full width under them.
+  // Avatar beside the name; actions and counts full width under them.
   @media (max-width: $mobile-breakpoint)
     --avatar-size: 4.5rem
     display: grid
@@ -43,94 +45,80 @@
 .identity
   display: flex
   flex-flow: column
-  gap: 0.2rem
+  gap: 0.3rem
   min-width: 0
 
 .name
   font-size: 1.5rem
-  line-height: 1.2
+  font-weight: 600
+  line-height: 1.15
   overflow-wrap: anywhere
 
-.email
-  color: var(--accent2)
-  font-size: 0.85rem
-  line-height: 1.3
-  overflow-wrap: anywhere
-
-.joined
-  margin-top: 0.3rem
+// Email and join date.
+.meta
   color: var(--accent2)
   font-size: 0.8rem
+  overflow-wrap: anywhere
 
-// Big figures, one per line, like the stats page.
+.actions
+  display: flex
+  flex-flow: row wrap
+  gap: 0.5rem
+
+// Outlined pill with the icon first, the site's secondary action.
+.action
+  display: inline-flex
+  align-items: center
+  gap: 0.4rem
+  padding: 0.35rem 0.8rem
+  border: 1px solid var(--surface-border)
+  border-radius: 2rem
+  color: var(--accent2)
+  font-size: 0.8rem
+  cursor: pointer
+  transition: border-color 150ms ease, color 150ms ease
+
+  svg
+    width: 14px
+    height: 14px
+
+  &:hover
+    border-color: var(--accent2)
+    color: var(--foreground)
+
+  @media (prefers-reduced-motion: reduce)
+    transition: none
+
+// Label left, figure right: the same rhythm as the type rows below.
 .figures
   display: flex
   flex-flow: column
-  padding-block: 1rem
-  border-block: 1px solid var(--surface-border)
-
-  // Equal columns, so the three figures line up whatever their label length.
-  @media (max-width: $mobile-breakpoint)
-    display: grid
-    grid-template-columns: repeat(3, minmax(0, 1fr))
-    gap: 0.75rem
 
 .figure
   display: flex
   align-items: baseline
-  gap: 0.6rem
+  justify-content: space-between
+  gap: 0.75rem
   padding-block: 0.3rem
   color: var(--accent2)
+  font-size: 0.85rem
+  transition: color 150ms ease
 
   &:hover
     color: var(--foreground)
 
-  @media (max-width: $mobile-breakpoint)
-    flex-flow: column
-    gap: 0
+  @media (prefers-reduced-motion: reduce)
+    transition: none
 
 .figure_value
-  // Three digits wide, so the labels stay in one column.
-  min-width: 3ch
   color: var(--foreground)
   font-family: $font-mono
-  font-size: 1.3rem
-
-.figure_label
-  font-size: 0.85rem
-
-// Colour and size live here so the bare sign-out button inherits the same look as Settings.
-.links
-  display: flex
-  flex-flow: column
-  align-items: flex-start
-  gap: 0.8rem
-  color: var(--accent2)
-  font-size: 0.9rem
-
-  svg
-    width: 16px
-    height: 16px
-
-  @media (max-width: $mobile-breakpoint)
-    flex-flow: row
-    gap: 1.5rem
-
-.link
-  display: flex
-  align-items: center
-  gap: 0.45rem
-  color: inherit
-
-  &:hover
-    color: var(--foreground)
+  font-size: 1.05rem
 
 .taste
   display: flex
   flex-flow: column
-  gap: 1.75rem
-  padding-top: 1.5rem
-  border-top: 1px solid var(--surface-border)
+  gap: 2rem
 
   @media (max-width: $mobile-breakpoint)
     order: 1
@@ -138,16 +126,18 @@
 .block
   display: flex
   flex-flow: column
-  gap: 0.8rem
+  gap: 0.85rem
 
 .block_title
   color: var(--accent2)
-  font-size: 0.8rem
+  font-size: 0.75rem
   font-weight: 500
   text-transform: uppercase
-  letter-spacing: 0.05em
+  letter-spacing: 0.06em
 
+// Only the biggest type (ties included) in brand, the rest grey.
 .mix
+  --bar: var(--brand)
   display: flex
   flex-flow: column
   gap: 0.7rem
@@ -157,8 +147,11 @@
 .mix_row
   display: grid
   grid-template-columns: 1fr auto
-  gap: 0.3rem 0.5rem
+  gap: 0.35rem 0.5rem
   font-size: 0.85rem
+
+  &[data-lead="false"]
+    --bar: var(--accent1)
 
 .mix_label
   color: var(--foreground)
@@ -169,12 +162,13 @@
 .mix_count
   color: var(--accent2)
   font-family: $font-mono
+  font-size: 0.8rem
 
 .mix_bar
   grid-column: 1 / -1
-  height: 3px
-  border-radius: 2px
-  background: linear-gradient(to right, var(--brand) calc(var(--share) * 100%), var(--surface-border) 0)
+  height: 2px
+  border-radius: 1px
+  background: linear-gradient(to right, var(--bar) calc(var(--share) * 100%), var(--surface-border) 0)
 
 .genres
   display: flex
@@ -187,7 +181,11 @@
   border-radius: 2rem
   color: var(--accent2)
   font-size: 0.8rem
+  transition: border-color 150ms ease, color 150ms ease
 
   &:hover
     border-color: var(--accent2)
     color: var(--foreground)
+
+  @media (prefers-reduced-motion: reduce)
+    transition: none
