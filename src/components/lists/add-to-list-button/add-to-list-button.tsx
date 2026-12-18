@@ -15,6 +15,8 @@ import { useOutsideClick } from "@/lib/use-outside-click";
 import { fuzzySearch } from "@/lib/fuzzy-search";
 import { Clickable } from "@/components/ui/clickable";
 import styles from "./add-to-list-button.module.sass";
+import { Spinner } from "@/components/ui/spinner/spinner";
+import { Checkbox } from "@/components/ui/checkbox/checkbox";
 
 type ListOption = {
 	id: number;
@@ -152,7 +154,7 @@ export function AddToListButton({ mediaId, memberLists, className }: Props) {
 						</Clickable>
 					</div>
 
-					{!data && isLoading && <div className={styles.status}>Loading…</div>}
+					{!data && isLoading && <Spinner inline />}
 
 					{data && tab === "users" && (
 						<div className={styles.users}>
@@ -185,15 +187,13 @@ export function AddToListButton({ mediaId, memberLists, className }: Props) {
 							<ul className={styles.list}>
 								{rows.map((list) => (
 									<li key={list.id} className={styles.item}>
-										<label className={styles.label}>
-											<input
-												type="checkbox"
-												checked={memberIds.has(list.id)}
-												disabled={pendingId === list.id}
-												onChange={() => toggle(list.id)}
-											/>
+										<Checkbox
+											className={styles.label}
+											checked={memberIds.has(list.id)}
+											disabled={pendingId === list.id}
+											onChange={() => toggle(list.id)}>
 											{list.title}
-										</label>
+										</Checkbox>
 									</li>
 								))}
 							</ul>

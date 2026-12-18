@@ -25,7 +25,8 @@
   --brand-hover: color-mix(in srgb, var(--brand) 85%, white 15%)
   --brand-active: color-mix(in srgb, var(--brand) 80%, black 20%)
   --brand-muted: color-mix(in srgb, var(--brand) 15%, var(--background) 85%)
-  --on-brand: var(--foreground)
+  // Dark text on the orange: light grey only reaches ~2:1 contrast there.
+  --on-brand: var(--background)
 
   // Muted grey scale: accent1 is main (icons/dividers/secondary text), accent2/3 occasional; streamlined from larger set
   --accent1: #666666
@@ -158,3 +159,12 @@ a
   outline: 2px solid var(--brand)
   outline-offset: 2px
 
+// Site-wide reduced motion; near-zero durations keep transitionend/animationend firing.
+@media (prefers-reduced-motion: reduce)
+  *,
+  *::before,
+  *::after
+    animation-duration: 0.01ms !important
+    animation-iteration-count: 1 !important
+    transition-duration: 0.01ms !important
+    scroll-behavior: auto !important

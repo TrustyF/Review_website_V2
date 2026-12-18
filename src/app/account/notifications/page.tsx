@@ -8,6 +8,7 @@ import { NotificationFeed } from "@/components/notifications/notification-feed";
 import { getDictionary } from "@/lib/i18n/get-dictionary";
 import styles from "./notifications.module.sass";
 import { InlineChevron } from "@/components/ui/inline-chevron";
+import { Bell } from "lucide-react";
 
 export async function generateMetadata(): Promise<Metadata> {
 	const dict = await getDictionary();
@@ -29,7 +30,10 @@ export default async function AccountNotificationsPage() {
 				<InlineChevron direction="left" />
 				{dict.notifications.backToAccount}
 			</Link>
-			<h1>{dict.notifications.title}</h1>
+			<h1 className={styles.title}>
+				<Bell size={20} className={styles.title_icon} />
+				{dict.notifications.title}
+			</h1>
 			<NotificationFeed notifications={notifications} />
 		</div>
 	);

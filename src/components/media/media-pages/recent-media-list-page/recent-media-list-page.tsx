@@ -40,7 +40,7 @@ export async function RecentMediaListPage({
 	return (
 		<div className={styles.wrapper}>
 			<div className={styles.header}>
-				<h1>{title}</h1>
+				<h1 className={styles.title}>{title}</h1>
 				<Link href={backHref} className={styles.back_link}>
 					{dict.media.recentBackToRating}
 				</Link>

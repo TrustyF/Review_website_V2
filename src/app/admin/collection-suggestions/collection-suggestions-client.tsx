@@ -13,6 +13,7 @@ import {
 } from "@/components/collections/collection-admin-actions";
 import type { CollectionSuggestion } from "@/server/collections/collection-suggestions";
 import styles from "./collection-suggestions.module.sass";
+import { Checkbox } from "@/components/ui/checkbox/checkbox";
 
 const KIND_LABELS: Record<MediaKind, string> = {
 	MOVIE: "Movie",
@@ -107,12 +108,10 @@ function SuggestionCard({ suggestion }: { suggestion: CollectionSuggestion }) {
 			<ul className={styles.members}>
 				{members.map((m) => (
 					<li key={m.id}>
-						<label className={styles.member}>
-							<input
-								type="checkbox"
-								checked={picked.has(m.id)}
-								onChange={() => toggle(m.id)}
-							/>
+						<Checkbox
+							className={styles.member}
+							checked={picked.has(m.id)}
+							onChange={() => toggle(m.id)}>
 							<span className={styles.kind}>{KIND_LABELS[m.kind]}</span>
 							<Link href={`/media/${m.id}`} className={styles.member_title}>
 								{m.title}
@@ -125,7 +124,7 @@ function SuggestionCard({ suggestion }: { suggestion: CollectionSuggestion }) {
 									in {m.collection.name}
 								</Link>
 							)}
-						</label>
+						</Checkbox>
 					</li>
 				))}
 			</ul>

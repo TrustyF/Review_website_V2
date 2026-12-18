@@ -6,6 +6,7 @@ import { useIsMobileViewport } from "@/lib/use-is-mobile-viewport";
 import { useDictionary } from "@/lib/i18n/i18n-context";
 import { forceRevalidateAll } from "./dev-menu-actions";
 import styles from "./dev-menu.module.sass";
+import { Clickable } from "@/components/ui/clickable";
 
 const isDev = process.env.NODE_ENV === "development";
 
@@ -57,14 +58,13 @@ export function DevMenu() {
 				{isAdmin && (
 					<div className={styles.section}>
 						<div className={styles.section_title}>Tools</div>
-						<button
-							type="button"
+						<Clickable
 							className={styles.tool_button}
 							disabled={isPending}
 							// Manual refresh after DB edit; not substitute for server actions' revalidatePath
 							onClick={() => startTransition(() => forceRevalidateAll())}>
 							{isPending ? "Refreshing…" : "Force DB refresh"}
-						</button>
+						</Clickable>
 					</div>
 				)}
 			</div>

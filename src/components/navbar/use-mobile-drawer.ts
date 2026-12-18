@@ -1,7 +1,8 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { useOutsideClick } from "@/lib/use-outside-click";
+import { useScrollLock } from "@/lib/use-scroll-lock";
 
 // Tracks the mobile drawer's open state via a data-mobile-open attribute scoped to
 // <nav>, not a class on <html>, since nothing outside <nav> needs to react to it.
@@ -24,21 +25,8 @@ export function useMobileDrawer() {
 		escapeToo: true,
 	});
 
-	// Locks the background page's scroll while the drawer's open — otherwise
-	// the page scrolls .wrapper's own fixed anchor out from under it. Body
-	// has min-height not height, so <html> is the real scroller — both need it.
-	useEffect(() => {
-		if (!mobileOpen) return;
-		const html = document.documentElement;
-		const previousHtmlOverflow = html.style.overflow;
-		const previousBodyOverflow = document.body.style.overflow;
-		html.style.overflow = "hidden";
-		document.body.style.overflow = "hidden";
-		return () => {
-			html.style.overflow = previousHtmlOverflow;
-			document.body.style.overflow = previousBodyOverflow;
-		};
-	}, [mobileOpen]);
+	// Otherwise the page scrolls .wrapper's fixed anchor out from under the drawer.
+	useScrollLock(mobileOpen);
 
 	// Delegated so no NavLink needs to know about drawer state. Only "a"
 	// matches — the hamburger's a Clickable (role=button div), not an anchor,

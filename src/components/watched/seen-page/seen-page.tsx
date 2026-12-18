@@ -8,6 +8,7 @@ import { getDictionary } from "@/lib/i18n/get-dictionary";
 import { SeenGrid } from "./seen-grid";
 import styles from "./seen-page.module.sass";
 import { InlineChevron } from "@/components/ui/inline-chevron";
+import { Eye } from "lucide-react";
 
 // Everything the signed-in user has marked as seen, newest first. Mirrors WatchlistPage.
 export async function SeenPage() {
@@ -44,7 +45,10 @@ export async function SeenPage() {
 				<InlineChevron direction="left" />
 				{dict.seen.backToAccount}
 			</Link>
-			<h1>{dict.seen.title}</h1>
+			<h1 className={styles.title}>
+				<Eye size={20} className={styles.title_icon} />
+				{dict.seen.title}
+			</h1>
 			{media.length === 0 ? (
 				<p className={styles.empty}>{dict.seen.empty}</p>
 			) : (

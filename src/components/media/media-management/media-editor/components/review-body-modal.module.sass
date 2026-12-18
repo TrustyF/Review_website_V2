@@ -2,13 +2,7 @@
 
 // Sits above the main editor modal (z-index 100), covering it entirely.
 .wrapper
-  background-color: var(--modal-bg)
-  position: fixed
-  left: 0
-  top: 0
-  width: 100vw
-  height: 100vh
-  z-index: 200
+  @include modal-sheet(200)
   display: flex
   flex-flow: column
   color-scheme: dark

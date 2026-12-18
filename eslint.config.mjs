@@ -44,12 +44,55 @@ const eslintConfig = defineConfig([
 					],
 				},
 			],
+			// Shared controls exist for these; see the site-ui-style skill.
+			"no-restricted-syntax": [
+				"error",
+				{
+					selector:
+						"JSXOpeningElement[name.name='button']:not(:has(JSXAttribute[name.name='type'][value.value='submit']))",
+					message:
+						'Use Clickable from "@/components/ui/clickable" (only form type="submit" buttons stay native, styled with the cta-button mixin).',
+				},
+				{
+					selector: "JSXOpeningElement[name.name='select']",
+					message: 'Use Select from "@/components/ui/select/select".',
+				},
+				{
+					selector:
+						"JSXOpeningElement[name.name='input']:has(JSXAttribute[name.name='type'][value.value=/^(checkbox|radio)$/])",
+					message:
+						'Use Checkbox from "@/components/ui/checkbox/checkbox" (variant="radio" for radios).',
+				},
+				{
+					selector: "CallExpression[callee.name=/^(alert|confirm)$/]",
+					message:
+						"Use confirmDialog() from components/ui/confirm-dialog/confirm-store, or showError() from the notice store.",
+				},
+				{
+					selector:
+						"CallExpression[callee.object.name='window'][callee.property.name=/^(alert|confirm)$/]",
+					message:
+						"Use confirmDialog() from components/ui/confirm-dialog/confirm-store, or showError() from the notice store.",
+				},
+				{
+					selector:
+						"AssignmentExpression[left.property.name='overflow'][left.object.property.name='style'][left.object.object.property.name=/^(body|documentElement)$/]",
+					message: 'Use useScrollLock() from "@/lib/use-scroll-lock".',
+				},
+			],
 		},
 	},
 	{
 		files: ["src/components/ui/link.tsx"],
 		rules: {
 			"no-restricted-imports": "off",
+		},
+	},
+	// Dev playgrounds aren't site UI; use-scroll-lock owns the overflow writes.
+	{
+		files: ["src/app/dev/**", "src/lib/use-scroll-lock.ts"],
+		rules: {
+			"no-restricted-syntax": "off",
 		},
 	},
 	// eslint-config-next's default ignores, made recursive so nested copies

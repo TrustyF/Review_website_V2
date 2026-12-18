@@ -10,6 +10,7 @@ import {
 import { useDictionary } from "@/lib/i18n/i18n-context";
 import { showError, showSuggestion } from "@/components/ui/notice/notice-store";
 import styles from "./watchlist-grid.module.sass";
+import { Clickable } from "@/components/ui/clickable";
 
 type Props = {
 	media: MediaRecord[];
@@ -45,15 +46,14 @@ export function WatchlistGrid({ media }: Props) {
 				media={media}
 				addedLabel={dict.media.sort.dateAdded}
 				renderOverlay={(item) => (
-					<button
-						type="button"
+					<Clickable
 						className={styles.remove_button}
 						data-reveal-on-hover
 						aria-label={dict.watchlist.removeFromWatchlist(item.title)}
 						disabled={removingId === item.id}
 						onClick={() => handleRemove(item.id, item.title)}>
 						×
-					</button>
+					</Clickable>
 				)}
 			/>
 		</MediaCardDisplayProvider>

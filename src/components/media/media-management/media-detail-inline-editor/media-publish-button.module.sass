@@ -18,23 +18,8 @@
   gap: 0.5rem
 
 .button
-  padding: 0.6rem 1.1rem
-  border-radius: 2rem
-  background: var(--brand)
-  color: var(--on-brand)
-  font-family: $font-body
-  font-size: 0.95rem
-  font-weight: 600
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4)
-  cursor: pointer
-
-  &:hover
-    background: var(--brand-hover)
-
-  &[aria-disabled="true"]
-    background: var(--brand-muted)
-    color: var(--accent1)
-    cursor: default
+  @include cta-button(small)
+  box-shadow: 0 4px 16px var(--overlay-backdrop)
 
 .cancel_button
   padding: 0.6rem 1.1rem
@@ -45,7 +30,7 @@
   font-family: $font-body
   font-size: 0.95rem
   font-weight: 600
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4)
+  box-shadow: 0 4px 16px var(--overlay-backdrop)
   cursor: pointer
 
   &:hover

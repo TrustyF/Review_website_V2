@@ -22,26 +22,8 @@
 
 // Solid brand pill, the page's one CTA (same look as the home page's).
 .request
-  display: inline-flex
-  align-items: center
-  gap: 0.45rem
+  @include cta-button(small)
   margin-bottom: 0.5rem
-  padding: 0.55rem 1.15rem
-  border-radius: 2rem
-  background: var(--brand)
-  color: var(--background)
-  font-family: $font-body
-  font-size: 0.9rem
-  font-weight: 600
-  white-space: nowrap
-  transition: background 150ms ease
-
-  &:hover
-    background: var(--brand-hover)
-    color: var(--background)
-
-  @media (prefers-reduced-motion: reduce)
-    transition: none
 
 .lists
   display: grid

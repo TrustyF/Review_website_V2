@@ -3,6 +3,7 @@ import { CSSProperties } from "react";
 import { MediaRecord } from "@/components/media/types";
 import { useDictionary } from "@/lib/i18n/i18n-context";
 import styles from "./featured-review-picker.module.sass";
+import { Clickable } from "@/components/ui/clickable";
 
 type Props = {
 	items: MediaRecord[];
@@ -34,8 +35,7 @@ export function FeaturedReviewPicker({
 				<div
 					key={item.id}
 					className={`${styles.picker_item} ${i === activeIndex ? styles.picker_item_active : ""}`}>
-					<button
-						type="button"
+					<Clickable
 						className={styles.picker_dot}
 						aria-current={i === activeIndex ? "true" : undefined}
 						aria-label={dict.home.showFeaturedReview(item.title)}

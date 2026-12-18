@@ -3,6 +3,7 @@ import { useEffect, useRef } from "react";
 import { X } from "lucide-react";
 import { Clickable } from "@/components/ui/clickable";
 import { useOutsideClick } from "@/lib/use-outside-click";
+import { useScrollLock } from "@/lib/use-scroll-lock";
 import { useDictionary, useLocale } from "@/lib/i18n/i18n-context";
 import styles from "./trailer-modal.module.sass";
 
@@ -21,18 +22,9 @@ export function TrailerModal({ trailerKey, title, onClose }: Props) {
 
 	useOutsideClick(playerRef, onClose, { escapeToo: true });
 
-	// <html> is the real scroller (body only has min-height), so both need locking.
+	useScrollLock();
 	useEffect(() => {
 		closeRef.current?.focus({ preventScroll: true });
-		const html = document.documentElement;
-		const previousHtmlOverflow = html.style.overflow;
-		const previousBodyOverflow = document.body.style.overflow;
-		html.style.overflow = "hidden";
-		document.body.style.overflow = "hidden";
-		return () => {
-			html.style.overflow = previousHtmlOverflow;
-			document.body.style.overflow = previousBodyOverflow;
-		};
 	}, []);
 
 	const params = new URLSearchParams({

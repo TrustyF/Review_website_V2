@@ -7,6 +7,7 @@ import { LanguagePicker } from "@/components/account/language-picker/language-pi
 import { useDictionary } from "@/lib/i18n/i18n-context";
 import { showError } from "@/components/ui/notice/notice-store";
 import styles from "./account-settings-form.module.sass";
+import { Checkbox } from "@/components/ui/checkbox/checkbox";
 
 type Props = {
 	initial: {
@@ -101,23 +102,21 @@ export function AccountSettingsForm({ initial }: Props) {
 					<BookOpen size={18} className={styles.section_icon} />
 					{dict.account.readingSection}
 				</h2>
-				<label className={styles.checkbox_field}>
-					<input
-						type="checkbox"
-						// Shown as "Hide spoilers", so it's the inverse of the stored showSpoilers.
-						checked={!showSpoilers}
-						onChange={(e) => {
-							setShowSpoilers(!e.target.checked);
-							setSaved(false);
-						}}
-					/>
+				<Checkbox
+					className={styles.checkbox_field}
+					// Shown as "Hide spoilers", so it's the inverse of the stored showSpoilers.
+					checked={!showSpoilers}
+					onChange={(next) => {
+						setShowSpoilers(!next);
+						setSaved(false);
+					}}>
 					<span className={styles.option_text}>
 						<span>{dict.account.hideSpoilers}</span>
 						<span className={styles.option_description}>
 							{dict.account.hideSpoilersDescription}
 						</span>
 					</span>
-				</label>
+				</Checkbox>
 			</section>
 
 			<section className={styles.section}>
@@ -125,38 +124,34 @@ export function AccountSettingsForm({ initial }: Props) {
 					<Mail size={18} className={styles.section_icon} />
 					{dict.account.emailsSection}
 				</h2>
-				<label className={styles.checkbox_field}>
-					<input
-						type="checkbox"
-						checked={newsletterOptIn}
-						onChange={(e) => {
-							setNewsletterOptIn(e.target.checked);
-							setSaved(false);
-						}}
-					/>
+				<Checkbox
+					className={styles.checkbox_field}
+					checked={newsletterOptIn}
+					onChange={(next) => {
+						setNewsletterOptIn(next);
+						setSaved(false);
+					}}>
 					<span className={styles.option_text}>
 						<span>{dict.account.newsletterOptIn}</span>
 						<span className={styles.option_description}>
 							{dict.account.newsletterOptInDescription}
 						</span>
 					</span>
-				</label>
-				<label className={styles.checkbox_field}>
-					<input
-						type="checkbox"
-						checked={listAddEmailOptIn}
-						onChange={(e) => {
-							setListAddEmailOptIn(e.target.checked);
-							setSaved(false);
-						}}
-					/>
+				</Checkbox>
+				<Checkbox
+					className={styles.checkbox_field}
+					checked={listAddEmailOptIn}
+					onChange={(next) => {
+						setListAddEmailOptIn(next);
+						setSaved(false);
+					}}>
 					<span className={styles.option_text}>
 						<span>{dict.account.listAddEmailOptIn}</span>
 						<span className={styles.option_description}>
 							{dict.account.listAddEmailOptInDescription}
 						</span>
 					</span>
-				</label>
+				</Checkbox>
 			</section>
 
 			<div className={styles.save_row}>

@@ -1,4 +1,4 @@
-// Same spin/ring as add-media, sized up and centered
+// Page-level: ring centred in a tall wrapper
 .wrapper
   display: flex
   align-items: center
@@ -17,3 +17,14 @@
   border-top-color: transparent
   border-radius: 50%
   animation: spin 0.7s linear infinite
+
+  // Exempt from the global reduced-motion rule: a frozen ring wouldn't read as loading.
+  @media (prefers-reduced-motion: reduce)
+    animation-duration: 1.4s !important
+    animation-iteration-count: infinite !important
+
+.inline
+  width: 1.5rem
+  height: 1.5rem
+  margin: 0.5rem auto
+  border-width: 2px

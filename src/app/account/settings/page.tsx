@@ -10,6 +10,7 @@ import { ChangePasswordSection } from "@/components/account/change-password-sect
 // import { DeleteAccountSection } from "@/components/account/delete-account-section/delete-account-section";
 import styles from "./settings.module.sass";
 import { InlineChevron } from "@/components/ui/inline-chevron";
+import { Settings } from "lucide-react";
 
 export async function generateMetadata(): Promise<Metadata> {
 	const dict = await getDictionary();
@@ -43,7 +44,10 @@ export default async function AccountSettingsPage() {
 				<InlineChevron direction="left" />
 				{dict.account.backToAccount}
 			</Link>
-			<h1>{dict.account.settingsTitle}</h1>
+			<h1 className={styles.title}>
+				<Settings size={20} className={styles.title_icon} />
+				{dict.account.settingsTitle}
+			</h1>
 			<AccountSettingsForm
 				initial={{
 					preferredLanguage: user.preferredLanguage,

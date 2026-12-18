@@ -64,6 +64,18 @@ $navbar-real-height-mobile: 2.5rem
   color: var(--accent1)
   font-size: 0.9rem
 
+// Empty message centred over a chart frame that keeps its size
+@mixin empty-overlay
+  @include empty-text
+  position: absolute
+  inset: 0
+  display: flex
+  align-items: center
+  justify-content: center
+  margin: 0
+  text-align: center
+  font-size: 0.8rem
+
 // Shared sticky group header — was 4 hand-copied blocks that drifted; callers own .groups gap/margin-top
 @mixin sticky-group-header
   cursor: pointer
@@ -245,6 +257,140 @@ $navbar-real-height-mobile: 2.5rem
   &:hover
     color: var(--foreground)
 
-  &[data-active="true"]
+  &[data-active="true"],
+  &[aria-pressed="true"]
     color: var(--foreground)
     border-color: var(--brand)
+// Primary CTA: solid brand pill with dark text, about one per screen. $size small for in-form submits.
+@mixin cta-button($size: regular)
+  display: inline-flex
+  align-items: center
+  justify-content: center
+  gap: 0.5rem
+  border: none
+  border-radius: 2rem
+  background: var(--brand)
+  color: var(--on-brand)
+  font-family: $font-body
+  font-weight: 600
+  // Native submit buttons default to line-height normal; links and Clickables inherit 1.
+  line-height: 1
+  white-space: nowrap
+  cursor: pointer
+  user-select: none
+  transition: background 150ms ease
+
+  @if $size == small
+    padding: 0.55rem 1.15rem
+    font-size: 0.9rem
+  @else
+    padding: 0.7rem 1.4rem
+    font-size: 1rem
+
+  &:hover
+    background: var(--brand-hover)
+    color: var(--on-brand)
+
+  &:active
+    background: var(--brand-active)
+
+  &:disabled,
+  &[aria-disabled="true"]
+    background: var(--surface-border)
+    color: var(--accent1)
+    cursor: default
+
+// Small tinted action: admin rows, inline tools
+@mixin compact-button
+  padding: 0.25rem 0.6rem
+  border: none
+  border-radius: 0.4rem
+  background: var(--brand-muted)
+  color: var(--brand)
+  font-size: 0.8rem
+  white-space: nowrap
+  cursor: pointer
+  user-select: none
+
+  &:hover
+    color: var(--brand-hover)
+
+  &:disabled,
+  &[aria-disabled="true"]
+    opacity: 0.5
+    cursor: default
+
+// Full-screen modal sheet (editors, admin managers); scrolls on its own
+@mixin modal-sheet($z: 100)
+  position: fixed
+  inset: 0
+  z-index: $z
+  overflow-y: auto
+  background-color: var(--modal-bg)
+
+// Dimmed full-screen backdrop that centres a modal-panel
+@mixin modal-backdrop($z: 200)
+  position: fixed
+  inset: 0
+  z-index: $z
+  display: flex
+  align-items: center
+  justify-content: center
+  padding: 2rem
+  background: var(--overlay-backdrop)
+
+// Centred dialog box on a modal-backdrop
+@mixin modal-panel($width: 24rem)
+  width: min($width, 100%)
+  max-height: 100%
+  overflow-y: auto
+  display: flex
+  flex-flow: column
+  gap: 1rem
+  padding: 1.2rem
+  border: 1px solid var(--accent1)
+  border-radius: 0.5rem
+  background: var(--modal-bg)
+
+// Form text field (input or textarea)
+@mixin text-input
+  padding: 0.5rem 0.7rem
+  border: 1px solid var(--surface-border)
+  border-radius: 0.4rem
+  background: transparent
+  color: var(--foreground)
+  font-family: $font-body
+  font-size: 1rem
+  transition: border-color 150ms ease
+
+  &::placeholder
+    color: var(--accent1)
+
+  &:focus
+    border-color: var(--brand)
+    outline: none
+
+// Rounded search box (navbar and /search)
+@mixin search-input
+  min-width: 0
+  padding: 0.6rem 0.9rem
+  border: 1px solid var(--brand-muted)
+  border-radius: 1rem
+  background-color: transparent
+  color: var(--foreground)
+  font-family: $font-body
+  font-size: 0.95rem
+
+  &:focus
+    border-color: var(--brand)
+    outline: none
+
+// Small "← Back to …" link above a page title
+@mixin back-link
+  align-self: flex-start
+  color: var(--accent1)
+  font-size: 0.85rem
+  transition: color 150ms ease
+
+  &:hover
+    color: var(--foreground)

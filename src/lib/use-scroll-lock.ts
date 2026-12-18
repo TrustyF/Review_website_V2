@@ -1,10 +1,11 @@
 "use client";
 import { useEffect } from "react";
 
-// Stops the page behind a full-screen modal from scrolling while the caller is mounted.
+// Stops the page behind a full-screen modal from scrolling while mounted and active.
 // Body has min-height not height, so <html> is the real scroller; both need locking.
-export function useScrollLock() {
+export function useScrollLock(active = true) {
 	useEffect(() => {
+		if (!active) return;
 		const html = document.documentElement;
 		const previousHtmlOverflow = html.style.overflow;
 		const previousBodyOverflow = document.body.style.overflow;
@@ -14,5 +15,5 @@ export function useScrollLock() {
 			html.style.overflow = previousHtmlOverflow;
 			document.body.style.overflow = previousBodyOverflow;
 		};
-	}, []);
+	}, [active]);
 }

@@ -28,6 +28,7 @@
   text-transform: uppercase
 
 .close
+  width: fit-content
   padding: 0 6px
   cursor: pointer
   font-size: 1rem
@@ -38,9 +39,10 @@
   flex-flow: row
   gap: 0.5rem
 
-  button
-    padding: 0 8px
-    cursor: pointer
+.use_button
+  @include compact-button
+  display: flex
+  align-items: center
 
 .url_input
   flex: 1

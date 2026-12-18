@@ -8,6 +8,7 @@ import { getDictionary } from "@/lib/i18n/get-dictionary";
 import { getLocale } from "@/lib/i18n/get-locale";
 import styles from "./my-lists-page.module.sass";
 import { InlineChevron } from "@/components/ui/inline-chevron";
+import { LayoutGrid } from "lucide-react";
 
 // Server Component for /account/lists: every recommendation list targeting the signed-in user; the click-through for account/page.tsx's recommendations panel.
 export async function MyListsPage() {
@@ -29,7 +30,10 @@ export async function MyListsPage() {
 				{dict.account.backToAccount}
 			</Link>
 			<div className={styles.header}>
-				<h1>{dict.account.recommendations}</h1>
+				<h1 className={styles.title}>
+					<LayoutGrid size={20} className={styles.title_icon} />
+					{dict.account.recommendations}
+				</h1>
 			</div>
 
 			{lists.length === 0 ? (

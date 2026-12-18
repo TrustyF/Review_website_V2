@@ -10,6 +10,7 @@ import { Clickable } from "@/components/ui/clickable";
 import { countWords, wordsLabel } from "./count-words";
 import editorStyles from "../media-editor-modal.module.sass";
 import styles from "./review-body-modal.module.sass";
+import { confirmDialog } from "@/components/ui/confirm-dialog/confirm-store";
 
 type Props = {
 	label: string;
@@ -132,8 +133,9 @@ export function ReviewTextColumn({
 				const input = await readClipboardImageUrl();
 				let result = await resolveReviewImageUrl(mediaId, input);
 				if ("heavyBytes" in result) {
-					const keep = window.confirm(
+					const keep = await confirmDialog(
 						`This image is ${formatBytes(result.heavyBytes)}, over the ${formatBytes(HEAVY_IMAGE_BYTES)} guideline. Resize it in the crop tool to keep storage down, or insert it anyway?`,
+						{ confirmLabel: "Insert anyway" },
 					);
 					if (!keep) return;
 					result = await resolveReviewImageUrl(mediaId, input, true);

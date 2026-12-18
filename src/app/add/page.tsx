@@ -4,6 +4,9 @@ import { useAsyncAction } from "@/lib/use-async-action";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
 import { Link } from "@/components/ui/link";
+import { Clickable } from "@/components/ui/clickable";
+import { Spinner } from "@/components/ui/spinner/spinner";
+import { Select } from "@/components/ui/select/select";
 import { MediaType } from "@prisma/client";
 import { type MediaKind, MEDIA_KINDS } from "@/lib/media-kind";
 import {
@@ -116,45 +119,40 @@ export default function AddMediaPage() {
 
 			<div className={styles.type_tabs}>
 				{ADDABLE_TYPES.map((t) => (
-					<button
+					<Clickable
 						key={t}
-						className={
-							mode === "search" && t === type
-								? styles.type_tab_active
-								: styles.type_tab
-						}
+						className={styles.type_tab}
+						data-active={mode === "search" && t === type}
 						onClick={() => {
 							setMode("search");
 							setType(t);
 							runSearch(t, query);
 						}}>
 						{TYPE_LABELS[t]}
-					</button>
+					</Clickable>
 				))}
-				<button
-					className={
-						mode === "manual" ? styles.type_tab_active : styles.type_tab
-					}
+				<Clickable
+					className={styles.type_tab}
+					data-active={mode === "manual"}
 					onClick={() => setMode("manual")}>
 					Manual
-				</button>
+				</Clickable>
 			</div>
 
 			{mode === "manual" ? (
 				<form className={styles.manual_form} onSubmit={handleManualCreate}>
-					<label className={styles.manual_field}>
+					<div className={styles.manual_field}>
 						Type
-						<select
-							className={styles.manual_select}
+						<Select
 							value={manualType}
-							onChange={(e) => setManualType(e.target.value as MediaKind)}>
-							{ALL_MEDIA_TYPES.map((t) => (
-								<option key={t} value={t}>
-									{TYPE_LABELS[t]}
-								</option>
-							))}
-						</select>
-					</label>
+							options={ALL_MEDIA_TYPES.map((t) => ({
+								value: t,
+								label: TYPE_LABELS[t],
+							}))}
+							onChange={setManualType}
+							aria-label="Type"
+						/>
+					</div>
 					<label className={styles.manual_field}>
 						Title
 						<input
@@ -226,7 +224,7 @@ export default function AddMediaPage() {
 					{search.error && <div className={styles.error}>{search.error}</div>}
 					{addError && <div className={styles.error}>{addError}</div>}
 
-					{search.pending && <div className={styles.spinner} />}
+					{search.pending && <Spinner inline />}
 
 					<div className={styles.results}>
 						{results.map((result) => (
@@ -258,12 +256,12 @@ export default function AddMediaPage() {
 										</Link>
 									</>
 								) : (
-									<button
+									<Clickable
 										className={styles.add_button}
 										disabled={addingId === result.externalId}
 										onClick={() => handleAdd(result)}>
 										{addingId === result.externalId ? "Adding…" : "Add"}
-									</button>
+									</Clickable>
 								)}
 							</div>
 						))}

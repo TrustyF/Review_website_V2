@@ -2,6 +2,7 @@
 import type { MediaKind } from "@/lib/media-kind";
 import styles from "./image-picker.module.sass";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { Spinner } from "@/components/ui/spinner/spinner";
 
 export type PickableImage = {
 	filePath: string;
@@ -109,9 +110,7 @@ export function ImagePicker({
 	return (
 		<div className={styles.image_picker}>
 			{error && <div className={styles.image_picker_error}>{error}</div>}
-			{!error && options === null && (
-				<div className={styles.image_picker_status}>Loading…</div>
-			)}
+			{!error && options === null && <Spinner inline />}
 			{!error && options?.length === 0 && (
 				<div className={styles.image_picker_status}>
 					No alternates found for this title.

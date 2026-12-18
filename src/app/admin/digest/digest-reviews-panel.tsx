@@ -10,6 +10,7 @@ import {
 	setReviewInDigest,
 } from "./digest-reviews-actions";
 import styles from "./digest.module.sass";
+import { Spinner } from "@/components/ui/spinner/spinner";
 
 const DEBOUNCE_MS = 200;
 
@@ -154,7 +155,7 @@ export function DigestReviewsPanel({ refreshSignal }: Props) {
 			<h2 className={styles.section_heading}>Latest reviews</h2>
 
 			{isLoading ? (
-				<div className={styles.send_description}>Loading…</div>
+				<Spinner inline />
 			) : selected.length === 0 ? (
 				<div className={styles.send_description}>
 					Nothing selected — this section will be empty in the digest.

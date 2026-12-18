@@ -21,6 +21,7 @@ Dark and quiet, with the imagery doing the talking. There's a warm near-black ba
 4. **Match the page around it.** A new home section should read like its neighbours: same header, spacing and poster treatment. Check what icons and labels are already on the same page so nothing is duplicated.
 5. **Picture it on the page.** Compare your piece against the "Smells" list in `references/visual-look.md`: a second colour, a box around a section, a filled pill, a plain-text CTA.
 6. **Check the gaps:** mobile (`$mobile-breakpoint`, 830px), reduced motion, the French strings, and the admin-only path.
+7. **Keep shared pieces shared.** If you're about to write a second copy of something (a button block, a modal shell, a dropdown), make it a component in `components/ui/` or a mixin in `variables.sass` instead, move the first copy onto it, and add it to the tables below in the same change. A shared piece missing from this guide gets rebuilt next time.
 
 ## What to reuse
 
@@ -31,35 +32,51 @@ Dark and quiet, with the imagery doing the talking. There's a warm near-black ba
 | A row/grid of posters | `OneRowMediaGrid` (fixed rows, columns by container width), `LazyMediaGrid`, `RatedTierGrid`, `MediaFilterGrid` | a custom flex row of posters |
 | A home section | `HomeSectionHeader` (title, icon, subtitle, `seeAll`, `action`) inside `home-section.module.sass`'s `.wrapper`; `HomeMediaRow` for header + one poster row | a custom `<h2>` row |
 | A list (the collection kind) | `ListPreviewCard`: thumbnail, count badge, title, description, already linked | a new thumbnail tile |
-| Any click target that isn't a link | `Clickable` (`components/ui/clickable.tsx`, a `div role=button` with keyboard support). Use `Hitbox` for small icons that need a bigger hit area | `<button>`: the user doesn't want new native buttons |
+| Any click target that isn't a link | `Clickable` (`components/ui/clickable.tsx`, a `div role=button` with keyboard support). Use `Hitbox` for small icons that need a bigger hit area | `<button>`: only form `type="submit"` buttons stay native (Enter-to-submit, password managers), styled with `cta-button` |
 | Navigation | `Link` from `@/components/ui/link` (prefetch off by default) | `next/link` directly |
-| Picking one option from several | `SortPopover` pattern (`media-grids/media-sort/media-sort-popover.tsx`), `toggle-pill` mixin, or a list of rows in a modal | a native `<select>`: it renders with browser chrome and looks unstyled |
+| A dropdown (one option from a list) | `Select` (`components/ui/select/select.tsx`): text-field trigger, panel like the sort popover | a native `<select>`: browser chrome |
+| One of a few visible options | `toggle-pill` mixin on `Clickable`s (`data-active` or `aria-pressed`), or the `SortPopover` pattern (`media-grids/media-sort/media-sort-popover.tsx`) | filled pills, tabs styled by hand |
+| A checkbox or radio | `Checkbox` (`components/ui/checkbox/checkbox.tsx`, `variant="radio"` for radios): the whole row toggles | `<input type="checkbox">` / `"radio"` |
+| Confirming an action | `await confirmDialog(message, { confirmLabel, danger })` from `components/ui/confirm-dialog/confirm-store.ts` (the dialog is mounted in the root layout) | `window.confirm()` |
 | Tooltip | `Tooltip` (`components/ui/tooltip.tsx`) | the `title` attribute for anything important |
 | Error / suggestion toast | `showError()` / `showSuggestion()` from `components/ui/notice/notice-store.ts` | `alert()` or inline red text |
-| Loading | `Spinner` | skeletons |
-| Back navigation | `BackButton` (browser history) | a hardcoded link |
+| Loading | `Spinner` for a page or panel; `<Spinner inline />` inside a list, modal or field; a route's `loading.tsx` just returns `<Spinner />` | skeletons, "Loading…" text, another spin keyframe |
+| A modal or overlay | `modal-sheet` (full-screen editor) or `modal-backdrop` + `modal-panel` (centred dialog) mixins, plus `useScrollLock(isOpen)` from `lib/use-scroll-lock.ts` | a copied fixed shell, setting `body` overflow by hand |
+| A text field | `text-input` mixin; `search-input` for search bars | a hand-written border/focus block |
+| Back navigation | `BackButton` (browser history). A link up to the parent page ("← Account") is a `Link` with `InlineChevron` and the `back-link` mixin | a hardcoded link styled by hand |
+| An empty state | `empty-text` mixin; `empty-overlay` centred over a chart | new grey text styles |
 | Media metadata | `MediaTitle`, `MediaReleaseDate`, `MediaRuntime`, `MediaPlatform`, etc. in `components/media/primitives/` | re-formatting dates/runtimes |
 
 A call to action should look like one. A link that matters goes into a component's existing slot (`seeAll`, a card's own link, a section's `action`) or is styled as a CTA (see Buttons below). Text dropped loosely under a row looks like a bug.
+
+**Lint enforces part of this.** `no-restricted-syntax` in `eslint.config.mjs` rejects a native `<button>` (except `type="submit"`), `<select>`, a checkbox or radio `<input>`, `alert()` / `confirm()`, and setting `body` / `documentElement` overflow by hand, everywhere outside `src/app/dev/`. Don't silence it: use the shared piece. When a new shared component replaces a native element, add a selector there too.
 
 ## Design tokens
 
 **Colors are CSS variables only.** `scripts/check-color-literals.mjs` fails on hex/rgb/hsl literals outside `globals.sass`, so use the `:root` tokens:
 
 - Text: `--foreground` (primary), `--body` (long-form review text), `--accent2` (subtitles, "See all", secondary labels), `--accent1` (dimmest: section labels in admin UI, empty states, counts), `--accent3` (resting nav icons).
-- Brand: `--brand` (accents, icons in headers, active states), `--brand-hover`, `--brand-active`, `--brand-muted` (tinted chip/button backgrounds), `--on-brand`.
+- Brand: `--brand` (accents, icons in headers, active states), `--brand-hover`, `--brand-active`, `--brand-muted` (tinted chip/button backgrounds), `--on-brand` (dark text on a solid brand fill: light text only reaches ~2:1 there).
 - Surfaces: `--background`, `--surface` + `--surface-border` (raised boxes), `--modal-bg`, `--overlay-backdrop` (shadows, translucent circles), `--overlay-scrim` (badges over images), `--accent1-tint` (placeholders, subtle borders).
 - Status: `--danger`, `--success`, `--warning` (+ `-tint` variants). Charts: `--chart-1..7`. Tier lists: `--tier-s..d`.
 
-**Sass variables and mixins** live in `src/app/styles/variables.sass` (`@use "@/app/styles/variables" as *` at the top of each module). Check the mixins before writing a block by hand; many exist because a pattern was copied and drifted:
-`content-wrapper`, `page-header`, `page-title-icon` (+ `-color`), `empty-text`, `sticky-group-header`, `card-section`, `toggle-pill`, `nav-item-look`, and the `feed-entry-*` family. Sizes: `$content-width` 950px, `$mobile-breakpoint` 830px, `$mini-card-min-width` / `$mini-card-gap` (and `-mobile`). Fonts: `$font-sans` (Geist) for titles and UI, `$font-body` (IBM Plex Sans) for review text and the primary CTA, `$font-mono` for figures and dates in feeds and tiles.
+**Sass variables and mixins** live in `src/app/styles/variables.sass` (`@use "@/app/styles/variables" as *` at the top of each module). Check the mixins before writing a block by hand; each exists because a pattern was copied and drifted:
+
+- Layout: `content-wrapper`, `page-header`, `page-title-icon` (+ `-color`), `card-section`, `sticky-group-header`, `visually-hidden`.
+- Buttons: `cta-button` (primary pill; `cta-button(small)` in forms and panels), `compact-button` (small tinted action), `toggle-pill` (choice pill).
+- Fields: `text-input`, `search-input`.
+- Overlays: `modal-sheet($z)`, `modal-backdrop($z)`, `modal-panel($width)`.
+- Text: `empty-text`, `empty-overlay`, `back-link`.
+- Nav and feeds: `nav-item-look`, `nav-icon-brighten`, the `feed-entry-*` family.
+
+Add your own overrides after the `@include` (width, margin, a smaller padding); don't copy the mixin's body to change one line. Sizes: `$content-width` 950px, `$mobile-breakpoint` 830px, `$mini-card-min-width` / `$mini-card-gap` (and `-mobile`). Fonts: `$font-sans` (Geist) for titles and UI, `$font-body` (IBM Plex Sans) for review text and the primary CTA, `$font-mono` for figures and dates in feeds and tiles.
 
 **Recurring values** (copy these, don't invent new ones):
 
-- Corners: posters `0.2rem`-`0.25rem`; cards and thumbnails `8px`/`0.5rem`; small buttons and inputs `0.4rem`; pills `2rem` or `999px`; round icon buttons `50%`.
+- Corners: posters `0.25rem`; cards, panels and thumbnails `0.5rem`; small buttons, inputs and tooltips `0.4rem`; pills `2rem` or `999px`; round icon buttons `50%`.
 - Shadows: posters `0 2px 6px var(--overlay-backdrop)` (built into `MediaPoster`); stacked posters `0 0 12px var(--overlay-backdrop)`. Never a literal rgba.
 - Type: home section title 1.65rem/600 (via `HomeSectionHeader`); card titles ~0.95rem/600; subtitles and secondary links 0.85rem in `--accent2`; descriptions 0.8rem in `--accent1`, clamped to 2 lines.
-- Motion: 150-250ms `ease` transitions. Every transition or animation gets a `@media (prefers-reduced-motion: reduce)` override that turns it off.
+- Motion: 150-250ms `ease` transitions. A global rule at the end of `globals.sass` cuts every transition and animation to near zero under `prefers-reduced-motion`, so components don't add their own override. Something that has to keep moving (the `Spinner`) opts back in with `!important`. JS-driven motion (scroll-into-view, autoplay timers) still checks the media query itself.
 
 ## Patterns
 
@@ -67,7 +84,7 @@ A call to action should look like one. A link that matters goes into a component
 
 **Stacked posters.** Several places overlap posters: `finder-panel.tsx` (hover-focus carousel), `featured-lists-section.tsx`, `featured-list-row.tsx` (measured fan). They share a recipe: first poster on top, each further one smaller (`--scale`) and dimmer (`brightness`, not opacity, so nothing shows through), and `z-index` decreasing with distance. Reuse that recipe rather than inventing a new look.
 
-**Buttons.** Primary CTA: solid `--brand` pill (`explore-promo.module.sass` `.button`: `2rem` radius, `$font-body`, 600 weight, `--brand-hover` on hover). Compact action: `--brand-muted` background with `--brand` text, `0.4rem` radius (as in the featured-manager rows). Round icon button: `2rem` circle, `--overlay-backdrop` background, opacity 0.7 → 1 on hover (featured-review's gear). Build all of these on `Clickable` or `Link`.
+**Buttons.** Primary CTA: `@include cta-button`, a solid `--brand` pill with dark `--on-brand` text in `$font-body` 600 (explore promo, "Ask for a recommendation"); forms, panels and modals use `cta-button(small)`. Compact action: `@include compact-button`, `--brand-muted` background with `--brand` text and `0.4rem` corners (featured-manager and digest rows). Round icon button: `2rem` circle, `--overlay-backdrop` background, opacity 0.7 → 1 on hover (featured-review's gear). Build all of these on `Clickable` or `Link`; a form's submit button is the one native `<button>`, and it takes the same mixin.
 
 **Admin-only controls.** Match how the page you're on already does admin. There are two shapes:
 - **Inline control:** for a quick action on one thing, on a page that already has inline admin controls (the media detail page has "Edit body", the edit pen, and the poster/banner triggers). Sit it beside those, in the same compact style.
@@ -76,7 +93,7 @@ A call to action should look like one. A link that matters goes into a component
 Either way:
 - Gate on the client with `useIsAdmin() && !useIsMobileViewport()`, because mobile admin editing is intentionally unsupported.
 - A modal is a zustand open/close store plus a component mounted once in `app/layout.tsx`.
-- There's no shared Modal component, so copy the fixed full-screen shell from `featured-manager-modal.module.sass`, and lock `html`/`body` scroll while it's open.
+- Build the shell from the `modal-sheet` mixin (as `featured-manager-modal.module.sass` does), or `modal-backdrop` + `modal-panel` for a small dialog, and call `useScrollLock(isOpen)`. For a yes/no question use `confirmDialog()`, not a new modal.
 - Data comes from `"use server"` actions that start with `await requireAdmin()` and end with `revalidatePath(...)`.
 - Admin-only copy is plain English, not i18n.
 - Reference implementations: inline, `media-detail-inline-editor/`; gear and modal, `featured-review/featured-manager/` and `finder-section/home-highlight-*`.
@@ -98,8 +115,9 @@ Every visitor-facing string goes in `src/lib/i18n/dictionaries/en.ts`, read with
 
 Run `npx tsc --noEmit -p .`, `npx eslint <changed paths>`, `npx biome check <changed paths>`, `node scripts/check-color-literals.mjs`, and `npm run i18n:check` if strings changed. Run `npx next build` for anything non-trivial. Then reread the diff against this list:
 
-- Did I rebuild something that exists (poster, card, header, link, select, modal shell)?
-- Any literal color, new radius/shadow value, or transition without a reduced-motion override?
+- Did I rebuild something that exists (poster, card, header, link, select, checkbox, modal shell, button, input, spinner)?
+- Any literal color, new radius/shadow value, or a hand-written block where a mixin exists?
+- Did I add a shared piece without listing it in this guide?
 - Does the section's icon or label duplicate another one on the same page?
 - Is every link or CTA styled as one, inside an existing slot?
 - Visitor-facing text in `en.ts` + French generated; admin text in English?

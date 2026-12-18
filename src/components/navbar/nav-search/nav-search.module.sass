@@ -37,19 +37,10 @@
     opacity: 1
 
 .input
+  @include search-input
   width: 100%
-  min-width: 0
   padding: 0.6rem 0.75rem
-  border-radius: 1rem
-  background-color: unset
-  border: 1px solid var(--brand-muted)
-  color: var(--foreground)
-  font-family: $font-body
   font-size: 0.9rem
-
-  &:focus
-    outline: none
-    border-color: var(--brand)
 
 // Portaled to body, positioned via JS; can grow beyond bar width; anchored with right (not left+width)
 .dropdown
@@ -82,7 +73,7 @@ $result-height: 5.7rem
   gap: 0.6rem
   height: $result-height
   padding: 0.35rem
-  border-radius: 0.35rem
+  border-radius: 0.4rem
   background: transparent
   color: inherit
   text-decoration: none

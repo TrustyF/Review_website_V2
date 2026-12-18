@@ -5,18 +5,19 @@
   margin: 0 auto 2rem auto
 
 .back_link
+  @include back-link
   display: inline-block
-  color: var(--accent1)
-  font-size: 0.85rem
   margin-bottom: 0.75rem
 
 .header
-  display: flex
-  flex-flow: row wrap
-  align-items: baseline
-  justify-content: space-between
-  gap: 0.75rem
+  @include page-header
   margin-bottom: 1rem
+
+.title
+  @include page-title-icon
+
+.title_icon
+  @include page-title-icon-color
 
 .empty
   @include empty-text

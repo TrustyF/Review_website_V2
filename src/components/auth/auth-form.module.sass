@@ -75,21 +75,8 @@
   gap: 1rem
 
 .input
+  @include text-input
   padding: 0.6rem 0.75rem
-  border: 1px solid var(--surface-border)
-  border-radius: 0.4rem
-  background: transparent
-  color: var(--foreground)
-  font-family: $font-body
-  font-size: 1rem
-  transition: border-color 150ms ease
-
-  &:focus
-    border-color: var(--brand)
-    outline: none
-
-  @media (prefers-reduced-motion: reduce)
-    transition: none
 
 .hint
   color: var(--accent1)
@@ -108,29 +95,9 @@
 
 // The page's one solid brand pill, same look as the home page's primary CTA.
 .submit_button
+  @include cta-button
   width: 100%
   margin-top: 0.4rem
-  padding: 0.7rem 1.4rem
-  border: none
-  border-radius: 2rem
-  background: var(--brand)
-  color: var(--background)
-  font-family: $font-body
-  font-size: 1rem
-  font-weight: 600
-  cursor: pointer
-  transition: background 150ms ease
-
-  &:hover
-    background: var(--brand-hover)
-
-  &:disabled
-    background: var(--surface-border)
-    color: var(--accent1)
-    cursor: default
-
-  @media (prefers-reduced-motion: reduce)
-    transition: none
 
 // Separate from the form above: switching to the other page.
 .footer

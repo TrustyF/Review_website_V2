@@ -27,6 +27,7 @@ import { ReviewSyntaxHelp } from "./review-syntax-help";
 import { ReviewTextColumn } from "./review-text-column";
 import editorStyles from "../media-editor-modal.module.sass";
 import styles from "./review-body-modal.module.sass";
+import { confirmDialog } from "@/components/ui/confirm-dialog/confirm-store";
 
 const AUTOSAVE_DELAY_MS = 2000;
 
@@ -148,7 +149,15 @@ export function ReviewBodyModal({
 
 	async function handleDiscardDraft() {
 		if (draftMediaId === null) return;
-		if (!window.confirm("Discard the draft and go back to the current text?")) {
+		if (
+			!(await confirmDialog(
+				"Discard the draft and go back to the current text?",
+				{
+					confirmLabel: "Discard",
+					danger: true,
+				},
+			))
+		) {
 			return;
 		}
 		try {
@@ -169,7 +178,13 @@ export function ReviewBodyModal({
 	async function handleClose() {
 		if (!canClose) return;
 		if (draftMediaId === null) {
-			if (isDirty && !window.confirm("Discard your changes to this text?")) {
+			if (
+				isDirty &&
+				!(await confirmDialog("Discard your changes to this text?", {
+					confirmLabel: "Discard",
+					danger: true,
+				}))
+			) {
 				return;
 			}
 			onClose();

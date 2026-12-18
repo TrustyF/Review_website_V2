@@ -17,6 +17,8 @@ import { useOutsideClick } from "@/lib/use-outside-click";
 import { Hitbox } from "@/components/ui/hitbox";
 import { useDictionary } from "@/lib/i18n/i18n-context";
 import styles from "./media-filter-popover.module.sass";
+import { Clickable } from "@/components/ui/clickable";
+import { Checkbox } from "@/components/ui/checkbox/checkbox";
 
 type Props = {
 	// The full, unfiltered media, used to derive which genres/fields are worth offering (e.g. no Runtime slider for a page of only games).
@@ -112,16 +114,12 @@ export function MediaFilterPopover({
 				<div className={styles.popover}>
 					{showHideSeen && (
 						<div className={styles.section}>
-							<label className={styles.label}>
-								<input
-									type="checkbox"
-									checked={filter.hideSeen}
-									onChange={(e) =>
-										onChange({ ...filter, hideSeen: e.target.checked })
-									}
-								/>
+							<Checkbox
+								className={styles.label}
+								checked={filter.hideSeen}
+								onChange={(next) => onChange({ ...filter, hideSeen: next })}>
 								{dict.media.filter.hideSeen}
-							</label>
+							</Checkbox>
 						</div>
 					)}
 
@@ -183,14 +181,12 @@ export function MediaFilterPopover({
 							<ul className={styles.checkbox_list}>
 								{availableGenres.map((genre) => (
 									<li key={genre}>
-										<label className={styles.label}>
-											<input
-												type="checkbox"
-												checked={filter.includedGenres.has(genre)}
-												onChange={() => toggleGenre(genre)}
-											/>
+										<Checkbox
+											className={styles.label}
+											checked={filter.includedGenres.has(genre)}
+											onChange={() => toggleGenre(genre)}>
 											{genre}
-										</label>
+										</Checkbox>
 									</li>
 								))}
 							</ul>
@@ -205,12 +201,10 @@ export function MediaFilterPopover({
 							<ul className={styles.checkbox_list}>
 								{DIFFICULTY_LEVELS.map((level) => (
 									<li key={level.value}>
-										<label className={styles.label}>
-											<input
-												type="checkbox"
-												checked={filter.includedDifficulties.has(level.value)}
-												onChange={() => toggleDifficulty(level.value)}
-											/>
+										<Checkbox
+											className={styles.label}
+											checked={filter.includedDifficulties.has(level.value)}
+											onChange={() => toggleDifficulty(level.value)}>
 											{
 												[
 													dict.media.filter.difficultyLevels.easy,
@@ -218,7 +212,7 @@ export function MediaFilterPopover({
 													dict.media.filter.difficultyLevels.hard,
 												][level.value]
 											}
-										</label>
+										</Checkbox>
 									</li>
 								))}
 							</ul>
@@ -226,12 +220,11 @@ export function MediaFilterPopover({
 					)}
 
 					{isFilterActive(filter) && (
-						<button
-							type="button"
+						<Clickable
 							className={styles.clear_button}
 							onClick={() => onChange(EMPTY_MEDIA_FILTER)}>
 							{dict.media.filter.clearFilters}
-						</button>
+						</Clickable>
 					)}
 				</div>
 			)}

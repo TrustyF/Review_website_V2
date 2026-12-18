@@ -1,3 +1,5 @@
+@use "@/app/styles/variables" as *
+
 .wrapper
   display: flex
   flex-flow: column
@@ -94,12 +96,4 @@
   color: var(--accent1)
 
 .empty
-  position: absolute
-  inset: 0
-  display: flex
-  align-items: center
-  justify-content: center
-  margin: 0
-  text-align: center
-  font-size: 0.8rem
-  color: var(--accent2)
+  @include empty-overlay

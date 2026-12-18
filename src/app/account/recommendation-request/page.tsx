@@ -8,6 +8,7 @@ import { RecommendationRequestPageClient } from "@/components/recommendations/re
 import { getDictionary } from "@/lib/i18n/get-dictionary";
 import styles from "./recommendation-request.module.sass";
 import { InlineChevron } from "@/components/ui/inline-chevron";
+import { MailPlus } from "lucide-react";
 
 export async function generateMetadata(): Promise<Metadata> {
 	const dict = await getDictionary();
@@ -30,7 +31,10 @@ export default async function RecommendationRequestPage() {
 				<InlineChevron direction="left" />
 				{dict.recommendationRequest.backToAccount}
 			</Link>
-			<h1>{dict.recommendationRequest.title}</h1>
+			<h1 className={styles.title}>
+				<MailPlus size={20} className={styles.title_icon} />
+				{dict.recommendationRequest.title}
+			</h1>
 			<p className={styles.subtitle}>{dict.recommendationRequest.subtitle}</p>
 			<RecommendationRequestPageClient initialRequests={requests} />
 		</div>

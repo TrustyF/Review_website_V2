@@ -9,6 +9,7 @@ import { useImageEditPopover } from "@/components/media/media-management/media-d
 import { EditImagePopover } from "@/components/media/media-management/media-detail-inline-editor/edit-image-popover";
 import { useMediaPublishStore } from "@/components/media/media-management/media-detail-inline-editor/media-publish-store";
 import styles from "./banner-edit-trigger.module.sass";
+import { Clickable } from "@/components/ui/clickable";
 
 type Props = {
 	media: MediaRecord;
@@ -106,8 +107,7 @@ export function BannerEditTrigger({
 			visualClassName={visualClassName}
 			imageClassName={imageClassName}
 			backdropClassName={backdropClassName}>
-			<button
-				type="button"
+			<Clickable
 				className={styles.click_target}
 				aria-label="Change banner"
 				onClick={() => setIsOpen((v) => !v)}

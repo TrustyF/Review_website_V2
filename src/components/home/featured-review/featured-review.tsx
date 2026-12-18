@@ -21,6 +21,7 @@ import { FeaturedReviewPicker } from "./featured-review-picker";
 import { eyebrowFor } from "./featured-review-shared";
 import { useDictionary, useLocale } from "@/lib/i18n/i18n-context";
 import styles from "./featured-review.module.sass";
+import { Clickable } from "@/components/ui/clickable";
 
 // Must match $card-transition-duration (outgoing fade-out, not the faster $card-enter-opacity-duration) — JS can't read a sass variable at runtime.
 const CARD_TRANSITION_MS = 350;
@@ -148,13 +149,12 @@ export function FeaturedReview({ items }: Props) {
 
 			{/* Manages the global featured set, not the item currently in the hero — a sibling of .card_stack, not inside the card's own <Link>, so it never fights that navigation. */}
 			{isAdmin && (
-				<button
-					type="button"
+				<Clickable
 					className={styles.manage_featured_button}
 					aria-label="Manage featured reviews"
 					onClick={openFeaturedManager}>
 					<Settings size={16} />
-				</button>
+				</Clickable>
 			)}
 
 			{/* Auto-advance pauses on interaction, so the countdown ring here only shows while it's actually running. */}

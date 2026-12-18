@@ -61,6 +61,7 @@
 // Same look as .link, plus the reset a <button> needs to actually read as
 // one of these rows instead of browser-default button chrome.
 .tool_button
+  width: fit-content
   border: none
   background: none
   padding: 0
@@ -73,6 +74,6 @@
   &:hover
     color: var(--foreground)
 
-  &:disabled
+  &[aria-disabled="true"]
     color: var(--accent1)
     cursor: default

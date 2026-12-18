@@ -5,6 +5,7 @@ import { GroupedMediaList } from "@/components/media/media-grids/grouped-media-l
 import { groupMediaByReviewMonth } from "./group-by-review-month";
 import { loadMoreReviews } from "./all-reviews-actions";
 import { useDictionary, useLocale } from "@/lib/i18n/i18n-context";
+import { Spinner } from "@/components/ui/spinner/spinner";
 import styles from "./all-reviews-feed.module.sass";
 
 type Props = {
@@ -55,7 +56,7 @@ export function AllReviewsFeed({ initialMedia, initialHasMore }: Props) {
 			<GroupedMediaList groups={groups} />
 			{hasMore && (
 				<div className={styles.sentinel} ref={sentinelRef}>
-					{loading && <div className={styles.spinner} />}
+					{loading && <Spinner inline />}
 				</div>
 			)}
 		</>

@@ -38,6 +38,7 @@ import { PastedImage } from "./components/pasted-image";
 import { DangerZone } from "./components/danger-zone";
 import { isImageUrl } from "./components/image-url";
 import { toDateInput } from "./components/date-input";
+import { confirmDialog } from "@/components/ui/confirm-dialog/confirm-store";
 
 // The draft holds whatever was pasted; only the video id is stored. Checked here too
 // because production hides the server action's own error messages.
@@ -134,9 +135,16 @@ function MediaEditor({ media }: { media: MediaCardRecord }) {
 
 	useScrollLock();
 
-	function handleClose() {
+	async function handleClose() {
 		if (save.pending) return;
-		if (isDirty && !window.confirm("Discard your unsaved changes?")) return;
+		if (
+			isDirty &&
+			!(await confirmDialog("Discard your unsaved changes?", {
+				confirmLabel: "Discard",
+				danger: true,
+			}))
+		)
+			return;
 		close();
 	}
 

@@ -10,6 +10,7 @@ import {
 import { UserPicker } from "@/components/lists/list-form/user-picker";
 import { Clickable } from "@/components/ui/clickable";
 import { AssetBrowser } from "@/components/media/asset-browser/asset-browser";
+import { Checkbox } from "@/components/ui/checkbox/checkbox";
 
 export type ListFormValues = {
 	title: string;
@@ -200,15 +201,14 @@ export function ListForm({
 				Sort mode
 				<div className={styles.sort_mode_row}>
 					{SORT_MODE_OPTIONS.map((option) => (
-						<label key={option.value} className={styles.sort_mode_option}>
-							<input
-								type="radio"
-								name="sortMode"
-								checked={sortMode === option.value}
-								onChange={() => setSortMode(option.value)}
-							/>
+						<Checkbox
+							key={option.value}
+							className={styles.sort_mode_option}
+							variant="radio"
+							checked={sortMode === option.value}
+							onChange={() => setSortMode(option.value)}>
 							{option.label}
-						</label>
+						</Checkbox>
 					))}
 				</div>
 			</div>

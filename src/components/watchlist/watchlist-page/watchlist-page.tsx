@@ -8,6 +8,7 @@ import { WatchlistGrid } from "@/components/watchlist/watchlist-grid/watchlist-g
 import { getDictionary } from "@/lib/i18n/get-dictionary";
 import styles from "./watchlist-page.module.sass";
 import { InlineChevron } from "@/components/ui/inline-chevron";
+import { WatchlistIcon } from "@/components/icons/watchlist-icon";
 
 // Same shape as ListDetailPage, but scoped to the signed-in user; newest-first, re-sortable client-side.
 export async function WatchlistPage() {
@@ -44,7 +45,10 @@ export async function WatchlistPage() {
 				<InlineChevron direction="left" />
 				{dict.watchlist.backToAccount}
 			</Link>
-			<h1>{dict.watchlist.title}</h1>
+			<h1 className={styles.title}>
+				<WatchlistIcon size={20} className={styles.title_icon} />
+				{dict.watchlist.title}
+			</h1>
 			{media.length === 0 ? (
 				<p className={styles.empty}>{dict.watchlist.empty}</p>
 			) : (

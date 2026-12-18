@@ -3,6 +3,7 @@ import { type ReactNode, useEffect, useState } from "react";
 import Image from "next/image";
 import { Heart } from "lucide-react";
 import { Clickable } from "@/components/ui/clickable";
+import { useScrollLock } from "@/lib/use-scroll-lock";
 import { useHomeHighlightStore } from "./home-highlight-store";
 import {
 	getHomeHighlightOptions,
@@ -10,6 +11,7 @@ import {
 	setHomeHighlightList,
 } from "./home-highlight-actions";
 import styles from "./home-highlight-modal.module.sass";
+import { Spinner } from "@/components/ui/spinner/spinner";
 
 function OptionRow({
 	poster,
@@ -70,19 +72,7 @@ export function HomeHighlightModal() {
 		return () => clearTimeout(timeout);
 	}, [isOpen]);
 
-	// <body> uses min-height not height, so <html> is the actual scrolling element and both need locking.
-	useEffect(() => {
-		if (!isOpen) return;
-		const html = document.documentElement;
-		const previousHtmlOverflow = html.style.overflow;
-		const previousBodyOverflow = document.body.style.overflow;
-		html.style.overflow = "hidden";
-		document.body.style.overflow = "hidden";
-		return () => {
-			html.style.overflow = previousHtmlOverflow;
-			document.body.style.overflow = previousBodyOverflow;
-		};
-	}, [isOpen]);
+	useScrollLock(isOpen);
 
 	if (!isOpen) return null;
 
@@ -127,7 +117,7 @@ export function HomeHighlightModal() {
 				<div className={styles.section}>
 					<h3 className={styles.section_title}>Highlight a list</h3>
 					{isLoading && lists.length === 0 ? (
-						<div className={styles.status}>Loading…</div>
+						<Spinner inline />
 					) : lists.length === 0 ? (
 						<div className={styles.status}>No public lists yet.</div>
 					) : (

@@ -7,6 +7,8 @@ import {
 } from "@/components/lists/list-form/list-form";
 import { deleteList, updateList } from "@/components/lists/list-actions";
 import styles from "./edit-list-form.module.sass";
+import { Clickable } from "@/components/ui/clickable";
+import { confirmDialog } from "@/components/ui/confirm-dialog/confirm-store";
 
 type Props = {
 	listId: number;
@@ -19,7 +21,13 @@ export function EditListForm({ listId, initial }: Props) {
 	const [deleteError, setDeleteError] = useState<string | null>(null);
 
 	async function handleDelete() {
-		if (!confirm("Delete this list? This cannot be undone.")) return;
+		if (
+			!(await confirmDialog("Delete this list? This cannot be undone.", {
+				confirmLabel: "Delete list",
+				danger: true,
+			}))
+		)
+			return;
 		setIsDeleting(true);
 		setDeleteError(null);
 		try {
@@ -57,13 +65,12 @@ export function EditListForm({ listId, initial }: Props) {
 			}}
 			extra={
 				<div className={styles.danger_zone}>
-					<button
-						type="button"
+					<Clickable
 						className={styles.delete_button}
 						onClick={handleDelete}
 						disabled={isDeleting}>
 						{isDeleting ? "Deleting…" : "Delete list"}
-					</button>
+					</Clickable>
 					{deleteError && <div className={styles.error}>{deleteError}</div>}
 				</div>
 			}

@@ -7,6 +7,7 @@ import {
 	PickableImage,
 } from "@/components/media/media-management/media-editor/components/image-picker";
 import styles from "./edit-image-popover.module.sass";
+import { Clickable } from "@/components/ui/clickable";
 
 type Props = {
 	title: string;
@@ -55,13 +56,12 @@ export function EditImagePopover({
 		<div className={styles.popover} style={style}>
 			<div className={styles.header}>
 				{title}
-				<button
-					type="button"
+				<Clickable
 					className={styles.close}
 					onClick={onClose}
 					aria-label="Close">
 					×
-				</button>
+				</Clickable>
 			</div>
 
 			<ImagePicker
@@ -82,9 +82,9 @@ export function EditImagePopover({
 					value={urlInput}
 					onChange={(e) => onUrlInputChange(e.target.value)}
 				/>
-				<button type="button" onClick={onSubmitUrl}>
+				<Clickable className={styles.use_button} onClick={onSubmitUrl}>
 					Use
-				</button>
+				</Clickable>
 			</div>
 
 			{trimmedUrl && (

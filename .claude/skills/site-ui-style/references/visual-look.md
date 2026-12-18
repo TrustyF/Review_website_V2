@@ -78,12 +78,18 @@ Each icon is used for one meaning. Don't reuse an icon that already means someth
 
 ## Controls
 
-- **Choice pills** (type tabs, year filters, Titles / Avg rating toggles): the `toggle-pill` mixin. That's a 2px `--surface-border` outline, 10px corners, transparent background and 0.8rem text in `--accent1`. When active (`data-active="true"`), the border turns `--brand` and the text turns foreground. They are **never filled**.
-- **Primary CTA:** solid `--brand` pill with **dark text** (the background colour), `$font-body` 600, an arrow icon after the label ("Find a movie →"). Use about one per screen.
+- **Choice pills** (type tabs, year filters, Titles / Avg rating toggles): the `toggle-pill` mixin. That's a 2px `--surface-border` outline, 10px corners, transparent background and 0.8rem text in `--accent1`. When active (`data-active="true"` or `aria-pressed="true"`), the border turns `--brand` and the text turns foreground. They are **never filled**.
+- **Primary CTA** (`cta-button`): solid `--brand` pill with **dark text** (`--on-brand`, the background colour), `$font-body` 600, often an arrow icon after the label ("Find a movie →"). Use about one per screen. Form submit buttons (Save, Next, Sign in) use the same pill.
 - **Secondary action:** outlined pill with an icon before the label (explore's Skip and Surprise me).
-- **Compact tinted button:** `--brand-muted` background, `--brand` text, 8px corners (Sign in).
+- **Compact tinted button** (`compact-button`): `--brand-muted` background, `--brand` text, 0.4rem corners. For minor actions in admin rows (Add, Remove, Create list).
 - **Icon button:** about 32px outlined circle, icon in `--accent2` (catalog sort and filter).
 - **Inline link CTA:** brand-coloured text with a trailing arrow ("Read full review →", "See all →"). Plain unstyled text links don't appear as calls to action.
+- **Back link** (`back-link`): small `--accent1` text with a left chevron above the page title ("← Account"), brightening to foreground on hover.
+- **Text field** (`text-input`): transparent, 1px `--surface-border` outline, 0.4rem corners, `--accent1` placeholder; the outline turns `--brand` on focus. Search bars (`search-input`) are rounder (1rem) with a `--brand-muted` outline.
+- **Dropdown** (`Select`): looks like a text field with a chevron; it opens a `--surface` panel like the catalog's sort popover.
+- **Checkbox / radio** (`Checkbox`): a 1rem square (or circle) with a 2px `--accent1` outline beside its label, filled `--brand` with a dark check when on. The whole row is the click target.
+- **Dialogs:** a centred `--modal-bg` panel with a 1px `--accent1` border and 0.5rem corners over a dimmed backdrop (`modal-backdrop` + `modal-panel`). A yes/no question is `confirmDialog()`: message, Cancel, and a CTA (red when destructive).
+- **Loading:** the grey ring `Spinner`, never text or skeletons.
 
 ## Phone layout (390px)
 
@@ -99,6 +105,8 @@ Each icon is used for one meaning. Don't reuse an icon that already means someth
 - A box or border around a whole home section.
 - Titles under posters in a grid, or captions over posters.
 - Filled choice pills, or native `<select>`, checkboxes or buttons with browser chrome.
+- Browser `alert()` / `confirm()` dialogs, or "Loading…" text where a spinner belongs.
+- Light text on a solid orange fill.
 - A plain, unstyled text link as a call to action.
 - Hard-edged banners.
 - Centred text in a left-aligned column, except the deliberate centred moments.

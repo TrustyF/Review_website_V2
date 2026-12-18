@@ -1,3 +1,5 @@
+@use "@/app/styles/variables" as *
+
 .tabs
   display: flex
   flex-flow: row
@@ -5,17 +7,4 @@
   gap: 0.5rem
 
 .tab
-  padding: 0.35rem 0.9rem
-  border: 2px solid var(--surface-border)
-  border-radius: 10px
-  color: var(--accent1)
-  font-size: 0.85rem
-
-  &:hover
-    color: var(--foreground)
-    //border-color: var(--foreground)
-
-  &[data-active="true"]
-    color: var(--foreground)
-    border-color: var(--brand)
-    background: var(--surface1)
+  @include toggle-pill

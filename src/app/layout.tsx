@@ -11,6 +11,7 @@ import { HomeHighlightModal } from "@/components/home/finder-section/home-highli
 import { AuthSessionProvider } from "@/components/auth/session-provider";
 import { VersionBadge } from "@/components/version-badge/version-badge";
 import { NoticeViewport } from "@/components/ui/notice/notice-viewport";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog/confirm-dialog";
 import { AvatarProvider } from "@/components/account/avatar-context";
 import { WatchlistProvider } from "@/components/watchlist/watchlist-context";
 import { WatchedProvider } from "@/components/watched/watched-context";
@@ -101,6 +102,7 @@ export default async function RootLayout({
 											<MediaEditorModal />
 											<FeaturedManagerModal />
 											<HomeHighlightModal />
+											<ConfirmDialog />
 											<VersionBadge />
 											<NoticeViewport />
 											<main>{children}</main>

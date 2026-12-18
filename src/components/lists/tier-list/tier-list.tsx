@@ -29,6 +29,8 @@ import { isFilterActive } from "@/components/media/media-grids/media-filter/medi
 import { useDictionary } from "@/lib/i18n/i18n-context";
 import { TierListItem } from "./tier-list-item";
 import styles from "./tier-list.module.sass";
+import { Clickable } from "@/components/ui/clickable";
+import { confirmDialog } from "@/components/ui/confirm-dialog/confirm-store";
 
 const TIERS = ["S", "A", "B", "C", "D"] as const satisfies ListTier[];
 const POOL = "POOL";
@@ -171,11 +173,12 @@ export function TierList({ listId, media, tiers, seenMediaIds }: Props) {
 	}
 
 	// Same rating sort RatedTierGrid uses (highest first, unrated last), applied within each row. Confirmed first since it overwrites the manual order.
-	function handleSortByRating() {
+	async function handleSortByRating() {
 		if (
-			!confirm(
+			!(await confirmDialog(
 				"Sort each tier by rating? This will override the current order within tiers.",
-			)
+				{ confirmLabel: "Sort" },
+			))
 		) {
 			return;
 		}
@@ -197,8 +200,7 @@ export function TierList({ listId, media, tiers, seenMediaIds }: Props) {
 		<div className={styles.wrapper}>
 			{isAdmin && (
 				<div className={styles.controls}>
-					<button
-						type="button"
+					<Clickable
 						className={styles.sort_button}
 						disabled={dragDisabled}
 						title={
@@ -208,7 +210,7 @@ export function TierList({ listId, media, tiers, seenMediaIds }: Props) {
 						}
 						onClick={handleSortByRating}>
 						Sort tiers by rating
-					</button>
+					</Clickable>
 					{saveError && <div className={styles.error}>{saveError}</div>}
 				</div>
 			)}

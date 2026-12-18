@@ -1,15 +1,7 @@
 @use "@/app/styles/variables" as *
 
-// Same fixed-fullscreen shell as featured-manager-modal.module.sass — no shared Modal component exists.
 .wrapper
-  background-color: var(--modal-bg)
-  position: fixed
-  left: 0
-  top: 0
-  width: 100vw
-  height: 100vh
-  overflow-y: auto
-  z-index: 100
+  @include modal-sheet
 
 .wrapper_body
   width: 30rem
@@ -85,18 +77,8 @@
   font-size: 0.8rem
 
 .row_action
+  @include compact-button
   flex-shrink: 0
-  padding: 0.25rem 0.6rem
-  border-radius: 0.4rem
-  background: var(--brand-muted)
-  color: var(--brand)
-  font-size: 0.8rem
-  cursor: pointer
-  user-select: none
-
-  &[aria-disabled="true"]
-    opacity: 0.5
-    cursor: default
 
 .close
   align-self: center

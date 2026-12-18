@@ -18,6 +18,7 @@ import {
 import { parseOnboardingStep } from "@/components/onboarding/onboarding-step";
 import { showError } from "@/components/ui/notice/notice-store";
 import styles from "./onboarding-wizard.module.sass";
+import { Checkbox } from "@/components/ui/checkbox/checkbox";
 
 type Props = {
 	initial: {
@@ -341,32 +342,28 @@ export function OnboardingWizard({
 						disabled: isSubmitting,
 					}}
 					skipAction={skipAction}>
-					<label className={styles.checkbox_field}>
-						<input
-							type="checkbox"
-							checked={newsletterOptIn}
-							onChange={(e) => setNewsletterOptIn(e.target.checked)}
-						/>
+					<Checkbox
+						className={styles.checkbox_field}
+						checked={newsletterOptIn}
+						onChange={(next) => setNewsletterOptIn(next)}>
 						<span className={styles.option_text}>
 							<span>{dict.account.newsletterOptIn}</span>
 							<span className={styles.option_description}>
 								{dict.account.newsletterOptInDescription}
 							</span>
 						</span>
-					</label>
-					<label className={styles.checkbox_field}>
-						<input
-							type="checkbox"
-							checked={listAddEmailOptIn}
-							onChange={(e) => setListAddEmailOptIn(e.target.checked)}
-						/>
+					</Checkbox>
+					<Checkbox
+						className={styles.checkbox_field}
+						checked={listAddEmailOptIn}
+						onChange={(next) => setListAddEmailOptIn(next)}>
 						<span className={styles.option_text}>
 							<span>{dict.account.listAddEmailOptIn}</span>
 							<span className={styles.option_description}>
 								{dict.account.listAddEmailOptInDescription}
 							</span>
 						</span>
-					</label>
+					</Checkbox>
 				</OnboardingStep>
 
 				<OnboardingStep

@@ -10,6 +10,7 @@ import { SeenBadge } from "@/components/watched/seen-badge/seen-badge";
 import { useDictionary } from "@/lib/i18n/i18n-context";
 import { MediaCardDisplayProvider } from "@/components/media/media-card-display-context";
 import styles from "./list-media-view.module.sass";
+import { Clickable } from "@/components/ui/clickable";
 
 type Props = {
 	listId: number;
@@ -40,15 +41,14 @@ export function ListMediaView({
 				<SeenBadge type={item.type} className={styles.seen_badge} />
 			)}
 			{isAdmin && (
-				<button
-					type="button"
+				<Clickable
 					className={styles.remove_button}
 					data-reveal-on-hover
 					aria-label={`Remove ${item.title} from list`}
 					disabled={removingId === item.id}
 					onClick={() => handleRemove(item.id)}>
 					×
-				</button>
+				</Clickable>
 			)}
 		</>
 	);

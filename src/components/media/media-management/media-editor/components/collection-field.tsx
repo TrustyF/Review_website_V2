@@ -14,6 +14,7 @@ import {
 } from "@/components/collections/collection-admin-actions";
 import editorStyles from "../media-editor-modal.module.sass";
 import styles from "./collection-field.module.sass";
+import { Spinner } from "@/components/ui/spinner/spinner";
 
 const SEARCH_DEBOUNCE_MS = 200;
 
@@ -85,7 +86,7 @@ export function CollectionField({ mediaId }: { mediaId: number }) {
 				<span className={editorStyles.label_note}>· saves right away</span>
 			</span>
 			{!loaded ? (
-				<span className={styles.muted}>Loading…</span>
+				<Spinner inline />
 			) : current && !renaming ? (
 				<div className={styles.current}>
 					<Link href={collectionHref(current.id)} className={styles.name}>

@@ -6,37 +6,16 @@
   gap: 0.75rem
 
 .textarea
+  @include text-input
   min-height: 6rem
-  padding: 0.5rem 0.7rem
-  border: 1px solid var(--accent1)
-  border-radius: 0.4rem
-  background: transparent
-  color: var(--foreground)
-  font-family: $font-body
-  font-size: 1rem
   resize: vertical
 
 .error
   color: var(--danger)
 
 .submit_button
+  @include cta-button(small)
   align-self: flex-start
-  padding: 0.6rem 1.2rem
-  border-radius: 2rem
-  background: var(--brand)
-  color: var(--on-brand)
-  font-family: $font-body
-  font-size: 0.95rem
-  font-weight: 600
-  cursor: pointer
-
-  &:hover
-    background: var(--brand-hover)
-
-  &[aria-disabled="true"]
-    background: var(--brand-muted)
-    color: var(--accent1)
-    cursor: default
 
 .pending_panel
   display: flex

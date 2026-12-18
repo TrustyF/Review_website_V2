@@ -2,16 +2,16 @@ import { CSSProperties, KeyboardEvent, ReactNode, Ref } from "react";
 
 type Props = {
 	onClick?: () => void;
-	children: ReactNode;
+	children?: ReactNode;
 	className?: string | undefined;
 	style?: CSSProperties | undefined;
-	title?: string;
+	title?: string | undefined;
 	disabled?: boolean;
 	ref?: Ref<HTMLDivElement>;
-	"aria-label"?: string;
-	"aria-pressed"?: boolean;
-	"aria-current"?: boolean | "true" | "false";
-	"aria-expanded"?: boolean;
+	"aria-label"?: string | undefined;
+	"aria-pressed"?: boolean | undefined;
+	"aria-current"?: boolean | "true" | "false" | undefined;
+	"aria-expanded"?: boolean | undefined;
 	// Styling hooks such as data-active, as the toggle-pill mixin reads.
 	[data: `data-${string}`]: string | boolean | undefined;
 	// Hidden until the parent grid item is hovered (see lazy-media-grid.module.sass).

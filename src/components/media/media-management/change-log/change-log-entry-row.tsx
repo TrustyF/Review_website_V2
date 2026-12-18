@@ -5,6 +5,7 @@ import { useIsMobileViewport } from "@/lib/use-is-mobile-viewport";
 import { useDictionary } from "@/lib/i18n/i18n-context";
 import { deleteChangeLogEntry } from "./change-log-actions";
 import styles from "./change-log-list.module.sass";
+import { Clickable } from "@/components/ui/clickable";
 
 type Props = {
 	id: number;
@@ -44,15 +45,14 @@ export function ChangeLogEntryRow({ id, initialDeletedAt, children, alt }: Props
 				(deletedAt ? (
 					<span className={styles.deleted_label}>{dict.changeLog.deleted}</span>
 				) : (
-					<button
-						type="button"
+					<Clickable
 						className={styles.delete_button}
 						onClick={handleDelete}
 						disabled={isPending}
 						aria-label={dict.changeLog.deleteEntryAriaLabel}
 					>
 						×
-					</button>
+					</Clickable>
 				))}
 		</li>
 	);

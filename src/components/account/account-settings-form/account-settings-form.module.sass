@@ -39,13 +39,7 @@
   margin-top: -0.6rem
 
 .input
-  padding: 0.5rem 0.7rem
-  border: 1px solid var(--accent1)
-  border-radius: 0.4rem
-  background: transparent
-  color: var(--foreground)
-  font-family: $font-body
-  font-size: 1rem
+  @include text-input
 
 .checkbox_field
   display: flex
@@ -54,10 +48,6 @@
   color: var(--foreground)
   font-size: 0.9rem
   cursor: pointer
-
-  input
-    margin-top: 0.2rem
-    flex-shrink: 0
 
 .option_text
   display: flex
@@ -80,22 +70,7 @@
 
 // Matches the onboarding wizard's primary button.
 .submit_button
-  padding: 0.5rem 1.2rem
-  border: none
-  border-radius: 0.4rem
-  background: var(--brand)
-  color: var(--on-brand)
-  font-family: $font-body
-  font-size: 0.9rem
-  cursor: pointer
-
-  &:hover
-    background: var(--brand-hover)
-
-  &:disabled
-    background: var(--surface-border)
-    color: var(--accent1)
-    cursor: default
+  @include cta-button(small)
 
 .error
   color: var(--danger)

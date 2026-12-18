@@ -1,21 +1,17 @@
 @use "@/app/styles/variables" as *
 
 .wrapper
-  width: 950px
+  @include content-wrapper
   margin: 0 auto 2rem auto
 
 .header
-  display: flex
-  flex-flow: row
-  align-items: baseline
-  gap: 0.75rem
+  @include page-header
+  justify-content: flex-start
   margin-bottom: 1rem
 
-.back_link
-  color: var(--brand-active)
-  font-size: 0.85rem
-  text-decoration: underline
-  opacity: 0.8
+.title
+  @include page-title-icon
 
-  &:hover
-    opacity: 1
+.back_link
+  @include back-link
+  align-self: auto

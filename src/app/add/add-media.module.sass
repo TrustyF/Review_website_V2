@@ -14,49 +14,18 @@
   gap: 0.5rem
 
 .type_tab
-  padding: 0.4rem 1rem
-  border: 1px solid var(--accent1)
-  border-radius: 1rem
-  background: transparent
-  color: var(--accent1)
-  cursor: pointer
-
-.type_tab_active
-  padding: 0.4rem 1rem
-  border: 1px solid var(--accent1)
-  border-radius: 1rem
-  background: var(--accent1)
-  color: var(--background)
-  cursor: pointer
+  @include toggle-pill
 
 .search_input
+  @include text-input
   width: 100%
   padding: 0.6rem 0.8rem
-  border: 1px solid var(--accent1)
-  border-radius: 0.4rem
-  background: transparent
-  color: var(--foreground)
-  font-family: $font-body
-  font-size: 1rem
 
 .error
   color: var(--danger)
 
 .empty
   @include empty-text
-
-@keyframes spin
-  to
-    transform: rotate(360deg)
-
-.spinner
-  width: 1.5rem
-  height: 1.5rem
-  margin: 0.5rem auto
-  border: 2px solid var(--accent1)
-  border-top-color: transparent
-  border-radius: 50%
-  animation: spin 0.7s linear infinite
 
 .results
   display: grid
@@ -87,6 +56,7 @@
   font-family: $font-mono
 
 .add_button
+  width: fit-content
   padding: 0.3rem 1rem
   cursor: pointer
 
@@ -114,24 +84,12 @@
   color: var(--accent1)
   font-size: 0.85rem
 
-.manual_input, .manual_select
-  padding: 0.5rem 0.7rem
-  border: 1px solid var(--accent1)
-  border-radius: 0.4rem
-  background: transparent
-  color: var(--foreground)
-  font-family: $font-body
-  font-size: 1rem
+.manual_input
+  @include text-input
 
 .manual_textarea
+  @include text-input
   min-height: 6rem
-  padding: 0.5rem 0.7rem
-  border: 1px solid var(--accent1)
-  border-radius: 0.4rem
-  background: transparent
-  color: var(--foreground)
-  font-family: $font-body
-  font-size: 1rem
   resize: vertical
 
 .manual_poster_preview

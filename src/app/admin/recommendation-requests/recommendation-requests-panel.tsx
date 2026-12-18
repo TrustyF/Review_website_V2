@@ -3,6 +3,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Link } from "@/components/ui/link";
 import { Clickable } from "@/components/ui/clickable";
+import { Select } from "@/components/ui/select/select";
 import {
 	AdminRecommendationRequest,
 	dismissRecommendationRequest,
@@ -168,24 +169,21 @@ export function RecommendationRequestsPanel({
 												</Link>
 												{lists.length > 0 && (
 													<span className={styles.existing}>
-														<select
+														<Select
 															className={styles.existing_select}
 															value={existingChoice[request.id] ?? ""}
-															onChange={(e) =>
+															placeholder="or use one of their lists…"
+															options={lists.map((list) => ({
+																value: String(list.id),
+																label: list.title,
+															}))}
+															onChange={(next) =>
 																setExistingChoice((prev) => ({
 																	...prev,
-																	[request.id]: e.target.value,
+																	[request.id]: next,
 																}))
-															}>
-															<option value="">
-																or use one of their lists…
-															</option>
-															{lists.map((list) => (
-																<option key={list.id} value={list.id}>
-																	{list.title}
-																</option>
-															))}
-														</select>
+															}
+														/>
 														{existingChoice[request.id] && (
 															<Clickable
 																className={styles.create_list_link}

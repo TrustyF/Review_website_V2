@@ -10,6 +10,7 @@ import {
 import Image from "next/image";
 import { Clickable } from "@/components/ui/clickable";
 import { useOutsideClick } from "@/lib/use-outside-click";
+import { useScrollLock } from "@/lib/use-scroll-lock";
 import { useFeaturedManagerStore } from "./featured-manager-store";
 import {
 	FeaturedReviewSummary,
@@ -19,6 +20,7 @@ import {
 	setReviewFeatured,
 } from "./featured-manager-actions";
 import styles from "./featured-manager-modal.module.sass";
+import { Spinner } from "@/components/ui/spinner/spinner";
 
 // How long to wait after the last keystroke before querying the server.
 const DEBOUNCE_MS = 200;
@@ -135,13 +137,12 @@ function ResultRow({
 			/>
 			<span className={styles.row_title}>{item.title}</span>
 			{extra}
-			<button
-				type="button"
+			<Clickable
 				className={styles.row_action}
 				disabled={pending}
 				onClick={onAction}>
 				{actionLabel}
-			</button>
+			</Clickable>
 		</li>
 	);
 }
@@ -191,19 +192,7 @@ export function FeaturedManagerModal() {
 		return () => clearTimeout(timeout);
 	}, [query]);
 
-	// <body> uses min-height not height, so <html> is the actual scrolling element and both need locking.
-	useEffect(() => {
-		if (!isOpen) return;
-		const html = document.documentElement;
-		const previousHtmlOverflow = html.style.overflow;
-		const previousBodyOverflow = document.body.style.overflow;
-		html.style.overflow = "hidden";
-		document.body.style.overflow = "hidden";
-		return () => {
-			html.style.overflow = previousHtmlOverflow;
-			document.body.style.overflow = previousBodyOverflow;
-		};
-	}, [isOpen]);
+	useScrollLock(isOpen);
 
 	if (!isOpen) return null;
 
@@ -243,7 +232,7 @@ export function FeaturedManagerModal() {
 				<div className={styles.section}>
 					<h3 className={styles.section_title}>Currently featured</h3>
 					{isLoadingFeatured ? (
-						<div className={styles.status}>Loading…</div>
+						<Spinner inline />
 					) : featured.length === 0 ? (
 						<div className={styles.status}>Nothing featured right now.</div>
 					) : (
@@ -304,9 +293,9 @@ export function FeaturedManagerModal() {
 					)}
 				</div>
 
-				<button type="button" onClick={close}>
+				<Clickable className={styles.close} onClick={close}>
 					Close
-				</button>
+				</Clickable>
 			</div>
 		</div>
 	);

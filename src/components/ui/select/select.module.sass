@@ -1,0 +1,62 @@
+@use "@/app/styles/variables" as *
+
+.wrapper
+  position: relative
+  display: inline-block
+
+.trigger
+  @include text-input
+  display: flex
+  align-items: center
+  justify-content: space-between
+  gap: 0.5rem
+  width: 100%
+  // Scales with the caller's font-size, so a compact Select stays compact.
+  padding: 0.45em 0.65em
+  font-size: inherit
+  cursor: pointer
+  user-select: none
+
+  &[aria-expanded="true"]
+    border-color: var(--brand)
+
+.value
+  overflow: hidden
+  text-overflow: ellipsis
+  white-space: nowrap
+
+.placeholder
+  color: var(--accent1)
+
+.chevron
+  flex-shrink: 0
+  color: var(--accent2)
+
+// Same panel as media-sort-popover.module.sass's .popover.
+.panel
+  position: absolute
+  z-index: 20
+  top: 100%
+  left: 0
+  min-width: 100%
+  max-height: 16rem
+  overflow-y: auto
+  margin-top: 0.4rem
+  padding: 0.6rem
+  display: flex
+  flex-flow: column
+  gap: 0.5rem
+  background-color: var(--surface)
+  border: 1px solid var(--surface-border)
+  border-radius: 0.5rem
+  box-shadow: 0 4px 16px var(--overlay-backdrop)
+
+.option
+  color: var(--foreground)
+  font-size: 0.9rem
+  white-space: nowrap
+  cursor: pointer
+
+  &:hover,
+  &[aria-current="true"]
+    color: var(--brand)
