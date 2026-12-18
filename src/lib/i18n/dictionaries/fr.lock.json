@@ -1,15 +1,15 @@
 {
 	"account.askForRecommendation": {
-		"en": "f40877f9f50646fe",
-		"fr": "35ee60f0b482747f"
+		"en": "6afd785bb339d436",
+		"fr": "2976c4beb0e18699"
 	},
 	"account.askForRecommendationHint": {
-		"en": "ec977b20580de78c",
-		"fr": "7aaa3d6dd1fe1556"
+		"en": "62780316e9cdc5e9",
+		"fr": "348663ed860ff24a"
 	},
 	"account.askForRecommendationPending": {
-		"en": "a64baf7e4240a8d5",
-		"fr": "043713b4f61f7cf6"
+		"en": "ad86a4df934a9bb2",
+		"fr": "e5925be8a3306920"
 	},
 	"account.backToAccount": {
 		"en": "8a10a023803d51a1",
@@ -76,8 +76,8 @@
 		"fr": "d25639140e93efb9"
 	},
 	"account.hideSpoilersDescription": {
-		"en": "894d5b1fd0326c6b",
-		"fr": "d6c65cc11438b497"
+		"en": "cce2af1445028040",
+		"fr": "7430342c63c00258"
 	},
 	"account.languageSection": {
 		"en": "1fa24b4905737a8d",
@@ -132,8 +132,8 @@
 		"fr": "ac31c61c1ad28271"
 	},
 	"account.recommendationsEmpty": {
-		"en": "de88b48ed28fa10a",
-		"fr": "eb7db30d2263f8f2"
+		"en": "54aa769f60e6733f",
+		"fr": "5083752dcf2d6b15"
 	},
 	"account.settingsAriaLabel": {
 		"en": "805ea849d87cd2ec",
@@ -740,8 +740,8 @@
 		"fr": "538e134de9b65116"
 	},
 	"home.finder.title": {
-		"en": "8591ea8ef356d276",
-		"fr": "a70ef7293911487b"
+		"en": "8ea5f1d749ec13e2",
+		"fr": "d8021bea9a159bff"
 	},
 	"home.finder.type.GAME": {
 		"en": "c3be8704e916f83d",
@@ -816,8 +816,8 @@
 		"fr": "2976c4beb0e18699"
 	},
 	"home.recommendationCtaTitle": {
-		"en": "31c5bf9fcbdfe34a",
-		"fr": "d2617534855d7177"
+		"en": "788679d2f67e8f50",
+		"fr": "157d136392eab37d"
 	},
 	"home.seeAll": {
 		"en": "a337de34941fd42b",
@@ -848,12 +848,12 @@
 		"fr": "d57ccd9658ef91e3"
 	},
 	"home.subtitles.forYou": {
-		"en": "bad69fa13c4491fd",
-		"fr": "23a807c4af2ec7e4"
+		"en": "365726acef577c41",
+		"fr": "03aa76b9194f466a"
 	},
 	"home.subtitles.lists": {
-		"en": "c5cc9e0b93dcce40",
-		"fr": "65724086b5546447"
+		"en": "c2c76e9da93a0052",
+		"fr": "2b27c5fcf7f92eee"
 	},
 	"home.subtitles.myWatchlist": {
 		"en": "5df97c0285b954a7",
@@ -1168,8 +1168,8 @@
 		"fr": "484eaecd27bafc4a"
 	},
 	"mediaDetail.deletedBanner": {
-		"en": "93c6dd8fe802e931",
-		"fr": "5dfa3839219acd74"
+		"en": "500006530cab8a72",
+		"fr": "8fc12d29566326f9"
 	},
 	"mediaDetail.detailsHeading": {
 		"en": "ebc7bf40f12e237e",
@@ -1652,8 +1652,8 @@
 		"fr": "d50cabc76bc5854f"
 	},
 	"notifications.empty": {
-		"en": "db22ff6c3885e0fe",
-		"fr": "b785e296efc88a77"
+		"en": "521d59b22fccc08c",
+		"fr": "3d77bea901f875c8"
 	},
 	"notifications.listAdditionsCaption": {
 		"en": "0d624381e2cadf5c",
@@ -1692,16 +1692,16 @@
 		"fr": "a6d1a39cc3f69ede"
 	},
 	"onboarding.languageStep.subtitle": {
-		"en": "af3ab93e1a48632f",
-		"fr": "5883bac9283de255"
+		"en": "e8c119d1767e79e1",
+		"fr": "ceb1024a297c080d"
 	},
 	"onboarding.languageStep.title": {
 		"en": "e68f80019ca16d20",
 		"fr": "bd750a48f83cb7c8"
 	},
 	"onboarding.preferencesStep.subtitle": {
-		"en": "be0e7d58de35f5fc",
-		"fr": "e0635630b25e7ad8"
+		"en": "2ac097602aca4128",
+		"fr": "3cca95af3249b1ea"
 	},
 	"onboarding.preferencesStep.title": {
 		"en": "d8ca385b17620b57",
@@ -1748,20 +1748,20 @@
 		"fr": "d0324b2cb3035071"
 	},
 	"onboarding.tourStep.recommendations.title": {
-		"en": "dc91389aad97a7e0",
+		"en": "6afd785bb339d436",
 		"fr": "2976c4beb0e18699"
 	},
 	"onboarding.tourStep.reviews.body": {
-		"en": "c39bd82e486f21bf",
-		"fr": "2e5f655ae72ace39"
+		"en": "6db955d5e72b9544",
+		"fr": "2e867fab6cddb177"
 	},
 	"onboarding.tourStep.reviews.title": {
 		"en": "7bf938469b095cae",
 		"fr": "1d7a5d514897ac45"
 	},
 	"onboarding.tourStep.subtitle": {
-		"en": "8be8f9096f09bee7",
-		"fr": "28a7339167e382ae"
+		"en": "3b2994e5a79410f1",
+		"fr": "c2ffc16efb9d1d1e"
 	},
 	"onboarding.tourStep.title": {
 		"en": "e1b1f13d1c445fda",
@@ -1780,8 +1780,8 @@
 		"fr": "727e23800e39c9be"
 	},
 	"onboarding.usernameStep.subtitle": {
-		"en": "91e510740da96315",
-		"fr": "bb9156c7b33ace76"
+		"en": "4418fc914adbf6f5",
+		"fr": "820de0c1fd70ced7"
 	},
 	"onboarding.usernameStep.title": {
 		"en": "1366f037be247267",
@@ -1808,8 +1808,8 @@
 		"fr": "42fd0f1f3898a159"
 	},
 	"passwordResetEmail.ignore": {
-		"en": "7701327d4ec28a42",
-		"fr": "d19129d7b737e647"
+		"en": "1b75cd0a1125c77e",
+		"fr": "53eb240f9fd56522"
 	},
 	"passwordResetEmail.intro": {
 		"en": "d6a1e230f2aab03c",
@@ -1852,8 +1852,8 @@
 		"fr": "12103f96aab9b780"
 	},
 	"recommendationRequest.messagePlaceholder": {
-		"en": "8f7f62d5c6855126",
-		"fr": "63167ccd4acf2ab1"
+		"en": "29cd28f5f10acc1b",
+		"fr": "7ec35b1ba89c5fbf"
 	},
 	"recommendationRequest.noLongerPending": {
 		"en": "fe3755e9739b2f0a",
@@ -1900,8 +1900,8 @@
 		"fr": "f4640fc415bb1176"
 	},
 	"recommendationRequest.title": {
-		"en": "f40877f9f50646fe",
-		"fr": "35ee60f0b482747f"
+		"en": "6afd785bb339d436",
+		"fr": "2976c4beb0e18699"
 	},
 	"recommendationRequest.viewList": {
 		"en": "0e66b67bef12c006",
@@ -1952,8 +1952,8 @@
 		"fr": "6517ee0b0e5c5bc2"
 	},
 	"seen.empty": {
-		"en": "900ddfe3273c1806",
-		"fr": "efde1858f914cf3c"
+		"en": "417efea7a3496bea",
+		"fr": "bfb828d3a7b22c0a"
 	},
 	"seen.title": {
 		"en": "4b5c220e61d3b975",
@@ -2364,24 +2364,24 @@
 		"fr": "29e87e08383742b2"
 	},
 	"tips.difficulty": {
-		"en": "32daf948a54c5059",
-		"fr": "d1079af359838376"
+		"en": "e674ddc772967ff9",
+		"fr": "965aa8361a08e6e1"
 	},
 	"tips.difficultyLevels.hardDescription": {
-		"en": "5fe72ef95a92ff26",
-		"fr": "acc5f4e9b89d3f45"
+		"en": "6539d4f93e3ebb5f",
+		"fr": "2acece6fc1886e41"
 	},
 	"tips.difficultyLevels.mediumDescription": {
-		"en": "ff9011f3a617ee0b",
-		"fr": "4b3225d8ee5f473f"
+		"en": "4d55deafcd539d71",
+		"fr": "b5d5cd0ff0b9edfc"
 	},
 	"tips.difficultyLevels.none": {
 		"en": "f2953d2931e36d0c",
 		"fr": "2cf717f00ff85a4a"
 	},
 	"tips.difficultyLevels.noneDescription": {
-		"en": "31d874890f59e615",
-		"fr": "31d874890f59e615"
+		"en": "59d729dd08ad13b9",
+		"fr": "e3a5bc3b8ac5c904"
 	},
 	"tips.labels.accountWatchlist": {
 		"en": "d8a02d0c584aec5d",
@@ -2412,16 +2412,16 @@
 		"fr": "aa3f007ba707a87f"
 	},
 	"tips.mediaTypeSwitcher": {
-		"en": "833afc147d5b9cdf",
-		"fr": "ec3961f0b692c2df"
+		"en": "25019163d8802a71",
+		"fr": "3b9d24db56652233"
 	},
 	"tips.recommendation": {
 		"en": "6b5e479c029e9ad4",
 		"fr": "3eaf42c1304c8296"
 	},
 	"tips.recommendationLists": {
-		"en": "a9227e42a2b5bb30",
-		"fr": "380d422560e666e8"
+		"en": "b0a7e4479756f4d6",
+		"fr": "b9c56c6241973a3e"
 	},
 	"tips.title": {
 		"en": "6825e24a3fa637f7",
@@ -2464,8 +2464,8 @@
 		"fr": "9a183d1564e3dc10"
 	},
 	"watchlist.empty": {
-		"en": "af0b858627408ec3",
-		"fr": "faa311f6539c96ce"
+		"en": "98fda56c13653c55",
+		"fr": "443cbbc689d4ebfe"
 	},
 	"watchlist.inWatchlist": {
 		"en": "20b2bcad06b5221c",

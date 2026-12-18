@@ -13,7 +13,7 @@ export async function generateMetadata(): Promise<Metadata> {
 	return {
 		title: dict.explore.metaTitle,
 		description:
-			"Pick a mood, how much time you have and how much effort you want, or start from a movie you like, and get a few movie suggestions from Arthur Sirjacobs' ratings.",
+			"Pick a mood, a length and a difficulty, or start from a movie you like, and get a few picks from Arthur Sirjacobs' ratings.",
 		alternates: { canonical: "/explore" },
 	};
 }

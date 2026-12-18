@@ -56,7 +56,7 @@ export async function getHomeHighlightOptions(): Promise<{
 	};
 }
 
-// Swaps the home page's "Let's get you started" slot for a public list; null puts the stacks back.
+// Swaps the home page's "Start here" slot for a public list; null puts the stacks back.
 export async function setHomeHighlightList(
 	listId: number | null,
 ): Promise<void> {

@@ -43,7 +43,7 @@ function OptionRow({
 	);
 }
 
-// Admin tool for what fills the home page's "Let's get you started" slot. Mounted once in layout.tsx, like FeaturedManagerModal.
+// Admin tool for what fills the home page's "Start here" slot. Mounted once in layout.tsx, like FeaturedManagerModal.
 export function HomeHighlightModal() {
 	const isOpen = useHomeHighlightStore((s) => s.isOpen);
 	const close = useHomeHighlightStore((s) => s.close);
@@ -114,7 +114,7 @@ export function HomeHighlightModal() {
 								<Heart size={18} />
 							</div>
 						}
-						title="Let's get you started"
+						title="Start here"
 						detail="Default"
 						isCurrent={current === null}
 						pending={pending}

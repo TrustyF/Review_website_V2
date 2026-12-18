@@ -131,7 +131,7 @@ export const fr = {
 		readingSection: "Lecture",
 		hideSpoilers: "Masquer les spoilers",
 		hideSpoilersDescription:
-			"Les spoilers restent masqués jusqu'à ce que vous les touchiez pour les afficher.",
+			"Les spoilers restent masqués jusqu'à ce que vous appuyiez dessus.",
 		listAddEmailOptIn: "Suivi des recommandations",
 		listAddEmailOptInDescription:
 			"Un e-mail quand Arthur ajoute un titre à une liste faite pour vous.",
@@ -151,12 +151,12 @@ export const fr = {
 		useThisProfilePicture: "Utiliser cette photo de profil",
 		recommendations: "Pour vous",
 		recommendationsEmpty:
-			"Vos listes personnelles apparaîtront ici. Demandez-en une ci-dessus.",
-		askForRecommendation: "Demander une liste personnelle",
+			"Aucune liste pour l'instant, demandez une recommandation.",
+		askForRecommendation: "Demander une recommandation",
 		askForRecommendationHint:
-			"Dites-moi ce qui vous tente, je choisirai des titres rien que pour vous.",
+			"Dites-moi ce qui vous tente et je vous ferai une liste.",
 		askForRecommendationPending:
-			"Demande reçue — votre liste apparaîtra ci-dessous quand elle sera prête.",
+			"C'est noté. Votre liste apparaîtra ci-dessous.",
 		dangerZoneTitle: "Zone de danger",
 		dangerZoneSubtitle:
 			"Supprimer définitivement votre compte, votre liste à voir et vos listes. Cette action est irréversible.",
@@ -187,13 +187,12 @@ export const fr = {
 		},
 		languageStep: {
 			title: "Choisissez votre langue",
-			subtitle:
-				"Vous pourrez la modifier à tout moment dans les paramètres du compte.",
+			subtitle: "Vous pourrez la modifier plus tard dans les paramètres.",
 		},
 		usernameStep: {
 			title: "Choisissez un nom d'utilisateur",
 			subtitle:
-				"Affiché à la place de votre nom sur le site. Vous pourrez le modifier à tout moment dans les paramètres du compte.",
+				"Affiché à la place de votre nom sur le site. Vous pourrez le modifier plus tard.",
 			placeholder: "Votre nom d'utilisateur",
 		},
 		avatarStep: {
@@ -202,19 +201,18 @@ export const fr = {
 		},
 		preferencesStep: {
 			title: "Choisissez vos e-mails",
-			subtitle:
-				"Les deux sont facultatifs. Vous pourrez modifier ce choix à tout moment dans les paramètres du compte.",
+			subtitle: "Les deux sont facultatifs.",
 		},
 		tourStep: {
 			title: "Bienvenue dans mon coin",
-			subtitle: "Voici ce que vous trouverez ici.",
+			subtitle: "Petit tour du propriétaire.",
 			browse: {
 				title: "Parcourir ma bibliothèque",
 				body: "Tous les films, livres et jeux que j'ai notés",
 			},
 			reviews: {
 				title: "Lire mes critiques",
-				body: "Des avis plus détaillés",
+				body: "Les avis plus détaillés",
 			},
 			watchlist: {
 				title: "Tenir une liste à voir",
@@ -244,18 +242,18 @@ export const fr = {
 		watchlist: "Enregistrez-le pour plus tard.",
 		watched:
 			"Marquez ce que vous avez vu pour que je ne vous le recommande pas.",
-		difficulty: "Indique le niveau d'effort demandé",
+		difficulty: "L'effort que ça demande",
 		difficultyLevels: {
 			none: "Aucune",
-			noneDescription: "Accessible",
-			mediumDescription: "Demande de l'attention",
-			hardDescription: "Expérimental/exigeant",
+			noneDescription: "Facile d'accès",
+			mediumDescription: "Demande toute votre attention",
+			hardDescription: "Expérimental ou exigeant",
 		},
 		recommendation: "Dites-moi ce qui vous tente, je vous ferai une liste.",
-		recommendationLists: "Votre liste arrivera ici quand elle sera prête.",
+		recommendationLists: "Votre liste apparaîtra ici quand elle sera prête.",
 		accountWatchlist:
 			"Tout ce que vous ajoutez à votre liste à voir apparaît ici.",
-		mediaTypeSwitcher: "Passez d'un type à l'autre",
+		mediaTypeSwitcher: "Changez de catégorie ici",
 	},
 	media: {
 		newBadge: "Nouveau",
@@ -425,7 +423,7 @@ export const fr = {
 		personSummary: (count: number, avg: string) =>
 			`${count} ${count === 1 ? "film noté" : "films notés"} · ${avg}/10 de moyenne`,
 		finder: {
-			title: "Par où commencer ?",
+			title: "Pour commencer",
 			subtitle: "Quelques-uns de mes favoris",
 			type: {
 				MOVIE: "Films",
@@ -455,7 +453,7 @@ export const fr = {
 		forYou: "Sélectionnés pour vous",
 		favoritesSeen: (seen: number, total: number) =>
 			`Vous avez vu ${seen} de mes ${total} favoris`,
-		recommendationCtaTitle: "Vous ne savez pas quoi regarder ensuite ?",
+		recommendationCtaTitle: "Vous voulez que je choisisse pour vous ?",
 		recommendationCtaButton: "Demander une recommandation",
 		subtitles: {
 			anticipatedReleases: "Bientôt en salles",
@@ -468,16 +466,17 @@ export const fr = {
 			recentlyPlayed: "Derniers jeux joués",
 			yourWatchlist: "Mis de côté pour plus tard",
 			myWatchlist: "Ce que je compte regarder",
-			lists: "Sélections personnelles",
+			lists: "Les listes que j'ai préparées",
 			directorSpotlight: "Films de ce réalisateur",
 			actorSpotlight: "Films avec cet acteur",
-			forYou: "Notés 8 ou plus par moi, et que vous n'avez pas encore repérés",
+			forYou: "Notés 8 ou plus par moi, nouveaux pour vous",
 		},
 	},
 	watchlist: {
 		title: "Liste à voir",
 		backToAccount: "Compte",
-		empty: "Votre liste à voir est vide — ajoutez un titre depuis sa page.",
+		empty:
+			"Rien d'enregistré pour l'instant. Ajoutez des titres depuis leur page.",
 		inWatchlist: "Dans la liste à voir",
 		addToWatchlist: "Ajouter à la liste à voir",
 		removeFromWatchlist: (title: string) =>
@@ -489,8 +488,7 @@ export const fr = {
 	seen: {
 		title: "Vus",
 		backToAccount: "Compte",
-		empty:
-			"Rien n'est encore marqué comme vu — utilisez le bouton en forme d'œil sur n'importe quel titre.",
+		empty: "Rien ici pour l'instant. Appuyez sur l'œil de ce que vous avez vu.",
 		unmark: (title: string) => `Marquer ${title} comme non vu`,
 		unmarked: (title: string) => `${title} marqué comme non vu`,
 		cardTitle: "Vus",
@@ -578,8 +576,7 @@ export const fr = {
 		unreadAriaLabel: (count: number) =>
 			`Notifications (${count} non lue${count === 1 ? "" : "s"})`,
 		backToAccount: "Compte",
-		empty:
-			"Rien pour l'instant — les notifications apparaîtront ici quand un admin créera une liste pour vous ou ajoutera quelque chose à l'une de vos listes.",
+		empty: "Vous êtes à jour.",
 		markAllRead: "Tout marquer comme lu",
 		newListForYou: "Une nouvelle liste a été créée pour vous",
 		createdListForYou: "Liste créée pour vous",
@@ -590,11 +587,11 @@ export const fr = {
 			`Ajouté à ${count} liste${count === 1 ? "" : "s"}`,
 	},
 	recommendationRequest: {
-		title: "Demander une liste personnelle",
+		title: "Demander une recommandation",
 		subtitle:
 			"Dites-moi ce qui vous ferait envie et je vous préparerai une liste.",
 		backToAccount: "Compte",
-		messagePlaceholder: "ex. une série à suspense qui prend son temps…",
+		messagePlaceholder: "ex. une série à énigme qui prend son temps…",
 		submit: "Envoyer la demande",
 		submitting: "Envoi…",
 		submitFailed: "Échec de l'envoi. Réessayez.",
@@ -633,7 +630,7 @@ export const fr = {
 	},
 	mediaDetail: {
 		deletedBanner:
-			"Cet élément est mis à la corbeille — masqué de toutes les listes. Ouvrez l'éditeur pour le restaurer ou le supprimer définitivement.",
+			"Cet élément est dans la corbeille et masqué de toutes les listes. Ouvrez l'éditeur pour le restaurer ou le supprimer définitivement.",
 		openOriginalSource: "Ouvrir la source d'origine",
 		releasing: (date: string) => `Sortie prévue : ${date}`,
 		notYetReleased: "Pas encore sorti",
@@ -883,6 +880,6 @@ export const fr = {
 			"Quelqu'un a demandé à réinitialiser le mot de passe de votre compte. Utilisez le bouton ci-dessous pour en choisir un nouveau. Le lien expire dans une heure.",
 		button: "Choisir un nouveau mot de passe",
 		ignore:
-			"Si vous n'êtes pas à l'origine de cette demande, vous pouvez ignorer cet e-mail ; votre mot de passe reste inchangé.",
+			"Si vous n'avez rien demandé, ignorez cet e-mail. Votre mot de passe ne changera pas.",
 	},
 } satisfies Dictionary;

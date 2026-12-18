@@ -128,7 +128,7 @@ export const en = {
 		readingSection: "Reading",
 		hideSpoilers: "Hide spoilers",
 		hideSpoilersDescription:
-			"Spoilers are blocked until you tap to reveal them.",
+			"Spoilers stay hidden until you tap them.",
 		listAddEmailOptIn: "Recommendation updates",
 		listAddEmailOptInDescription:
 			"An email when Arthur adds media to a list made for you.",
@@ -148,12 +148,12 @@ export const en = {
 		useThisProfilePicture: "Use this profile picture",
 		recommendations: "Made for you",
 		recommendationsEmpty:
-			"Your personal lists will appear here. Ask for one above.",
-		askForRecommendation: "Request a personal list",
+			"No lists yet, ask for a recommendation.",
+		askForRecommendation: "Ask for a recommendation",
 		askForRecommendationHint:
-			"Tell me your mood, I'll pick titles just for you.",
+			"Tell me what you're in the mood for and I'll make you a list.",
 		askForRecommendationPending:
-			"Request received — your list will appear below when it's ready.",
+			"Got it! Your list will show up below.",
 		dangerZoneTitle: "Danger zone",
 		dangerZoneSubtitle:
 			"Permanently delete your account, watchlist, and lists. This can't be undone.",
@@ -184,12 +184,12 @@ export const en = {
 		},
 		languageStep: {
 			title: "Choose your language",
-			subtitle: "You can change this any time in account settings.",
+			subtitle: "You can change this later in settings.",
 		},
 		usernameStep: {
 			title: "Pick a username",
 			subtitle:
-				"Shown instead of your name around the site. You can change this any time in account settings.",
+				"Shown instead of your name around the site. You can change it later.",
 			placeholder: "Your username",
 		},
 		avatarStep: {
@@ -199,25 +199,25 @@ export const en = {
 		preferencesStep: {
 			title: "Choose your emails",
 			subtitle:
-				"Both are optional. You can change this any time in account settings.",
+				"Both are optional.",
 		},
 		tourStep: {
 			title: "Welcome to my corner",
-			subtitle: "Here's what you'll find around here.",
+			subtitle: "A quick look around.",
 			browse: {
 				title: "Browse my library",
 				body: "All of the movies, books and games I've rated",
 			},
 			reviews: {
 				title: "Read my reviews",
-				body: "More in-depth opinions",
+				body: "The longer write-ups",
 			},
 			watchlist: {
 				title: "Keep a watchlist",
 				body: "Save anything from my library to watch later.",
 			},
 			recommendations: {
-				title: "Request a recommendation",
+				title: "Ask for a recommendation",
 				body: "Tell me what you're in the mood for, I'll put a list together for you",
 			},
 		},
@@ -240,18 +240,18 @@ export const en = {
 		},
 		watchlist: "Save it for later.",
 		watched: "Mark what you've seen so I don't recommend it.",
-		difficulty: "Indicates the level of effort needed",
+		difficulty: "How much effort it takes",
 		// Medium/Hard names come from mediaDetail.medium/hard, matching the page's own labels.
 		difficultyLevels: {
 			none: "None",
-			noneDescription: "Accessible",
-			mediumDescription: "Requires attention",
-			hardDescription: "Experimental/challenging",
+			noneDescription: "Easy to get into",
+			mediumDescription: "Needs your full attention",
+			hardDescription: "Experimental or demanding",
 		},
 		recommendation: "Tell me your mood, I'll make you a list.",
-		recommendationLists: "Your list will land here when it's ready.",
+		recommendationLists: "Your list will show up here when it's ready.",
 		accountWatchlist: "Everything you add to your watchlist shows up here.",
-		mediaTypeSwitcher: "Switch between different types",
+		mediaTypeSwitcher: "Switch categories here",
 	},
 	media: {
 		newBadge: "New",
@@ -406,7 +406,7 @@ export const en = {
 		// Hero label for an older review rotated in from the archive.
 		eyebrowArchive: "From the archive",
 		seeAll: "See all",
-		// Home section title when an admin swaps "Let's get you started" for a list.
+		// Home section title when an admin swaps "Start here" for a list.
 		featuredList: "Featured list",
 		yourWatchlist: "Your watchlist",
 		lists: "Lists",
@@ -418,7 +418,7 @@ export const en = {
 			`${count} rated ${count === 1 ? "film" : "films"} · ${avg}/10 average`,
 		// Home's per-category suggestion stacks.
 		finder: {
-			title: "Let's get you started",
+			title: "Start here",
 			subtitle: "A few of my favorites",
 			type: {
 				MOVIE: "Movies",
@@ -451,7 +451,7 @@ export const en = {
 		forYou: "Picked for you",
 		favoritesSeen: (seen: number, total: number) =>
 			`You've seen ${seen} of my ${total} favorites`,
-		recommendationCtaTitle: "Not sure what to watch next?",
+		recommendationCtaTitle: "Want me to pick something?",
 		recommendationCtaButton: "Ask for a recommendation",
 		// One-line descriptions under each section title.
 		subtitles: {
@@ -466,16 +466,16 @@ export const en = {
 			recentlyPlayed: "Latest games played",
 			yourWatchlist: "Saved for later",
 			myWatchlist: "What I plan on watching",
-			lists: "Hand-picked collections",
+			lists: "Lists I've put together",
 			directorSpotlight: "Films from this director",
 			actorSpotlight: "Films with this actor",
-			forYou: "Rated 8+ by me, not on your radar yet",
+			forYou: "Rated 8+ by me, new to you",
 		},
 	},
 	watchlist: {
 		title: "Watchlisted",
 		backToAccount: "Account",
-		empty: "Your watchlist is empty — add something from its media page.",
+		empty: "Nothing saved yet, add titles from their pages.",
 		inWatchlist: "In watchlist",
 		addToWatchlist: "Add to watchlist",
 		removeFromWatchlist: (title: string) => `Remove ${title} from watchlist`,
@@ -488,7 +488,7 @@ export const en = {
 	seen: {
 		title: "Seen",
 		backToAccount: "Account",
-		empty: "Nothing marked as seen yet — use the eye button on any title.",
+		empty: "Nothing here yet, tap the eye on anything you've seen.",
 		unmark: (title: string) => `Unmark ${title} as seen`,
 		unmarked: (title: string) => `Unmarked ${title} as seen`,
 		// Account page card linking to /seen.
@@ -580,7 +580,7 @@ export const en = {
 		unreadAriaLabel: (count: number) => `Notifications (${count} unread)`,
 		backToAccount: "Account",
 		empty:
-			"Nothing yet — you'll see it here when an admin makes a list for you or adds something to one of your lists.",
+			"You're all caught up.",
 		markAllRead: "Mark all as read",
 		newListForYou: "A new list was made for you",
 		createdListForYou: "Created list for you",
@@ -591,11 +591,11 @@ export const en = {
 			`Added to ${count} list${count === 1 ? "" : "s"}`,
 	},
 	recommendationRequest: {
-		title: "Request a personal list",
+		title: "Ask for a recommendation",
 		subtitle:
 			"Tell me what you're in the mood for and I'll put a list together for you.",
 		backToAccount: "Account",
-		messagePlaceholder: "e.g. something like a slow-burn mystery series…",
+		messagePlaceholder: "e.g. a mystery series that takes its time…",
 		submit: "Send request",
 		submitting: "Sending…",
 		submitFailed: "Failed to send. Try again.",
@@ -637,7 +637,7 @@ export const en = {
 	},
 	mediaDetail: {
 		deletedBanner:
-			"This item is soft-deleted — hidden from every list. Open the editor to restore it or delete it permanently.",
+			"This item is soft-deleted and hidden from every list. Open the editor to restore it or delete it permanently.",
 		openOriginalSource: "Open original source",
 		// Stands in for the review on titles that aren't out yet.
 		releasing: (date: string) => `Releasing ${date}`,
@@ -889,7 +889,7 @@ export const en = {
 			"Someone asked to reset the password for your account. Use the button below to choose a new one. The link expires in an hour.",
 		button: "Choose a new password",
 		ignore:
-			"If you didn't ask for this, you can ignore this email; your password stays the same.",
+			"If you didn't ask for this, ignore this email. Your password won't change.",
 	},
 };
 

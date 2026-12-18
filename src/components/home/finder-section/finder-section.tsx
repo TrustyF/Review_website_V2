@@ -11,7 +11,7 @@ import { FeaturedListRow } from "./featured-list-row";
 import { HomeHighlightGear } from "./home-highlight-gear";
 import { loadListHighlight } from "./list-highlight-query";
 
-// "Let's get you started" stacks by default; an admin can swap the slot for a list (e.g. a seasonal one).
+// "Start here" stacks by default; an admin can swap the slot for a list (e.g. a seasonal one).
 export async function FinderSection() {
 	const settings = await db.settings.findUnique({
 		where: { id: 1 },
