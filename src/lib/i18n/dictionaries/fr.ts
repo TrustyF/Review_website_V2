@@ -140,10 +140,10 @@ export const fr = {
 		profileSection: "Profil",
 		languageSection: "Langue",
 		emailsSection: "E-mails",
-		backToAccount: "← Compte",
+		backToAccount: "Compte",
 		watchlistCard: "Liste à voir",
 		memberSince: (date: string) => `Membre depuis ${date}`,
-		yourMix: "Votre répartition",
+		yourMix: "Vus par type",
 		topGenres: "Genres favoris",
 		signOut: "Se déconnecter",
 		changeProfilePicture: "Changer de photo de profil",
@@ -476,7 +476,7 @@ export const fr = {
 	},
 	watchlist: {
 		title: "Liste à voir",
-		backToAccount: "← Compte",
+		backToAccount: "Compte",
 		empty: "Votre liste à voir est vide — ajoutez un titre depuis sa page.",
 		inWatchlist: "Dans la liste à voir",
 		addToWatchlist: "Ajouter à la liste à voir",
@@ -488,7 +488,7 @@ export const fr = {
 	},
 	seen: {
 		title: "Vus",
-		backToAccount: "← Compte",
+		backToAccount: "Compte",
 		empty:
 			"Rien n'est encore marqué comme vu — utilisez le bouton en forme d'œil sur n'importe quel titre.",
 		unmark: (title: string) => `Marquer ${title} comme non vu`,
@@ -577,7 +577,7 @@ export const fr = {
 		title: "Notifications",
 		unreadAriaLabel: (count: number) =>
 			`Notifications (${count} non lue${count === 1 ? "" : "s"})`,
-		backToAccount: "← Compte",
+		backToAccount: "Compte",
 		empty:
 			"Rien pour l'instant — les notifications apparaîtront ici quand un admin créera une liste pour vous ou ajoutera quelque chose à l'une de vos listes.",
 		markAllRead: "Tout marquer comme lu",
@@ -593,7 +593,7 @@ export const fr = {
 		title: "Demander une liste personnelle",
 		subtitle:
 			"Dites-moi ce qui vous ferait envie et je vous préparerai une liste.",
-		backToAccount: "← Compte",
+		backToAccount: "Compte",
 		messagePlaceholder: "ex. une série à suspense qui prend son temps…",
 		submit: "Envoyer la demande",
 		submitting: "Envoi…",

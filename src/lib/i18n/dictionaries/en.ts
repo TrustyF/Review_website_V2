@@ -137,10 +137,10 @@ export const en = {
 		profileSection: "Profile",
 		languageSection: "Language",
 		emailsSection: "Emails",
-		backToAccount: "← Account",
+		backToAccount: "Account",
 		watchlistCard: "Watchlist",
 		memberSince: (date: string) => `Member since ${date}`,
-		yourMix: "Your mix",
+		yourMix: "Seen by type",
 		topGenres: "Top genres",
 		signOut: "Sign out",
 		changeProfilePicture: "Change profile picture",
@@ -474,7 +474,7 @@ export const en = {
 	},
 	watchlist: {
 		title: "Watchlisted",
-		backToAccount: "← Account",
+		backToAccount: "Account",
 		empty: "Your watchlist is empty — add something from its media page.",
 		inWatchlist: "In watchlist",
 		addToWatchlist: "Add to watchlist",
@@ -487,7 +487,7 @@ export const en = {
 	// /seen: everything the user has marked as seen.
 	seen: {
 		title: "Seen",
-		backToAccount: "← Account",
+		backToAccount: "Account",
 		empty: "Nothing marked as seen yet — use the eye button on any title.",
 		unmark: (title: string) => `Unmark ${title} as seen`,
 		unmarked: (title: string) => `Unmarked ${title} as seen`,
@@ -578,7 +578,7 @@ export const en = {
 	notifications: {
 		title: "Notifications",
 		unreadAriaLabel: (count: number) => `Notifications (${count} unread)`,
-		backToAccount: "← Account",
+		backToAccount: "Account",
 		empty:
 			"Nothing yet — you'll see it here when an admin makes a list for you or adds something to one of your lists.",
 		markAllRead: "Mark all as read",
@@ -594,7 +594,7 @@ export const en = {
 		title: "Request a personal list",
 		subtitle:
 			"Tell me what you're in the mood for and I'll put a list together for you.",
-		backToAccount: "← Account",
+		backToAccount: "Account",
 		messagePlaceholder: "e.g. something like a slow-burn mystery series…",
 		submit: "Send request",
 		submitting: "Sending…",

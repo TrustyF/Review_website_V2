@@ -3,12 +3,14 @@
 .main
   display: flex
   flex-flow: column
-  gap: 1.25rem
+  gap: 1.5rem
   min-width: 0
 
-// Each section on its own raised panel so the rows read as separate areas.
+// Each section on its own raised panel so the rows read as separate areas; the border does
+// most of that, --surface alone barely differs from the page.
 .area
   padding: 1.25rem 1.4rem 1.4rem
+  border: 1px solid var(--surface-border)
   border-radius: 0.75rem
   background: var(--surface)
 
@@ -69,3 +71,6 @@
 
 .empty
   @include empty-text
+  // --accent1 is too dim on --surface for a full sentence; wraps on phones.
+  color: var(--accent2)
+  line-height: 1.4

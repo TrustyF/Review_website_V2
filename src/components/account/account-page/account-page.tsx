@@ -11,7 +11,7 @@ import type { AccountPageData } from "./account-data";
 import { AccountMain, accountFigures } from "./account-sections";
 import styles from "./account-page.module.sass";
 
-// Profile column on the left (sticky), content on the right; under the counts,
+// Profile column on the left, content on the right; under the counts,
 // when you joined, your mix of media and your top genres.
 export async function AccountPage({ data }: { data: AccountPageData }) {
 	const [dict, locale] = await Promise.all([getDictionary(), getLocale()]);

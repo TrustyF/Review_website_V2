@@ -12,6 +12,7 @@ import { toPosterSrc } from "@/server/resolvers/asset-paths";
 import { displayName } from "@/lib/display-name";
 import { getLocale } from "@/lib/i18n/get-locale";
 import { LANGUAGE_OPTIONS } from "@/lib/languages";
+import { InlineChevron } from "@/components/ui/inline-chevron";
 import styles from "./user-overview.module.sass";
 
 // Admin-only, so English like the rest of the admin UI.
@@ -219,7 +220,8 @@ export default async function AdminUserOverviewPage({
 				)}
 				{requests.some((r) => r.status === "PENDING") && (
 					<Link href="/admin/recommendation-requests">
-						Handle pending requests →
+						Handle pending requests
+						<InlineChevron />
 					</Link>
 				)}
 			</section>

@@ -9,6 +9,7 @@ import { AccountSettingsForm } from "@/components/account/account-settings-form/
 import { ChangePasswordSection } from "@/components/account/change-password-section/change-password-section";
 // import { DeleteAccountSection } from "@/components/account/delete-account-section/delete-account-section";
 import styles from "./settings.module.sass";
+import { InlineChevron } from "@/components/ui/inline-chevron";
 
 export async function generateMetadata(): Promise<Metadata> {
 	const dict = await getDictionary();
@@ -39,6 +40,7 @@ export default async function AccountSettingsPage() {
 	return (
 		<div className={styles.wrapper}>
 			<Link href="/account" className={styles.back_link}>
+				<InlineChevron direction="left" />
 				{dict.account.backToAccount}
 			</Link>
 			<h1>{dict.account.settingsTitle}</h1>

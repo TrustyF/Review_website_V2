@@ -7,6 +7,7 @@ import { getNotifications } from "@/components/notifications/notification-action
 import { NotificationFeed } from "@/components/notifications/notification-feed";
 import { getDictionary } from "@/lib/i18n/get-dictionary";
 import styles from "./notifications.module.sass";
+import { InlineChevron } from "@/components/ui/inline-chevron";
 
 export async function generateMetadata(): Promise<Metadata> {
 	const dict = await getDictionary();
@@ -25,6 +26,7 @@ export default async function AccountNotificationsPage() {
 	return (
 		<div className={styles.wrapper}>
 			<Link href="/account" className={styles.back_link}>
+				<InlineChevron direction="left" />
 				{dict.notifications.backToAccount}
 			</Link>
 			<h1>{dict.notifications.title}</h1>

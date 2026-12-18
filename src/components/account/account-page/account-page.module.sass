@@ -52,13 +52,14 @@
   overflow-wrap: anywhere
 
 .email
-  color: var(--accent1)
+  color: var(--accent2)
   font-size: 0.85rem
+  line-height: 1.3
   overflow-wrap: anywhere
 
 .joined
   margin-top: 0.3rem
-  color: var(--accent1)
+  color: var(--accent2)
   font-size: 0.8rem
 
 // Big figures, one per line, like the stats page.
@@ -68,9 +69,11 @@
   padding-block: 1rem
   border-block: 1px solid var(--surface-border)
 
+  // Equal columns, so the three figures line up whatever their label length.
   @media (max-width: $mobile-breakpoint)
-    flex-flow: row
-    justify-content: space-between
+    display: grid
+    grid-template-columns: repeat(3, minmax(0, 1fr))
+    gap: 0.75rem
 
 .figure
   display: flex
@@ -87,7 +90,8 @@
     gap: 0
 
 .figure_value
-  min-width: 2.5ch
+  // Three digits wide, so the labels stay in one column.
+  min-width: 3ch
   color: var(--foreground)
   font-family: $font-mono
   font-size: 1.3rem
@@ -95,11 +99,18 @@
 .figure_label
   font-size: 0.85rem
 
+// Colour and size live here so the bare sign-out button inherits the same look as Settings.
 .links
   display: flex
   flex-flow: column
   align-items: flex-start
   gap: 0.8rem
+  color: var(--accent2)
+  font-size: 0.9rem
+
+  svg
+    width: 16px
+    height: 16px
 
   @media (max-width: $mobile-breakpoint)
     flex-flow: row
@@ -109,8 +120,7 @@
   display: flex
   align-items: center
   gap: 0.45rem
-  color: var(--accent2)
-  font-size: 0.9rem
+  color: inherit
 
   &:hover
     color: var(--foreground)

@@ -7,6 +7,7 @@ import { toMediaRecord } from "@/components/media/types";
 import { WatchlistGrid } from "@/components/watchlist/watchlist-grid/watchlist-grid";
 import { getDictionary } from "@/lib/i18n/get-dictionary";
 import styles from "./watchlist-page.module.sass";
+import { InlineChevron } from "@/components/ui/inline-chevron";
 
 // Same shape as ListDetailPage, but scoped to the signed-in user; newest-first, re-sortable client-side.
 export async function WatchlistPage() {
@@ -40,6 +41,7 @@ export async function WatchlistPage() {
 	return (
 		<div className={styles.wrapper}>
 			<Link href="/account" className={styles.back_link}>
+				<InlineChevron direction="left" />
 				{dict.watchlist.backToAccount}
 			</Link>
 			<h1>{dict.watchlist.title}</h1>

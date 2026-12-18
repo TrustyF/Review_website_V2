@@ -7,6 +7,7 @@ import { ListPreviewCard } from "@/components/lists/list-preview-card/list-previ
 import { getDictionary } from "@/lib/i18n/get-dictionary";
 import { getLocale } from "@/lib/i18n/get-locale";
 import styles from "./my-lists-page.module.sass";
+import { InlineChevron } from "@/components/ui/inline-chevron";
 
 // Server Component for /account/lists: every recommendation list targeting the signed-in user; the click-through for account/page.tsx's recommendations panel.
 export async function MyListsPage() {
@@ -24,6 +25,7 @@ export async function MyListsPage() {
 	return (
 		<div className={styles.wrapper}>
 			<Link href="/account" className={styles.back_link}>
+				<InlineChevron direction="left" />
 				{dict.account.backToAccount}
 			</Link>
 			<div className={styles.header}>

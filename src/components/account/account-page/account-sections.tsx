@@ -15,20 +15,23 @@ import type { AccountPageData } from "./account-data";
 import sectionStyles from "@/components/home/home-section.module.sass";
 import styles from "./account-sections.module.sass";
 
-// The three counts in the profile column.
+// Lists shown in the panel; the rest are behind "See all".
+const MAX_LISTS = 3;
+
+// The three counts in the profile column, in the same order as the sections.
 export function accountFigures(data: AccountPageData, dict: Dictionary) {
 	return [
+		{
+			href: "/account/lists",
+			value: data.listCount,
+			label: dict.account.recommendations,
+		},
 		{
 			href: "/watchlist",
 			value: data.watchlistCards.length,
 			label: dict.account.watchlistCard,
 		},
 		{ href: "/seen", value: data.seenCount, label: dict.seen.cardTitle },
-		{
-			href: "/account/lists",
-			value: data.listCount,
-			label: dict.account.recommendations,
-		},
 	];
 }
 
@@ -38,6 +41,7 @@ type RowProps = {
 	href: string;
 	items: MediaCardRecord[];
 	empty: string;
+	seeAllLabel: string;
 	dimWatched?: boolean;
 };
 
@@ -48,6 +52,7 @@ function AccountMediaRow({
 	href,
 	items,
 	empty,
+	seeAllLabel,
 	dimWatched = true,
 }: RowProps) {
 	return (
@@ -58,6 +63,7 @@ function AccountMediaRow({
 				icon={icon}
 				titleHref={href}
 				hideSubtitle
+				{...(items.length > 0 ? { seeAll: { href, label: seeAllLabel } } : {})}
 			/>
 			{items.length === 0 ? (
 				<p className={`${sectionStyles.body} ${styles.empty}`}>{empty}</p>
@@ -92,6 +98,14 @@ export function AccountMain({ data, dict }: MainProps) {
 							icon={LayoutGrid}
 							titleHref="/account/lists"
 							hideSubtitle
+							{...(data.listCount > MAX_LISTS
+								? {
+										seeAll: {
+											href: "/account/lists",
+											label: dict.home.seeAll,
+										},
+									}
+								: {})}
 						/>
 						<Tip
 							id="recommendation"
@@ -111,7 +125,7 @@ export function AccountMain({ data, dict }: MainProps) {
 						</p>
 					) : (
 						<div className={`${sectionStyles.body} ${styles.lists}`}>
-							{data.lists.slice(0, 3).map((list) => (
+							{data.lists.slice(0, MAX_LISTS).map((list) => (
 								<ListPreviewCard
 									key={list.id}
 									id={list.id}
@@ -137,6 +151,7 @@ export function AccountMain({ data, dict }: MainProps) {
 					href="/watchlist"
 					items={data.watchlistCards}
 					empty={dict.watchlist.empty}
+					seeAllLabel={dict.home.seeAll}
 				/>
 			</Tip>
 			<AccountMediaRow
@@ -145,6 +160,7 @@ export function AccountMain({ data, dict }: MainProps) {
 				href="/seen"
 				items={data.recentSeenCards}
 				empty={dict.seen.empty}
+				seeAllLabel={dict.home.seeAll}
 				dimWatched={false}
 			/>
 		</div>

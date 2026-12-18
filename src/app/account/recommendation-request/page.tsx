@@ -7,6 +7,7 @@ import { getMyRecommendationRequests } from "@/components/recommendations/recomm
 import { RecommendationRequestPageClient } from "@/components/recommendations/recommendation-request-page-client";
 import { getDictionary } from "@/lib/i18n/get-dictionary";
 import styles from "./recommendation-request.module.sass";
+import { InlineChevron } from "@/components/ui/inline-chevron";
 
 export async function generateMetadata(): Promise<Metadata> {
 	const dict = await getDictionary();
@@ -26,6 +27,7 @@ export default async function RecommendationRequestPage() {
 	return (
 		<div className={styles.wrapper}>
 			<Link href="/account" className={styles.back_link}>
+				<InlineChevron direction="left" />
 				{dict.recommendationRequest.backToAccount}
 			</Link>
 			<h1>{dict.recommendationRequest.title}</h1>

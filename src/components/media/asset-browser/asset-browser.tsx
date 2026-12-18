@@ -11,6 +11,7 @@ import {
 	AssetBrowserSearchResult,
 	searchMediaLibrary,
 } from "./asset-browser-actions";
+import { InlineChevron } from "@/components/ui/inline-chevron";
 import styles from "./asset-browser.module.sass";
 
 type Tab = "banner" | "poster";
@@ -69,7 +70,8 @@ export function AssetBrowser({ isOpen, onSelect, onClose }: Props) {
 						<Clickable
 							className={styles.back}
 							onClick={() => setSelected(null)}>
-							← Back to search
+							<InlineChevron direction="left" />
+							Back to search
 						</Clickable>
 					) : (
 						<span>Browse posters &amp; banners</span>
