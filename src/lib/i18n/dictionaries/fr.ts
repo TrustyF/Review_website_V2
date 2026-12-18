@@ -488,7 +488,8 @@ export const fr = {
 	seen: {
 		title: "Vus",
 		backToAccount: "Compte",
-		empty: "Rien ici pour l'instant. Appuyez sur l'œil de ce que vous avez vu.",
+		empty:
+			"Rien ici pour l'instant. Appuyez sur l'œil des titres que vous avez vus.",
 		unmark: (title: string) => `Marquer ${title} comme non vu`,
 		unmarked: (title: string) => `${title} marqué comme non vu`,
 		cardTitle: "Vus",
@@ -591,7 +592,7 @@ export const fr = {
 		subtitle:
 			"Dites-moi ce qui vous ferait envie et je vous préparerai une liste.",
 		backToAccount: "Compte",
-		messagePlaceholder: "ex. une série à énigme qui prend son temps…",
+		messagePlaceholder: "ex. : une série à énigmes qui prend son temps…",
 		submit: "Envoyer la demande",
 		submitting: "Envoi…",
 		submitFailed: "Échec de l'envoi. Réessayez.",
