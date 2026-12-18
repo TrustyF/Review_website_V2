@@ -1,14 +1,19 @@
 "use client";
+import { CSSProperties, useCallback, useEffect, useRef, useState } from "react";
 import {
-	CSSProperties,
-	ReactNode,
-	useCallback,
-	useEffect,
-	useRef,
-	useState,
-} from "react";
-import Image from "next/image";
+	AdminPickerList,
+	AdminPickerRow,
+	AdminPickerSearch,
+	AdminPickerStatus,
+} from "@/components/admin/admin-picker/admin-picker";
+import {
+	AdminSheet,
+	AdminSheetDivider,
+	AdminSheetSection,
+} from "@/components/admin/admin-sheet/admin-sheet";
 import { Clickable } from "@/components/ui/clickable";
+import { Spinner } from "@/components/ui/spinner/spinner";
+import { useDebouncedSearch } from "@/lib/use-debounced-search";
 import { useOutsideClick } from "@/lib/use-outside-click";
 import { useScrollLock } from "@/lib/use-scroll-lock";
 import { useFeaturedManagerStore } from "./featured-manager-store";
@@ -20,10 +25,6 @@ import {
 	setReviewFeatured,
 } from "./featured-manager-actions";
 import styles from "./featured-manager-modal.module.sass";
-import { Spinner } from "@/components/ui/spinner/spinner";
-
-// How long to wait after the last keystroke before querying the server.
-const DEBOUNCE_MS = 200;
 
 // null = featured until removed by hand.
 const EXPIRY_OPTIONS: { label: string; days: number | null }[] = [
@@ -112,41 +113,6 @@ function ExpiryDropdown({
 	);
 }
 
-function ResultRow({
-	item,
-	actionLabel,
-	onAction,
-	pending,
-	extra,
-}: {
-	item: FeaturedReviewSummary;
-	actionLabel: string;
-	onAction: () => void;
-	pending: boolean;
-	// Sits before the action button.
-	extra?: ReactNode;
-}) {
-	return (
-		<li className={styles.row}>
-			<Image
-				src={item.posterSrc}
-				alt=""
-				width={40}
-				height={50}
-				className={styles.row_poster}
-			/>
-			<span className={styles.row_title}>{item.title}</span>
-			{extra}
-			<Clickable
-				className={styles.row_action}
-				disabled={pending}
-				onClick={onAction}>
-				{actionLabel}
-			</Clickable>
-		</li>
-	);
-}
-
 // Global admin tool for curating the homepage hero's featured set. Mounted once, unconditionally, in layout.tsx (like MediaEditorModal) so state survives between opens instead of resetting on remount.
 export function FeaturedManagerModal() {
 	const isOpen = useFeaturedManagerStore((s) => s.isOpen);
@@ -156,8 +122,10 @@ export function FeaturedManagerModal() {
 	const [isLoadingFeatured, setIsLoadingFeatured] = useState(false);
 
 	const [query, setQuery] = useState("");
-	const [results, setResults] = useState<FeaturedReviewSummary[]>([]);
-	const [isSearching, setIsSearching] = useState(false);
+	const { results, setResults, isSearching } = useDebouncedSearch(
+		query,
+		searchUnfeaturedReviews,
+	);
 
 	// mediaId currently mid-request — disables just that row's button, not the whole modal.
 	const [pendingId, setPendingId] = useState<number | null>(null);
@@ -170,27 +138,15 @@ export function FeaturedManagerModal() {
 	}
 
 	// Reloads the featured list fresh on every open, guarding against it going stale elsewhere while closed.
-	// setState runs inside setTimeout (imperceptible 0ms) rather than directly in the effect body, same as the debounced search effect below.
+	// setState runs inside setTimeout (imperceptible 0ms) rather than directly in the effect body.
 	useEffect(() => {
 		if (!isOpen) return;
 		const timeout = setTimeout(() => {
 			setQuery("");
-			setResults([]);
 			refetchFeatured();
 		}, 0);
 		return () => clearTimeout(timeout);
 	}, [isOpen]);
-
-	useEffect(() => {
-		if (!query.trim()) return;
-		const timeout = setTimeout(() => {
-			setIsSearching(true);
-			searchUnfeaturedReviews(query)
-				.then(setResults)
-				.finally(() => setIsSearching(false));
-		}, DEBOUNCE_MS);
-		return () => clearTimeout(timeout);
-	}, [query]);
 
 	useScrollLock(isOpen);
 
@@ -225,78 +181,63 @@ export function FeaturedManagerModal() {
 	}
 
 	return (
-		<div className={styles.wrapper}>
-			<div className={styles.wrapper_body}>
-				<h2>Manage featured reviews</h2>
+		<AdminSheet title="Manage featured reviews" onClose={close}>
+			<AdminSheetSection title="Currently featured">
+				{isLoadingFeatured ? (
+					<Spinner inline />
+				) : featured.length === 0 ? (
+					<AdminPickerStatus>Nothing featured right now.</AdminPickerStatus>
+				) : (
+					<AdminPickerList>
+						{featured.map((item) => (
+							<AdminPickerRow
+								key={item.id}
+								posterSrc={item.posterSrc}
+								title={item.title}
+								actionLabel="Remove"
+								disabled={pendingId === item.id}
+								onAction={() => toggle(item, false)}
+								extra={
+									<ExpiryDropdown
+										featuredUntil={item.featuredUntil}
+										pending={pendingId === item.id}
+										onPick={(days) => changeExpiry(item, days)}
+									/>
+								}
+							/>
+						))}
+					</AdminPickerList>
+				)}
+			</AdminSheetSection>
 
-				<div className={styles.section}>
-					<h3 className={styles.section_title}>Currently featured</h3>
-					{isLoadingFeatured ? (
-						<Spinner inline />
-					) : featured.length === 0 ? (
-						<div className={styles.status}>Nothing featured right now.</div>
-					) : (
-						<ul className={styles.list}>
-							{featured.map((item) => (
-								<ResultRow
+			<AdminSheetDivider />
+
+			<AdminSheetSection title="Feature a review">
+				<AdminPickerSearch
+					value={query}
+					onChange={setQuery}
+					placeholder="Search reviewed titles…"
+				/>
+				{query.trim() &&
+					(results.length > 0 ? (
+						<AdminPickerList>
+							{results.map((item) => (
+								<AdminPickerRow
 									key={item.id}
-									item={item}
-									actionLabel="Remove"
-									pending={pendingId === item.id}
-									onAction={() => toggle(item, false)}
-									extra={
-										<ExpiryDropdown
-											featuredUntil={item.featuredUntil}
-											pending={pendingId === item.id}
-											onPick={(days) => changeExpiry(item, days)}
-										/>
-									}
+									posterSrc={item.posterSrc}
+									title={item.title}
+									actionLabel="Add"
+									disabled={pendingId === item.id}
+									onAction={() => toggle(item, true)}
 								/>
 							))}
-						</ul>
-					)}
-				</div>
-
-				<span className={styles.divider} />
-
-				<div className={styles.section}>
-					<h3 className={styles.section_title}>Feature a review</h3>
-					<input
-						type="text"
-						className={styles.search_input}
-						placeholder="Search reviewed titles…"
-						value={query}
-						onChange={(e) => {
-							const value = e.target.value;
-							setQuery(value);
-							if (!value.trim()) setResults([]);
-						}}
-					/>
-					{query.trim() && (
-						<ul className={styles.list}>
-							{results.length > 0 ? (
-								results.map((item) => (
-									<ResultRow
-										key={item.id}
-										item={item}
-										actionLabel="Add"
-										pending={pendingId === item.id}
-										onAction={() => toggle(item, true)}
-									/>
-								))
-							) : (
-								<div className={styles.status}>
-									{isSearching ? "Searching…" : "No matches."}
-								</div>
-							)}
-						</ul>
-					)}
-				</div>
-
-				<Clickable className={styles.close} onClick={close}>
-					Close
-				</Clickable>
-			</div>
-		</div>
+						</AdminPickerList>
+					) : (
+						<AdminPickerStatus>
+							{isSearching ? "Searching…" : "No matches."}
+						</AdminPickerStatus>
+					))}
+			</AdminSheetSection>
+		</AdminSheet>
 	);
 }

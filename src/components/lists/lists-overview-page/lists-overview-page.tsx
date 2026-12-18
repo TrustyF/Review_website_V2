@@ -1,7 +1,6 @@
-import { CSSProperties } from "react";
 import { LayoutGrid } from "lucide-react";
 import { db } from "@/server/db/client";
-import { ListPreviewCard } from "@/components/lists/list-preview-card/list-preview-card";
+import { ListPreviewGrid } from "@/components/lists/list-preview-grid/list-preview-grid";
 import { AdminListLink } from "@/components/lists/admin-list-link/admin-list-link";
 import { getDictionary } from "@/lib/i18n/get-dictionary";
 import { getLocale } from "@/lib/i18n/get-locale";
@@ -29,31 +28,7 @@ export async function ListsOverviewPage() {
 				action={<AdminListLink href="/lists/new">New list</AdminListLink>}
 			/>
 
-			{lists.length === 0 ? (
-				<p className={styles.empty}>{dict.lists.empty}</p>
-			) : (
-				<div className={styles.grid}>
-					{lists.map((list, index) => (
-						<div
-							key={list.id}
-							className={styles.item}
-							style={{ "--stagger-index": index } as CSSProperties}>
-							<ListPreviewCard
-								id={list.id}
-								// Falls back to English when untranslated, like Review.bodyFr.
-								title={locale === "fr" ? (list.titleFr ?? list.title) : list.title}
-								description={
-									locale === "fr"
-										? (list.descriptionFr ?? list.description)
-										: list.description
-								}
-								thumbnail={list.thumbnail}
-								itemCount={list._count.items}
-							/>
-						</div>
-					))}
-				</div>
-			)}
+			<ListPreviewGrid lists={lists} locale={locale} emptyText={dict.lists.empty} />
 		</div>
 	);
 }

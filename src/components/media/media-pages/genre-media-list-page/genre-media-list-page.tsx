@@ -1,12 +1,6 @@
 import { notFound } from "next/navigation";
-import { db, dbPublic } from "@/server/db/client";
-import { EnrichmentStatus } from "@prisma/client";
-import { toMediaCardRecord, toMediaRecord } from "@/components/media/types";
-import { LazyMediaGrid } from "@/components/media/media-grids/lazy-media-grid/lazy-media-grid";
-import { MediaCardDisplayProvider } from "@/components/media/media-card-display-context";
-import { getDictionary } from "@/lib/i18n/get-dictionary";
-import { PageHeader } from "@/components/ui/page-header/page-header";
-import styles from "./genre-media-list-page.module.sass";
+import { db } from "@/server/db/client";
+import { FilteredMediaPage } from "@/components/media/media-pages/filtered-media-page/filtered-media-page";
 
 type Props = {
 	name: string;
@@ -19,38 +13,10 @@ export async function GenreMediaListPage({ name }: Props) {
 	if (genres.length === 0) notFound();
 	const genreIds = genres.map((g) => g.id);
 
-	const [rawList, dict] = await Promise.all([
-		dbPublic.media.findMany({
-			where: {
-				enrichmentStatus: EnrichmentStatus.DONE,
-				mediaGenres: { some: { genreId: { in: genreIds } } },
-			},
-			include: {
-				movie: true,
-				tvShow: true,
-				manga: true,
-				comic: true,
-				game: true,
-				book: true,
-				review: true,
-				mediaGenres: { include: { genre: true } },
-			},
-			orderBy: { id: "asc" },
-		}),
-		getDictionary(),
-	]);
-	const media = rawList.map((raw) => toMediaCardRecord(toMediaRecord(raw)));
-
 	return (
-		<div className={styles.wrapper}>
-			<PageHeader title={name} count={dict.stats.titleCount(media.length)} />
-			{media.length === 0 ? (
-				<p className={styles.empty}>{dict.lists.emptyMedia}</p>
-			) : (
-				<MediaCardDisplayProvider showTitle={false} showRating={false}>
-					<LazyMediaGrid items={media} />
-				</MediaCardDisplayProvider>
-			)}
-		</div>
+		<FilteredMediaPage
+			title={name}
+			where={{ mediaGenres: { some: { genreId: { in: genreIds } } } }}
+		/>
 	);
 }

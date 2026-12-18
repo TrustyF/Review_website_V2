@@ -117,13 +117,13 @@ export function RecommendationRequestsPanel({
 		<div className={styles.panel}>
 			<div className={styles.tabs}>
 				<Clickable
-					className={`${styles.tab} ${tab === "PENDING" ? styles.tab_active : ""}`}
+					className={styles.tab}
 					aria-pressed={tab === "PENDING"}
 					onClick={() => setTab("PENDING")}>
 					Pending ({pendingCount})
 				</Clickable>
 				<Clickable
-					className={`${styles.tab} ${tab === "ALL" ? styles.tab_active : ""}`}
+					className={styles.tab}
 					aria-pressed={tab === "ALL"}
 					onClick={() => setTab("ALL")}>
 					All

@@ -1,8 +1,17 @@
 "use client";
-import { type ReactNode, useEffect, useState } from "react";
-import Image from "next/image";
+import { useEffect, useState } from "react";
 import { Heart } from "lucide-react";
-import { Clickable } from "@/components/ui/clickable";
+import {
+	AdminPickerList,
+	AdminPickerRow,
+	AdminPickerStatus,
+} from "@/components/admin/admin-picker/admin-picker";
+import {
+	AdminSheet,
+	AdminSheetDivider,
+	AdminSheetSection,
+} from "@/components/admin/admin-sheet/admin-sheet";
+import { Spinner } from "@/components/ui/spinner/spinner";
 import { useScrollLock } from "@/lib/use-scroll-lock";
 import { useHomeHighlightStore } from "./home-highlight-store";
 import {
@@ -10,40 +19,6 @@ import {
 	type HomeHighlightOption,
 	setHomeHighlightList,
 } from "./home-highlight-actions";
-import styles from "./home-highlight-modal.module.sass";
-import { Spinner } from "@/components/ui/spinner/spinner";
-
-function OptionRow({
-	poster,
-	title,
-	detail,
-	isCurrent,
-	pending,
-	onUse,
-}: {
-	poster: ReactNode;
-	title: string;
-	detail?: string | undefined;
-	isCurrent: boolean;
-	pending: boolean;
-	onUse: () => void;
-}) {
-	return (
-		<li className={styles.row} data-current={isCurrent}>
-			{poster}
-			<span className={styles.row_title}>
-				{title}
-				{detail && <span className={styles.row_detail}>{detail}</span>}
-			</span>
-			<Clickable
-				className={styles.row_action}
-				disabled={isCurrent || pending}
-				onClick={onUse}>
-				{isCurrent ? "Current" : "Use"}
-			</Clickable>
-		</li>
-	);
-}
 
 // Admin tool for what fills the home page's "Start here" slot. Mounted once in layout.tsx, like FeaturedManagerModal.
 export function HomeHighlightModal() {
@@ -89,70 +64,44 @@ export function HomeHighlightModal() {
 	}
 
 	return (
-		<div className={styles.wrapper}>
-			<div className={styles.wrapper_body}>
-				<h2>Home highlight</h2>
-				<p className={styles.status}>
-					Fills the &ldquo;Let&apos;s get you started&rdquo; slot on the home
-					page.
-				</p>
+		<AdminSheet
+			title="Home highlight"
+			intro="Fills the “Let's get you started” slot on the home page."
+			onClose={close}>
+			<AdminPickerList>
+				<AdminPickerRow
+					icon={<Heart size={18} />}
+					title="Start here"
+					detail="Default"
+					actionLabel={current === null ? "Current" : "Use"}
+					disabled={current === null || pending}
+					onAction={() => use(null)}
+				/>
+			</AdminPickerList>
 
-				<ul className={styles.list}>
-					<OptionRow
-						poster={
-							<div className={styles.row_icon}>
-								<Heart size={18} />
-							</div>
-						}
-						title="Start here"
-						detail="Default"
-						isCurrent={current === null}
-						pending={pending}
-						onUse={() => use(null)}
-					/>
-				</ul>
+			<AdminSheetDivider />
 
-				<span className={styles.divider} />
-
-				<div className={styles.section}>
-					<h3 className={styles.section_title}>Highlight a list</h3>
-					{isLoading && lists.length === 0 ? (
-						<Spinner inline />
-					) : lists.length === 0 ? (
-						<div className={styles.status}>No public lists yet.</div>
-					) : (
-						<ul className={styles.list}>
-							{lists.map((list) => (
-								<OptionRow
-									key={list.id}
-									poster={
-										list.posterSrc ? (
-											<Image
-												src={list.posterSrc}
-												alt=""
-												width={40}
-												height={60}
-												className={styles.row_poster}
-											/>
-										) : (
-											<div className={styles.row_icon} />
-										)
-									}
-									title={list.title}
-									detail={`${list.itemCount} ${list.itemCount === 1 ? "title" : "titles"}`}
-									isCurrent={current === list.id}
-									pending={pending}
-									onUse={() => use(list.id)}
-								/>
-							))}
-						</ul>
-					)}
-				</div>
-
-				<Clickable className={styles.close} onClick={close}>
-					Close
-				</Clickable>
-			</div>
-		</div>
+			<AdminSheetSection title="Highlight a list">
+				{isLoading && lists.length === 0 ? (
+					<Spinner inline />
+				) : lists.length === 0 ? (
+					<AdminPickerStatus>No public lists yet.</AdminPickerStatus>
+				) : (
+					<AdminPickerList tall>
+						{lists.map((list) => (
+							<AdminPickerRow
+								key={list.id}
+								posterSrc={list.posterSrc}
+								title={list.title}
+								detail={`${list.itemCount} ${list.itemCount === 1 ? "title" : "titles"}`}
+								actionLabel={current === list.id ? "Current" : "Use"}
+								disabled={current === list.id || pending}
+								onAction={() => use(list.id)}
+							/>
+						))}
+					</AdminPickerList>
+				)}
+			</AdminSheetSection>
+		</AdminSheet>
 	);
 }

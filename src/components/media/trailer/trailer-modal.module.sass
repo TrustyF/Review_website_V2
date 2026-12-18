@@ -1,14 +1,7 @@
 @use "@/app/styles/variables" as *
 
 .backdrop
-  position: fixed
-  inset: 0
-  z-index: 200
-  display: flex
-  align-items: center
-  justify-content: center
-  padding: 3rem 2rem
-  background: var(--overlay-scrim)
+  @include media-overlay
 
   @media (max-width: $mobile-breakpoint)
     padding-inline: 0
@@ -20,30 +13,13 @@
 
 // Sits above the video's corner, clear of YouTube's own controls.
 .close_button
+  @include round-icon-button
   position: absolute
   right: 0
   bottom: calc(100% + 0.5rem)
-  display: flex
-  align-items: center
-  justify-content: center
-  width: 2rem
-  height: 2rem
-  border-radius: 50%
-  background: var(--overlay-backdrop)
-  color: var(--foreground)
-  opacity: 0.7
-  cursor: pointer
-  transition: opacity 150ms ease
-
-  &:hover,
-  &:focus-visible
-    opacity: 1
 
   @media (max-width: $mobile-breakpoint)
     right: 0.5rem
-
-  @media (prefers-reduced-motion: reduce)
-    transition: none
 
 .video
   display: block

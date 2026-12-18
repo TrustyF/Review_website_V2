@@ -1,7 +1,14 @@
 "use client";
 import { useEffect, useState } from "react";
 import Image from "next/image";
+import {
+	AdminPickerList,
+	AdminPickerRow,
+	AdminPickerSearch,
+	AdminPickerStatus,
+} from "@/components/admin/admin-picker/admin-picker";
 import { Clickable } from "@/components/ui/clickable";
+import { useDebouncedSearch } from "@/lib/use-debounced-search";
 import {
 	DigestReviewSummary,
 	getDigestReviews,
@@ -11,39 +18,6 @@ import {
 } from "./digest-reviews-actions";
 import styles from "./digest.module.sass";
 import { Spinner } from "@/components/ui/spinner/spinner";
-
-const DEBOUNCE_MS = 200;
-
-function ResultRow({
-	item,
-	actionLabel,
-	onAction,
-	pending,
-}: {
-	item: DigestReviewSummary;
-	actionLabel: string;
-	onAction: () => void;
-	pending: boolean;
-}) {
-	return (
-		<li className={styles.row}>
-			<Image
-				src={item.posterSrc}
-				alt=""
-				width={40}
-				height={50}
-				className={styles.row_poster}
-			/>
-			<span className={styles.row_title}>{item.title}</span>
-			<Clickable
-				className={styles.row_action}
-				disabled={pending}
-				onClick={onAction}>
-				{actionLabel}
-			</Clickable>
-		</li>
-	);
-}
 
 // Poster-only tile for the selected grid — title is a hover tooltip, remove is an overlay button.
 function PosterTile({
@@ -90,8 +64,10 @@ export function DigestReviewsPanel({ refreshSignal }: Props) {
 	const [isLoadingSuggested, setIsLoadingSuggested] = useState(true);
 
 	const [query, setQuery] = useState("");
-	const [results, setResults] = useState<DigestReviewSummary[]>([]);
-	const [isSearching, setIsSearching] = useState(false);
+	const { results, setResults, isSearching } = useDebouncedSearch(
+		query,
+		searchDigestCandidates,
+	);
 
 	const [pendingId, setPendingId] = useState<number | null>(null);
 	const [isSuggestedOpen, setIsSuggestedOpen] = useState(false);
@@ -119,17 +95,6 @@ export function DigestReviewsPanel({ refreshSignal }: Props) {
 		}, 0);
 		return () => clearTimeout(timeout);
 	}, [refreshSignal]);
-
-	useEffect(() => {
-		if (!query.trim()) return;
-		const timeout = setTimeout(() => {
-			setIsSearching(true);
-			searchDigestCandidates(query)
-				.then(setResults)
-				.finally(() => setIsSearching(false));
-		}, DEBOUNCE_MS);
-		return () => clearTimeout(timeout);
-	}, [query]);
 
 	// Optimistic either direction: flips lists immediately, re-syncs once the call settles.
 	function toggle(item: DigestReviewSummary, next: boolean) {
@@ -187,51 +152,46 @@ export function DigestReviewsPanel({ refreshSignal }: Props) {
 						</span>
 					</Clickable>
 					{isSuggestedOpen && (
-						<ul className={styles.list}>
+						<AdminPickerList>
 							{suggested.map((item) => (
-								<ResultRow
+								<AdminPickerRow
 									key={item.id}
-									item={item}
+									posterSrc={item.posterSrc}
+									title={item.title}
 									actionLabel="Add"
-									pending={pendingId === item.id}
+									disabled={pendingId === item.id}
 									onAction={() => toggle(item, true)}
 								/>
 							))}
-						</ul>
+						</AdminPickerList>
 					)}
 				</>
 			)}
 
-			<input
-				type="text"
-				className={styles.search_input}
-				placeholder="Search reviewed titles…"
+			<AdminPickerSearch
 				value={query}
-				onChange={(e) => {
-					const value = e.target.value;
-					setQuery(value);
-					if (!value.trim()) setResults([]);
-				}}
+				onChange={setQuery}
+				placeholder="Search reviewed titles…"
 			/>
-			{query.trim() && (
-				<ul className={styles.list}>
-					{results.length > 0 ? (
-						results.map((item) => (
-							<ResultRow
+			{query.trim() &&
+				(results.length > 0 ? (
+					<AdminPickerList>
+						{results.map((item) => (
+							<AdminPickerRow
 								key={item.id}
-								item={item}
+								posterSrc={item.posterSrc}
+								title={item.title}
 								actionLabel="Add"
-								pending={pendingId === item.id}
+								disabled={pendingId === item.id}
 								onAction={() => toggle(item, true)}
 							/>
-						))
-					) : (
-						<div className={styles.send_description}>
-							{isSearching ? "Searching…" : "No matches."}
-						</div>
-					)}
-				</ul>
-			)}
+						))}
+					</AdminPickerList>
+				) : (
+					<AdminPickerStatus>
+						{isSearching ? "Searching…" : "No matches."}
+					</AdminPickerStatus>
+				))}
 		</div>
 	);
 }

@@ -21,6 +21,8 @@ const ACCEPTED = [
 	["media-card-shell-mobile", "media-card-shell"],
 	["watched-context", "watchlist-context"],
 	["error", "global-error"],
+	// Same 4-line narrow page wrapper; too small to share.
+	["notifications", "recommendation-request"],
 ];
 const KINDS = [
 	{ ext: ".module.sass", size: 3 },

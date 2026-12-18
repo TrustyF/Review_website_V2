@@ -1,3 +1,5 @@
+@use "@/app/styles/variables" as *
+
 // In-flow — the caller groups this with MediaFilterPopover and positions that group, not this wrapper directly. position: relative only anchors .popover below.
 .wrapper
   position: relative
@@ -36,19 +38,11 @@
 
 // Same shape as nav-dropdown.module.sass's .panel_content, so both read as the same kind of menu.
 .popover
+  @include popover-panel
   position: absolute
-  z-index: 20
   margin-top: 0.4rem
   right: 0
-  padding: 0.6rem
   width: 10rem
-  display: flex
-  flex-flow: column
-  gap: 0.5rem
-  background-color: var(--surface)
-  border: 1px solid var(--surface-border)
-  border-radius: 0.5rem
-  box-shadow: 0 4px 16px var(--overlay-backdrop)
 
 // Same look as nav-dropdown.module.sass's .link — a plain span (role="button"), since a real <button>'s native chrome showed through here.
 .option

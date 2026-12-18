@@ -20,19 +20,13 @@
   color: var(--brand)
 
 .popover
+  @include popover-panel
   position: absolute
   top: calc(100% + 0.4rem)
   left: 0
-  z-index: 20
-  padding: 0.6rem
   width: 22rem
   max-height: 28rem
-  display: flex
-  flex-flow: column
   gap: 0.4rem
-  background: var(--surface)
-  border: 1px solid var(--surface-border)
-  border-radius: 0.5rem
 
 .search_input
   @include text-input

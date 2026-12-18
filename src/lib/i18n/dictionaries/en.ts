@@ -569,7 +569,7 @@ export const en = {
 	},
 	activity: {
 		empty: "No activity recorded yet.",
-		reviewed: "Reviewed",
+		reviewed: "Wrote a review",
 		watchlisted: "Watchlisted",
 		rated: "Rated",
 		createdList: "Created list",

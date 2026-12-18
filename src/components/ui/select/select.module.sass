@@ -34,22 +34,14 @@
 
 // Same panel as media-sort-popover.module.sass's .popover.
 .panel
+  @include popover-panel
   position: absolute
-  z-index: 20
   top: 100%
   left: 0
   min-width: 100%
   max-height: 16rem
   overflow-y: auto
   margin-top: 0.4rem
-  padding: 0.6rem
-  display: flex
-  flex-flow: column
-  gap: 0.5rem
-  background-color: var(--surface)
-  border: 1px solid var(--surface-border)
-  border-radius: 0.5rem
-  box-shadow: 0 4px 16px var(--overlay-backdrop)
 
 .option
   color: var(--foreground)

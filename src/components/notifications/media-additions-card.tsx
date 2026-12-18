@@ -1,10 +1,11 @@
 "use client";
-import { type CSSProperties } from "react";
-import Image from "next/image";
-import { Link } from "@/components/ui/link";
 import { useDictionary, useLocale } from "@/lib/i18n/i18n-context";
 import { listDateFormatterFor } from "@/lib/format-list-date";
-import styles from "./media-additions-card.module.sass";
+import {
+	AdditionsListThumb,
+	AdditionsPoster,
+	GroupedAdditionsCard,
+} from "./grouped-additions-card";
 
 // Shared shape between NotificationEntry and ActivityFeedEntry — readAt/onRead are
 // notification-only (activity feed has no read state, so `unread` there is always false).
@@ -12,7 +13,12 @@ type MediaGroupEntry = {
 	id: string | number;
 	createdAt: Date;
 	readAt?: Date | null;
-	media: { id: number; title: string; titleFr: string | null; posterSrc: string } | null;
+	media: {
+		id: number;
+		title: string;
+		titleFr: string | null;
+		posterSrc: string;
+	} | null;
 	groupedLists?: { id: number; title: string; thumbnail: string | null }[];
 };
 
@@ -28,76 +34,31 @@ export function MediaAdditionsCard<T extends MediaGroupEntry>({
 }) {
 	const dict = useDictionary();
 	const locale = useLocale();
-	const formatter = listDateFormatterFor(locale);
 	const media = entry.media;
-	const groupedLists = entry.groupedLists ?? [];
 	if (!media) return null;
-
-	const unread = entry.readAt === null;
+	const groupedLists = entry.groupedLists ?? [];
 	// Falls back to English when untranslated, like MediaTitle.
 	const title = locale === "fr" ? (media.titleFr ?? media.title) : media.title;
 
 	return (
-		<li
-			className={`${styles.card} ${unread ? styles.unread : ""}`}
-			style={{ "--stagger-index": index } as CSSProperties}>
-			<Link
-				href={`/media/${media.id}`}
-				className={styles.card_link}
-				{...(unread ? { onMouseEnter: () => onRead?.(entry) } : {})}>
-				<div className={styles.header}>
-					<Image
-						className={styles.poster}
-						src={media.posterSrc}
-						alt=""
-						width={93}
-						height={140}
-					/>
-					<div className={styles.content}>
-						<div className={styles.title_row}>
-							<span className={styles.title}>{title}</span>
-							<span className={styles.date}>
-								{formatter.format(entry.createdAt)}
-							</span>
-						</div>
-						<span className={styles.caption}>
-							{dict.notifications.mediaAdditionsCaption(groupedLists.length)}
-						</span>
-					</div>
-				</div>
-				<div className={styles.list_wrap}>
-					<svg
-						className={styles.connector}
-						aria-hidden="true"
-						viewBox="0 0 20 24"
-						fill="none">
-						<path
-							d="M1 0 V18 H20"
-							stroke="currentColor"
-							strokeWidth={1}
-							strokeDasharray="5 2.6"
-						/>
-					</svg>
-					<div className={styles.list_grid}>
-						{groupedLists.map((list) =>
-							list.thumbnail ? (
-								// eslint-disable-next-line @next/next/no-img-element -- arbitrary pasted URL, same as list-preview-card.tsx
-								<img
-									key={list.id}
-									src={list.thumbnail}
-									alt=""
-									className={styles.list_thumbnail}
-								/>
-							) : (
-								<div key={list.id} className={styles.list_thumbnail_placeholder}>
-									{list.title.charAt(0)}
-								</div>
-							),
-						)}
-					</div>
-				</div>
-			</Link>
-			{unread && <span className={styles.unread_dot} aria-hidden="true" />}
-		</li>
+		<GroupedAdditionsCard
+			index={index}
+			href={`/media/${media.id}`}
+			unread={entry.readAt === null}
+			onRead={() => onRead?.(entry)}
+			image={<AdditionsPoster src={media.posterSrc} />}
+			imageShape="poster"
+			title={title}
+			date={listDateFormatterFor(locale).format(entry.createdAt)}
+			caption={dict.notifications.mediaAdditionsCaption(groupedLists.length)}
+			itemMinWidth="5rem"
+			items={groupedLists.map((list) => (
+				<AdditionsListThumb
+					key={list.id}
+					src={list.thumbnail}
+					title={list.title}
+				/>
+			))}
+		/>
 	);
 }

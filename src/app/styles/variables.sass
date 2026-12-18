@@ -299,6 +299,18 @@ $navbar-real-height-mobile: 2.5rem
     cursor: default
 
 // Full-screen modal sheet (editors, admin managers); scrolls on its own
+// Floating panel look for popovers, dropdowns and menus; each use sets its own position and size.
+@mixin popover-panel
+  z-index: 20
+  display: flex
+  flex-flow: column
+  gap: 0.5rem
+  padding: 0.6rem
+  background-color: var(--surface)
+  border: 1px solid var(--surface-border)
+  border-radius: 0.5rem
+  box-shadow: 0 4px 16px var(--overlay-backdrop)
+
 @mixin modal-sheet($z: 100)
   position: fixed
   inset: 0
@@ -329,6 +341,38 @@ $navbar-real-height-mobile: 2.5rem
   border: 1px solid var(--accent1)
   border-radius: 0.5rem
   background: var(--modal-bg)
+
+// Full-screen dark scrim that centres one image or video (lightbox, trailer).
+@mixin media-overlay
+  position: fixed
+  inset: 0
+  z-index: 200
+  display: flex
+  align-items: center
+  justify-content: center
+  padding: 3rem 2rem
+  background: var(--overlay-scrim)
+
+// 2rem translucent circle for an icon over imagery (close ×, admin gear); caller positions it.
+@mixin round-icon-button
+  display: flex
+  align-items: center
+  justify-content: center
+  width: 2rem
+  height: 2rem
+  border-radius: 50%
+  background: var(--overlay-backdrop)
+  color: var(--foreground)
+  opacity: 0.7
+  cursor: pointer
+  transition: opacity 150ms ease
+
+  &:hover,
+  &:focus-visible
+    opacity: 1
+
+  @media (prefers-reduced-motion: reduce)
+    transition: none
 
 // Form text field (input or textarea)
 @mixin text-input

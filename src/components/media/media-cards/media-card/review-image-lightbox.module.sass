@@ -1,14 +1,7 @@
 @use "@/app/styles/variables" as *
 
 .backdrop
-  position: fixed
-  inset: 0
-  z-index: 200
-  display: flex
-  align-items: center
-  justify-content: center
-  padding: 3rem 2rem
-  background: var(--overlay-scrim)
+  @include media-overlay
   cursor: zoom-out
   animation: fade_in 150ms ease
 
@@ -25,29 +18,11 @@
   object-fit: contain
   border-radius: 0.25rem
 
-// Same round button as the trailer modal's close.
 .close_button
+  @include round-icon-button
   position: absolute
   top: 0.75rem
   right: 0.75rem
-  display: flex
-  align-items: center
-  justify-content: center
-  width: 2rem
-  height: 2rem
-  border-radius: 50%
-  background: var(--overlay-backdrop)
-  color: var(--foreground)
-  opacity: 0.7
-  cursor: pointer
-  transition: opacity 150ms ease
-
-  &:hover,
-  &:focus-visible
-    opacity: 1
-
-  @media (prefers-reduced-motion: reduce)
-    transition: none
 
 @keyframes fade_in
   from

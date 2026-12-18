@@ -1,3 +1,5 @@
+@use "@/app/styles/variables" as *
+
 // In-flow — the caller groups this with its sibling triggers and positions that group, not this wrapper directly. position: relative only anchors .popover below.
 .wrapper
   position: relative
@@ -39,19 +41,14 @@
   font-weight: 600
 
 .popover
+  @include popover-panel
   position: absolute
-  z-index: 20
   margin-top: 0.4rem
   right: 0
   padding: 0.7rem
   width: 15rem
   max-width: calc(100vw - 2rem)
-  display: flex
-  flex-flow: column
   gap: 0.7rem
-  background: var(--surface)
-  border: 1px solid var(--surface-border)
-  border-radius: 0.5rem
 
 .section
   display: flex

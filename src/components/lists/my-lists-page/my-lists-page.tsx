@@ -2,7 +2,7 @@ import { redirect } from "next/navigation";
 import { loginHref } from "@/lib/auth/return-to";
 import { auth } from "@/auth";
 import { db } from "@/server/db/client";
-import { ListPreviewCard } from "@/components/lists/list-preview-card/list-preview-card";
+import { ListPreviewGrid } from "@/components/lists/list-preview-grid/list-preview-grid";
 import { getDictionary } from "@/lib/i18n/get-dictionary";
 import { getLocale } from "@/lib/i18n/get-locale";
 import { PageHeader } from "@/components/ui/page-header/page-header";
@@ -25,35 +25,16 @@ export async function MyListsPage() {
 	return (
 		<div className={styles.wrapper}>
 			<PageHeader
-				className={styles.header}
 				back={{ href: "/account", label: dict.account.backToAccount }}
 				icon={LayoutGrid}
 				title={dict.account.recommendations}
 			/>
 
-			{lists.length === 0 ? (
-				<p className={styles.empty}>{dict.account.recommendationsEmpty}</p>
-			) : (
-				<div className={styles.grid}>
-					{lists.map((list) => (
-						<ListPreviewCard
-							key={list.id}
-							id={list.id}
-							// Falls back to English when untranslated, like Review.bodyFr.
-							title={
-								locale === "fr" ? (list.titleFr ?? list.title) : list.title
-							}
-							description={
-								locale === "fr"
-									? (list.descriptionFr ?? list.description)
-									: list.description
-							}
-							thumbnail={list.thumbnail}
-							itemCount={list._count.items}
-						/>
-					))}
-				</div>
-			)}
+			<ListPreviewGrid
+				lists={lists}
+				locale={locale}
+				emptyText={dict.account.recommendationsEmpty}
+			/>
 		</div>
 	);
 }

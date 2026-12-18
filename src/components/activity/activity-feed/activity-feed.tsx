@@ -36,7 +36,7 @@ const TYPE_ICON = {
 } as const;
 
 // `old` (accent + strikethrough vs. plain) is only ever passed for RATING_CHANGED's
-// oldValue side — RATED/REVIEWED's single value is always current, never struck through.
+// oldValue side — RATED's single value is always current, never struck through.
 function RatingValue({
 	value,
 	old = false,
@@ -114,7 +114,8 @@ function activityLabel(
 			return {
 				action: dict.activity.reviewed,
 				target: entry.media && <MediaLink media={entry.media} />,
-				value: <RatingValue value={entry.newValue} />,
+				// Reviews show no rating, only that a review was written.
+				value: null,
 			};
 		case "REWATCHED":
 			return {
@@ -254,7 +255,7 @@ function TypeGroupRow({
 								width={93}
 								height={140}
 							/>
-							{media.value !== null && (
+							{media.value !== null && entry.type !== "REVIEWED" && (
 								<span className={styles.group_poster_value}>
 									<RatingValue value={media.value} />
 								</span>

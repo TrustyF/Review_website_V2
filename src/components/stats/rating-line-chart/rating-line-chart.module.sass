@@ -1,36 +1,11 @@
-@use "@/app/styles/variables" as *
+@use "@/components/stats/chart-parts" as *
 
-.wrapper
-  display: flex
-  flex-flow: column
-  gap: 0.35rem
-
-.legend
-  display: flex
-  flex-flow: row wrap
-  gap: 0.25rem 0.9rem
-  margin: 0 0 0.75rem
-  padding: 0
-  list-style: none
-
-.legend_item
-  display: flex
-  align-items: center
-  gap: 0.35rem
-  font-size: 0.7rem
-  color: var(--accent2)
+@include chart-parts
 
 .legend_swatch
   width: 12px
   height: 3px
   border-radius: 2px
-
-.body
-  display: flex
-
-.main
-  flex: 1
-  min-width: 0
 
 // Same height as .plot so labels line up with the gridlines.
 .y_axis
@@ -38,18 +13,6 @@
   width: 1.25rem
   height: 160px
   flex-shrink: 0
-
-.y_tick
-  position: absolute
-  right: 0.35rem
-  transform: translateY(-50%)
-  font-size: 0.65rem
-  color: var(--accent1)
-  line-height: 1
-
-.gridline
-  stroke: var(--surface-border)
-  stroke-width: 1
 
 .plot
   position: relative
@@ -91,6 +54,3 @@
     display: flex
     justify-content: center
     overflow: visible
-
-.empty
-  @include empty-overlay

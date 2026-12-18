@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { Link } from "@/components/ui/link";
 import { Clickable } from "@/components/ui/clickable";
 import { errorMessageOr, useAsyncAction } from "@/lib/use-async-action";
+import { useDebouncedSearch } from "@/lib/use-debounced-search";
 import { collectionHref } from "@/components/collections/collection-href";
 import {
 	type CollectionOption,
@@ -16,14 +17,12 @@ import editorStyles from "../media-editor-modal.module.sass";
 import styles from "./collection-field.module.sass";
 import { Spinner } from "@/components/ui/spinner/spinner";
 
-const SEARCH_DEBOUNCE_MS = 200;
-
 // Applies immediately, like Format: picking, creating or removing pins the title's collection.
 export function CollectionField({ mediaId }: { mediaId: number }) {
 	const [current, setCurrent] = useState<CollectionOption | null>(null);
 	const [loaded, setLoaded] = useState(false);
 	const [query, setQuery] = useState("");
-	const [results, setResults] = useState<CollectionOption[]>([]);
+	const { results } = useDebouncedSearch(query, searchCollections);
 	const [renaming, setRenaming] = useState(false);
 	const [nameDraft, setNameDraft] = useState("");
 	const [nameFrDraft, setNameFrDraft] = useState("");
@@ -43,27 +42,10 @@ export function CollectionField({ mediaId }: { mediaId: number }) {
 		};
 	}, [mediaId]);
 
-	useEffect(() => {
-		if (!query.trim()) return;
-		let cancelled = false;
-		const timeout = setTimeout(() => {
-			searchCollections(query)
-				.then((rows) => {
-					if (!cancelled) setResults(rows);
-				})
-				.catch(() => {});
-		}, SEARCH_DEBOUNCE_MS);
-		return () => {
-			cancelled = true;
-			clearTimeout(timeout);
-		};
-	}, [query]);
-
 	async function apply(change: () => Promise<CollectionOption | null>) {
 		await action.run(async () => {
 			setCurrent(await change());
 			setQuery("");
-			setResults([]);
 			setRenaming(false);
 		}, errorMessageOr("Couldn't update the collection."));
 	}
