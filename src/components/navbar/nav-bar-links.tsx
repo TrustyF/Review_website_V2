@@ -78,6 +78,7 @@ export function NavBarLinks({
 							pathname={pathname}
 							// Static-ish, safe to prefetch eagerly, unlike /account below.
 							iconOnly
+							tooltip
 							iconSize={18}
 							prefetch>
 							{dict.nav.activity}
@@ -88,6 +89,7 @@ export function NavBarLinks({
 							className={barStyle.link}
 							pathname={pathname}
 							iconOnly
+							tooltip
 							iconSize={18}
 							prefetch>
 							{dict.nav.reviews}
@@ -98,6 +100,7 @@ export function NavBarLinks({
 							className={barStyle.link}
 							pathname={pathname}
 							iconOnly
+							tooltip
 							iconSize={18}
 							prefetch>
 							{dict.nav.lists}
@@ -108,6 +111,7 @@ export function NavBarLinks({
 							className={barStyle.link}
 							pathname={pathname}
 							iconOnly
+							tooltip
 							iconSize={18}
 							prefetch>
 							{dict.nav.stats}

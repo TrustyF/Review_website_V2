@@ -1,7 +1,7 @@
 "use client";
 import {
 	BookOpen,
-	ChartNoAxesCombined,
+	ChartLine,
 	CirclePlus,
 	GamepadDirectional,
 	LayoutList,
@@ -91,7 +91,7 @@ export function NavBarMobile({
 			<Clickable
 				className={style.toggle}
 				aria-label={mobileOpen ? dict.nav.closeMenu : dict.nav.openMenu}
-				aria-pressed={mobileOpen}
+				aria-expanded={mobileOpen}
 				onClick={onToggle}>
 				<span className={style.toggle_icons}>
 					<Menu
@@ -189,7 +189,7 @@ export function NavBarMobile({
 					</NavLink>
 					<NavLink
 						href="/stats"
-						icon={ChartNoAxesCombined}
+						icon={ChartLine}
 						className={barStyle.link}
 						pathname={pathname}
 						iconOnly

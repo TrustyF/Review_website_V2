@@ -30,8 +30,14 @@ type Props = {
 
 // Poster + title + rating only, for dense grid listings where full MediaCardShell is too much; per-type cards supply only the differing secondary info.
 export function MediaMiniCardShell({ media, children }: Props) {
-	const { showRating, showTitle, showReviewIcon, showWatchlistPill, fade } =
-		useMediaCardDisplay();
+	const {
+		showRating,
+		showTitle,
+		showReviewIcon,
+		showWatchlistPill,
+		fade,
+		dimWatched,
+	} = useMediaCardDisplay();
 	const dict = useDictionary();
 	const { isWatched } = useWatched();
 	const { isInWatchlist } = useWatchlist();
@@ -49,7 +55,7 @@ export function MediaMiniCardShell({ media, children }: Props) {
 		<div
 			className={
 				// Selected cards drop the watched dimming so the selection reads clearly.
-				isWatched(media.id) && !isSelected
+				dimWatched && isWatched(media.id) && !isSelected
 					? `${styles.wrapper} ${styles.watched}`
 					: styles.wrapper
 			}>
@@ -102,10 +108,10 @@ export function MediaMiniCardShell({ media, children }: Props) {
 						</div>
 					)}
 					{showReviewIcon && media.review && media.review.body && (
-						<ReviewIcon size={9} title="Has review" />
+						<ReviewIcon size={9} title={dict.media.hasReview} />
 					)}
 					{showReviewIcon && media.review?.liked && (
-						<HeartIcon size={11} title="Liked" />
+						<HeartIcon size={11} title={dict.mediaDetail.facts.liked} />
 					)}
 					{children}
 				</div>

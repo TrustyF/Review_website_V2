@@ -15,6 +15,22 @@
 		"en": "03c750790b255f52",
 		"fr": "aa51ad901a2c6c0f"
 	},
+	"account.changePassword": {
+		"en": "22d7685ba44f1925",
+		"fr": "71a907c82feb3e67"
+	},
+	"account.changePasswordErrors.currentPasswordWrong": {
+		"en": "38f42aaaf141c888",
+		"fr": "2063106043398d70"
+	},
+	"account.changePasswordErrors.passwordTooLong": {
+		"en": "447b9e08def9826a",
+		"fr": "6fc96f8e636d9d0e"
+	},
+	"account.changePasswordErrors.passwordTooShort": {
+		"en": "7f1d9f3e5d0eff8d",
+		"fr": "96b5c2c96092b5a0"
+	},
 	"account.changeProfilePicture": {
 		"en": "40cfcace937f87cc",
 		"fr": "d2684ff3b86cbba2"
@@ -22,6 +38,10 @@
 	"account.chooseProfilePicture": {
 		"en": "da311a7c057ca36b",
 		"fr": "53b8b0c35dfb04a4"
+	},
+	"account.currentPassword": {
+		"en": "247ff2d39a48c0ab",
+		"fr": "b0f460dacab4222f"
 	},
 	"account.dangerZoneSubtitle": {
 		"en": "a7db02e0b4652d70",
@@ -51,6 +71,14 @@
 		"en": "27be36dd05bcb093",
 		"fr": "b4d04e73020742e4"
 	},
+	"account.hideSpoilers": {
+		"en": "0352bb0b900c39d4",
+		"fr": "d25639140e93efb9"
+	},
+	"account.hideSpoilersDescription": {
+		"en": "894d5b1fd0326c6b",
+		"fr": "d6c65cc11438b497"
+	},
 	"account.languageSection": {
 		"en": "1fa24b4905737a8d",
 		"fr": "7a4d0b1d7232dad0"
@@ -63,6 +91,10 @@
 		"en": "39f47528b5345f62",
 		"fr": "b94dff403b90ca81"
 	},
+	"account.memberSince": {
+		"en": "712009a5bae87b95",
+		"fr": "9d9eb081ed4db6f2"
+	},
 	"account.newsletterOptIn": {
 		"en": "aae811a41ac30d1c",
 		"fr": "327247130822f2de"
@@ -70,6 +102,14 @@
 	"account.newsletterOptInDescription": {
 		"en": "4185e8bf447bd4d2",
 		"fr": "9f970e8dfa521c6e"
+	},
+	"account.passwordChanged": {
+		"en": "d3be237c25bdf0c0",
+		"fr": "85c77e65d6cf4ca9"
+	},
+	"account.passwordSection": {
+		"en": "9e10723b04013059",
+		"fr": "87f992617eaeee02"
 	},
 	"account.permanentlyDeleteAccount": {
 		"en": "7dca4073f4dc26bf",
@@ -103,17 +143,13 @@
 		"en": "83909f82446ee9c3",
 		"fr": "b8af7531fed1b7b7"
 	},
-	"account.showSpoilers": {
-		"en": "3b4024bbc8a5e497",
-		"fr": "d8f3885d80c187de"
-	},
-	"account.showSpoilersDescription": {
-		"en": "b446d6b78d51c944",
-		"fr": "16133390186f0eb2"
-	},
 	"account.signOut": {
 		"en": "d46969bdd3258d1d",
 		"fr": "232a448dfaae4a47"
+	},
+	"account.topGenres": {
+		"en": "909cd2e0195a5568",
+		"fr": "061d49b744df45c5"
 	},
 	"account.typeToConfirm": {
 		"en": "873a94ae164ef453",
@@ -134,6 +170,10 @@
 	"account.watchlistCard": {
 		"en": "d8a02d0c584aec5d",
 		"fr": "aa3f007ba707a87f"
+	},
+	"account.yourMix": {
+		"en": "d837901f5ee5ec8c",
+		"fr": "f1fb7fc5ffe7d23e"
 	},
 	"activity.addedTo": {
 		"en": "c9425b4cdd3eced8",
@@ -159,9 +199,17 @@
 		"en": "fb6f64d6d7afa2e8",
 		"fr": "f29721aafdc10908"
 	},
+	"auth.backToSignIn": {
+		"en": "7c16e1d994ffad9a",
+		"fr": "9e757a48a424bb2c"
+	},
 	"auth.createAccountButton": {
 		"en": "e63588a861737d67",
 		"fr": "9ff60aa2ff1a1fd9"
+	},
+	"auth.createAccountLink": {
+		"en": "37b37da08ca830f6",
+		"fr": "8f9ece5c1736f0a7"
 	},
 	"auth.createAccountTitle": {
 		"en": "37b37da08ca830f6",
@@ -175,9 +223,21 @@
 		"en": "0b57e967ff55ce5d",
 		"fr": "ed82190d43a2bd83"
 	},
-	"auth.haveAccount": {
-		"en": "c82ba74fa39e650c",
-		"fr": "16595eb8146832c0"
+	"auth.forgotPassword": {
+		"en": "b267e8ca80ae1005",
+		"fr": "4d2df4051cfc0bc0"
+	},
+	"auth.forgotPasswordBody": {
+		"en": "5092e354a9648c6c",
+		"fr": "13541519be0a4674"
+	},
+	"auth.forgotPasswordTitle": {
+		"en": "2957c5c9a35bc3d4",
+		"fr": "0a41600d1dd82dab"
+	},
+	"auth.haveAccountPrompt": {
+		"en": "2e827449eef84e67",
+		"fr": "0bc7e7afac2c5e39"
 	},
 	"auth.invalidCredentials": {
 		"en": "904a7c0e8ed86d8e",
@@ -187,9 +247,13 @@
 		"en": "6cc5df35f0338e23",
 		"fr": "9eb49b48b308a76e"
 	},
-	"auth.needAccount": {
-		"en": "787c084b81aa9fc5",
-		"fr": "e9db5801a75d741a"
+	"auth.newPassword": {
+		"en": "a3c121a43865fe63",
+		"fr": "b69138494758e3a5"
+	},
+	"auth.noAccountPrompt": {
+		"en": "dd8661f194c2fdd6",
+		"fr": "b67029f49df16439"
 	},
 	"auth.orDivider": {
 		"en": "6f21340b75e3d46c",
@@ -199,9 +263,61 @@
 		"en": "9e10723b04013059",
 		"fr": "87f992617eaeee02"
 	},
+	"auth.passwordHint": {
+		"en": "55a63df4465296ba",
+		"fr": "0d903f1d4db89efa"
+	},
+	"auth.resetDone": {
+		"en": "ffbde0cd9eae65d0",
+		"fr": "edfe8847cc649c46"
+	},
+	"auth.resetEmailSent": {
+		"en": "94d31ef3d1c8dc4b",
+		"fr": "93befc46b88e959b"
+	},
+	"auth.resetErrors.invalidLink": {
+		"en": "90e5ea16e4295a58",
+		"fr": "e9ffb31f20af2460"
+	},
+	"auth.resetErrors.passwordTooLong": {
+		"en": "447b9e08def9826a",
+		"fr": "6fc96f8e636d9d0e"
+	},
+	"auth.resetErrors.passwordTooShort": {
+		"en": "7f1d9f3e5d0eff8d",
+		"fr": "96b5c2c96092b5a0"
+	},
+	"auth.resetFailed": {
+		"en": "6a10c87f9939674c",
+		"fr": "dbe87a157a4a411c"
+	},
+	"auth.resetPasswordTitle": {
+		"en": "b44b068c3566dcec",
+		"fr": "905f2d01ca160f46"
+	},
+	"auth.resetRequestFailed": {
+		"en": "b675274f8d1cb2d7",
+		"fr": "557046f00cd01d17"
+	},
+	"auth.sendingResetLink": {
+		"en": "bb2e3496f3e0d7e0",
+		"fr": "11209389cf8df3d0"
+	},
+	"auth.sendResetLink": {
+		"en": "c40d15b52067f4ca",
+		"fr": "2134c45c4e3e2361"
+	},
+	"auth.setNewPassword": {
+		"en": "544c7c14d8409b95",
+		"fr": "8c969b235ecf7f36"
+	},
 	"auth.signIn": {
 		"en": "5a365517fae8bf07",
 		"fr": "e00da1a2ef4dcd15"
+	},
+	"auth.signInFailed": {
+		"en": "6229307b01278990",
+		"fr": "39eca79f7e5c0b4f"
 	},
 	"auth.signingIn": {
 		"en": "8f8f7a7d741ceb59",
@@ -230,6 +346,10 @@
 	"auth.signupFailed": {
 		"en": "4f3f0cca7fbbf12b",
 		"fr": "da478ae972bcd537"
+	},
+	"auth.signUpWithGoogle": {
+		"en": "d4dcb54e41318879",
+		"fr": "e50dc99cb038e4d2"
 	},
 	"auth.useGoogleInstead": {
 		"en": "1f488152196cf080",
@@ -315,6 +435,10 @@
 		"en": "b26de372b4b0eaac",
 		"fr": "d918a08819d45d32"
 	},
+	"common.goBack": {
+		"en": "d79e191e66550ff4",
+		"fr": "e2afb8f904881876"
+	},
 	"common.save": {
 		"en": "c1db83d165ed908a",
 		"fr": "1f399a378a3ff3dc"
@@ -326,6 +450,10 @@
 	"common.saving": {
 		"en": "4e65400e023b52a3",
 		"fr": "2593f8e3e6148cce"
+	},
+	"common.undo": {
+		"en": "675036bd3758c1f7",
+		"fr": "af12de10a27c7e5c"
 	},
 	"common.use": {
 		"en": "91436d6b374e8263",
@@ -827,6 +955,10 @@
 		"en": "663175a9c461a96d",
 		"fr": "9879f5c3c7405d9b"
 	},
+	"media.filter.ariaLabel": {
+		"en": "806fd7d0fadddfcd",
+		"fr": "78e6e16b8cb5d1b1"
+	},
 	"media.filter.clearFilters": {
 		"en": "cac110655a27b59a",
 		"fr": "8eeb3e5f1cb983bd"
@@ -866,6 +998,10 @@
 	"media.filter.runtime": {
 		"en": "f512d12b575136c4",
 		"fr": "15b3ea3c1ebca625"
+	},
+	"media.hasReview": {
+		"en": "5b6f8dc51fe18f1a",
+		"fr": "e4f0d36e27dcaba6"
 	},
 	"media.newBadge": {
 		"en": "e9f7cceb39860c56",
@@ -954,6 +1090,10 @@
 	"media.selection.unmarkedResult": {
 		"en": "02bd34029ba020ff",
 		"fr": "52810c6f70b7cbe8"
+	},
+	"media.sort.ariaLabel": {
+		"en": "98a7d21447bd267b",
+		"fr": "ecfa870eae68e072"
 	},
 	"media.sort.dateAdded": {
 		"en": "de5e56e86db05740",
@@ -1111,6 +1251,10 @@
 		"en": "7a51b2eca03d471a",
 		"fr": "fe073921c7d08f6e"
 	},
+	"mediaDetail.notYetReleased": {
+		"en": "6689fd47c92869e5",
+		"fr": "052f58529d3638bf"
+	},
 	"mediaDetail.openOriginalSource": {
 		"en": "42a90fbc498cd2eb",
 		"fr": "a250de721698959a"
@@ -1118,6 +1262,10 @@
 	"mediaDetail.overviewLabel": {
 		"en": "f82745f8413486e5",
 		"fr": "b55d68e60332e87b"
+	},
+	"mediaDetail.releasing": {
+		"en": "2f66fbbd4dd4ac2d",
+		"fr": "7052990aae2e3643"
 	},
 	"mediaDetail.returnOnInvestment": {
 		"en": "729267731bf6e990",
@@ -1443,6 +1591,10 @@
 		"en": "a3402b129735ae18",
 		"fr": "341c360b53525a43"
 	},
+	"nav.search.seeAllResults": {
+		"en": "fb218d079c011ae7",
+		"fr": "31dc9461bc680a1a"
+	},
 	"nav.search.typeLabels.book": {
 		"en": "f7cd391f94e4ce90",
 		"fr": "a9e902c56cefea08"
@@ -1555,6 +1707,14 @@
 		"en": "d8ca385b17620b57",
 		"fr": "399ebfcc82635156"
 	},
+	"onboarding.skip": {
+		"en": "44e4a4a791fd7438",
+		"fr": "04587c581fff4113"
+	},
+	"onboarding.stepOf": {
+		"en": "ca0a7af760552b89",
+		"fr": "b080f7644e68ef58"
+	},
 	"onboarding.steps.avatar": {
 		"en": "6a576b5e871b9f18",
 		"fr": "6a576b5e871b9f18"
@@ -1642,6 +1802,22 @@
 	"pageTitles.searchResults": {
 		"en": "9f28d83f0a5a7ab8",
 		"fr": "617682f8169abb3a"
+	},
+	"passwordResetEmail.button": {
+		"en": "b44b068c3566dcec",
+		"fr": "42fd0f1f3898a159"
+	},
+	"passwordResetEmail.ignore": {
+		"en": "7701327d4ec28a42",
+		"fr": "d19129d7b737e647"
+	},
+	"passwordResetEmail.intro": {
+		"en": "d6a1e230f2aab03c",
+		"fr": "fe84c80e7db31f5b"
+	},
+	"passwordResetEmail.subject": {
+		"en": "2957c5c9a35bc3d4",
+		"fr": "2efd7bf6fada4600"
 	},
 	"recommendationRequest.alreadyPendingFailed": {
 		"en": "beb43e911c994fc9",
@@ -1786,6 +1962,10 @@
 	"seen.unmark": {
 		"en": "c517ff316093dd90",
 		"fr": "7bca45549b388c90"
+	},
+	"seen.unmarked": {
+		"en": "54e81d5adf53e86e",
+		"fr": "9fa9e9d24a76c7bb"
 	},
 	"stats.mediaByDecade.tick": {
 		"en": "e2672c2f154efdd1",
@@ -2291,9 +2471,21 @@
 		"en": "20b2bcad06b5221c",
 		"fr": "8efa877c24a3c4f4"
 	},
+	"watchlist.removed": {
+		"en": "9357b60fa93fd73c",
+		"fr": "a752c8e86f798a61"
+	},
 	"watchlist.removeFromWatchlist": {
 		"en": "cf3a3aaba6f94bd2",
 		"fr": "7f205f9f62161b96"
+	},
+	"watchlist.signInToMarkSeen": {
+		"en": "9d7f40e6441318f7",
+		"fr": "46c887604c4b633d"
+	},
+	"watchlist.signInToSave": {
+		"en": "f01bec9049ecfdf9",
+		"fr": "4e5add2fca2ec325"
 	},
 	"watchlist.title": {
 		"en": "fb6f64d6d7afa2e8",

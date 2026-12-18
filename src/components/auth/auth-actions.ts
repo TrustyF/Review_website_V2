@@ -1,6 +1,6 @@
 "use server";
 import { db } from "@/server/db/client";
-import { hashPassword } from "@/lib/password";
+import { hashPassword, passwordProblem } from "@/lib/password";
 import { sendNewAccountAlert } from "@/server/email/send-new-account-alert";
 
 export type SignUpInput = {
@@ -17,8 +17,6 @@ export type SignUpError =
 	| "emailTaken";
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-// bcrypt ignores everything past 72 bytes.
-const MAX_PASSWORD_BYTES = 72;
 
 // Creates row only; caller must call next-auth/react's signIn() to update session
 export async function signUp(
@@ -31,10 +29,8 @@ export async function signUp(
 	if (email.length > 254 || !EMAIL_PATTERN.test(email)) {
 		return { error: "emailInvalid" };
 	}
-	if (password.length < 8) return { error: "passwordTooShort" };
-	if (new TextEncoder().encode(password).length > MAX_PASSWORD_BYTES) {
-		return { error: "passwordTooLong" };
-	}
+	const problem = passwordProblem(password);
+	if (problem) return { error: problem };
 
 	const existing = await db.user.findUnique({ where: { email } });
 	if (existing) return { error: "emailTaken" };

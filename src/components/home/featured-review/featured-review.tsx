@@ -278,7 +278,9 @@ function FeaturedReviewCard({
 							<div className={styles.rating}>
 								{review.rating}
 								<StarIcon size={14} />
-								{review.liked && <HeartIcon size={15} title="Liked" />}
+								{review.liked && (
+									<HeartIcon size={15} title={dict.mediaDetail.facts.liked} />
+								)}
 							</div>
 						)}
 					</div>

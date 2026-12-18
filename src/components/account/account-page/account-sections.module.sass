@@ -1,0 +1,71 @@
+@use "@/app/styles/variables" as *
+
+.main
+  display: flex
+  flex-flow: column
+  gap: 1.25rem
+  min-width: 0
+
+// Each section on its own raised panel so the rows read as separate areas.
+.area
+  padding: 1.25rem 1.4rem 1.4rem
+  border-radius: 0.75rem
+  background: var(--surface)
+
+  // Below the page's h1 in size, not the home page's 1.65rem.
+  h2
+    font-size: 1.3rem
+
+  @media (max-width: $mobile-breakpoint)
+    padding: 1rem
+
+// The poster grid already pads its own bottom; keeps panels even with the lists one.
+.area_grid
+  padding-bottom: 0.15rem
+
+  @media (max-width: $mobile-breakpoint)
+    padding-bottom: 0
+
+.lists_head
+  display: flex
+  flex-flow: row wrap
+  align-items: center
+  gap: 0.5rem 1.5rem
+
+  > :first-child
+    flex: 1 1 18rem
+    min-width: 0
+
+// Solid brand pill, the page's one CTA (same look as the home page's).
+.request
+  display: inline-flex
+  align-items: center
+  gap: 0.45rem
+  margin-bottom: 0.5rem
+  padding: 0.6rem 1.2rem
+  border-radius: 2rem
+  background: var(--brand)
+  color: var(--background)
+  font-family: $font-body
+  font-size: 0.95rem
+  font-weight: 600
+  white-space: nowrap
+  transition: background 150ms ease
+
+  &:hover
+    background: var(--brand-hover)
+    color: var(--background)
+
+  @media (prefers-reduced-motion: reduce)
+    transition: none
+
+.lists
+  display: grid
+  grid-template-columns: repeat(3, 1fr)
+  gap: 1rem
+
+  @media (max-width: $mobile-breakpoint)
+    grid-template-columns: repeat(2, 1fr)
+
+.empty
+  @include empty-text

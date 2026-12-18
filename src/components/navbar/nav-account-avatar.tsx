@@ -1,6 +1,7 @@
 import { Link } from "@/components/ui/link";
 import { AccountIcon } from "@/components/icons/account-icon";
 import { isNavActive } from "@/lib/nav-active";
+import { useDictionary } from "@/lib/i18n/i18n-context";
 import style from "./nav-bar.module.sass";
 
 type Props = {
@@ -23,13 +24,14 @@ export function NavAccountAvatar({
 	className,
 	iconSize = 14,
 }: Props) {
+	const dict = useDictionary();
 	return (
 		<Link
 			href="/account"
 			className={className}
 			aria-current={isNavActive(pathname, "/account") ? "page" : undefined}
-			aria-label="Account"
-			title="Account">
+			aria-label={dict.pageTitles.account}
+			title={dict.pageTitles.account}>
 			{showAvatar && avatarSrc ? (
 				// eslint-disable-next-line @next/next/no-img-element
 				<img

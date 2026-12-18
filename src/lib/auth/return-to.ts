@@ -11,7 +11,13 @@ export function safeReturnPath(raw: string | null | undefined): string | null {
 }
 
 // Pages that make no sense to come back to after signing in.
-const NO_RETURN = ["/login", "/signup", "/onboarding"];
+const NO_RETURN = [
+	"/login",
+	"/signup",
+	"/onboarding",
+	"/forgot-password",
+	"/reset-password",
+];
 
 // Sign-in link that brings the visitor back to `returnTo` afterwards.
 export function loginHref(returnTo?: string | null): string {

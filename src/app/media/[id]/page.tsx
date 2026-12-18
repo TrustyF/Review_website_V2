@@ -22,6 +22,7 @@ import { ReviewBodyEditTrigger } from "@/components/media/media-management/media
 import { AddToListButtonSection } from "@/components/lists/add-to-list-button/add-to-list-button-section";
 import { AddToWatchlistButtonSection } from "@/components/watchlist/add-to-watchlist-button/add-to-watchlist-button-section";
 import { WatchedButtonSection } from "@/components/watched/watched-button/watched-button-section";
+import { SignedOutMediaActions } from "@/components/watchlist/add-to-watchlist-button/signed-out-media-actions";
 import { auth } from "@/auth";
 import { BANNER_GRAIN_OPACITY } from "@/server/resolvers/poster-resolver";
 import { MediaDirectorCredit, MediaCreditsDetails } from "./credits-section";
@@ -45,12 +46,14 @@ import { SITE_URL } from "@/lib/site-url";
 // about rendering the page, not also building link-preview tags.
 export const generateMetadata = generateMediaMetadata;
 
-const CurrencyFormatter = new Intl.NumberFormat("en-US", {
-	style: "currency",
-	currency: "USD",
-	notation: "compact",
-	maximumFractionDigits: 1,
-});
+function currencyFormatter(locale: string) {
+	return new Intl.NumberFormat(locale === "fr" ? "fr-FR" : "en-US", {
+		style: "currency",
+		currency: "USD",
+		notation: "compact",
+		maximumFractionDigits: 1,
+	});
+}
 
 // Covers a confirmed future date and a title merely announced/in-production
 // with no date yet (e.g. TMDB "In Production" — see tv-show.ts's TV_STATUS_MAP).
@@ -216,6 +219,7 @@ export default async function MediaDetailPage({
 	// Computed here (not inside ReviewBodyEditTrigger) since comparing against
 	// Date.now() during a client component's render trips react-hooks/purity.
 	const isUpcoming = isUpcomingRelease(media.releaseDate, raw.status);
+	const currency = currencyFormatter(locale);
 
 	const reviewJsonLd = buildMediaReviewJsonLd(
 		media,
@@ -272,17 +276,15 @@ export default async function MediaDetailPage({
 									/>
 								</Suspense>
 							</div>
-							{(session?.user || media.sourceUrl) && (
-								<div className={styles.controls_bar}>
-									{session?.user && (
+							<div className={styles.controls_bar}>
+								{session?.user ? (
+									<>
 										<Suspense fallback={null}>
 											<AddToWatchlistButtonSection
 												mediaId={media.id}
 												userId={session.user.id}
 											/>
 										</Suspense>
-									)}
-									{session?.user && (
 										<Suspense fallback={null}>
 											<WatchedButtonSection
 												mediaId={media.id}
@@ -290,20 +292,22 @@ export default async function MediaDetailPage({
 												userId={session.user.id}
 											/>
 										</Suspense>
-									)}
-									{media.sourceUrl && (
-										<a
-											href={media.sourceUrl}
-											target="_blank"
-											rel="noopener noreferrer"
-											className={styles.source_link_button}
-											title={dict.mediaDetail.openOriginalSource}
-											aria-label={dict.mediaDetail.openOriginalSource}>
-											<ExternalLink size={16} />
-										</a>
-									)}
-								</div>
-							)}
+									</>
+								) : (
+									<SignedOutMediaActions mediaId={media.id} dict={dict} />
+								)}
+								{media.sourceUrl && (
+									<a
+										href={media.sourceUrl}
+										target="_blank"
+										rel="noopener noreferrer"
+										className={styles.source_link_button}
+										title={dict.mediaDetail.openOriginalSource}
+										aria-label={dict.mediaDetail.openOriginalSource}>
+										<ExternalLink size={16} />
+									</a>
+								)}
+							</div>
 						</div>
 						<div className={styles.header_info}>
 							<div className={styles.title_row}>
@@ -429,13 +433,13 @@ export default async function MediaDetailPage({
 											{budget != null && (
 												<Fact
 													label={dict.mediaDetail.facts.budget}
-													value={CurrencyFormatter.format(budget)}
+													value={currency.format(budget)}
 												/>
 											)}
 											{revenue != null && (
 												<Fact
 													label={dict.mediaDetail.facts.revenue}
-													value={CurrencyFormatter.format(revenue)}
+													value={currency.format(revenue)}
 												/>
 											)}
 										</dl>

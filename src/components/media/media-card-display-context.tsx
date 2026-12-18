@@ -13,6 +13,8 @@ type MediaCardDisplayOptions = {
 	// Off by default for small, fixed-count rows (home page sections) — the pop-in-avoidance
 	// fade only earns its keep on the large catalog grids where many posters batch-mount at once.
 	fade: boolean;
+	// Off for rows made only of seen titles, where every card would be dimmed.
+	dimWatched: boolean;
 };
 
 const defaultOptions: MediaCardDisplayOptions = {
@@ -22,6 +24,7 @@ const defaultOptions: MediaCardDisplayOptions = {
 	showReleaseDate: false,
 	showWatchlistPill: true,
 	fade: true,
+	dimWatched: true,
 };
 
 const MediaCardDisplayContext =
@@ -34,6 +37,7 @@ type ProviderProps = {
 	showReleaseDate?: boolean | undefined;
 	showWatchlistPill?: boolean | undefined;
 	fade?: boolean | undefined;
+	dimWatched?: boolean | undefined;
 	children: ReactNode;
 };
 
@@ -45,6 +49,7 @@ export function MediaCardDisplayProvider({
 	showReleaseDate = defaultOptions.showReleaseDate,
 	showWatchlistPill = defaultOptions.showWatchlistPill,
 	fade = defaultOptions.fade,
+	dimWatched = defaultOptions.dimWatched,
 	children,
 }: ProviderProps) {
 	return (
@@ -56,6 +61,7 @@ export function MediaCardDisplayProvider({
 				showReleaseDate,
 				showWatchlistPill,
 				fade,
+				dimWatched,
 			}}>
 			{children}
 		</MediaCardDisplayContext.Provider>

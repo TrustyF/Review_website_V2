@@ -91,8 +91,8 @@ export function PosterQuickEditButton({
 
 	return (
 		<div className={className} ref={containerRef}>
-			<Hitbox onClick={open} padding={hitboxPadding}>
-				<ImageIcon size={16} aria-label="Edit poster" />
+			<Hitbox onClick={open} padding={hitboxPadding} aria-label="Edit poster">
+				<ImageIcon size={16} aria-hidden />
 			</Hitbox>
 
 			{isOpen &&

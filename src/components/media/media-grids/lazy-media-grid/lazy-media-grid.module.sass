@@ -25,9 +25,16 @@
     content-visibility: visible
 
   // Data attribute, not a shared class, since module class names are hashed and can't cross files with :global().
-  &:hover [data-reveal-on-hover]
+  &:hover [data-reveal-on-hover],
+  &:focus-within [data-reveal-on-hover]
     opacity: 1
     visibility: visible
+
+  // Touch screens can't hover, so these stay visible there.
+  @media (hover: none)
+    [data-reveal-on-hover]
+      opacity: 1
+      visibility: visible
 
 // Invisible marker the IntersectionObserver watches, sits below the grid to reveal the next batch early.
 .sentinel

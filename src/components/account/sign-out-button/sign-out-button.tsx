@@ -7,11 +7,16 @@ import styles from "./sign-out-button.module.sass";
 
 // Moved off the navbar's account row — not reached often enough to earn
 // permanent space on every page — to sit beside this account's own controls.
-export function SignOutButton() {
+export function SignOutButton({
+	bare = false,
+}: {
+	// Drops the tinted box, where it sits among plain links.
+	bare?: boolean;
+}) {
 	const dict = useDictionary();
 	return (
 		<Clickable
-			className={styles.sign_out}
+			className={bare ? `${styles.sign_out} ${styles.bare}` : styles.sign_out}
 			onClick={() => signOut({ callbackUrl: "/" })}>
 			<LogOut size={18} />
 			{dict.account.signOut}

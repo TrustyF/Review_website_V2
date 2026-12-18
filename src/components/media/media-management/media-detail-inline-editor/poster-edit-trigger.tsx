@@ -58,7 +58,10 @@ export function PosterEditTrigger({ media, ratio }: Props) {
 
 	return (
 		<div className={styles.wrapper} ref={containerRef}>
-			<Hitbox onClick={() => setIsOpen((v) => !v)}>
+			<Hitbox
+				onClick={() => setIsOpen((v) => !v)}
+				aria-label="Change poster"
+				aria-expanded={isOpen}>
 				<MediaPoster src={src} title={media.title} ratio={ratio} fade={false} />
 			</Hitbox>
 

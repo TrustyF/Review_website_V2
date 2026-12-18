@@ -1,6 +1,6 @@
 "use client";
 import type { MediaKind } from "@/lib/media-kind";
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
 import { Link } from "@/components/ui/link";
@@ -25,6 +25,16 @@ const VIEWPORT_MARGIN = 8;
 
 // Right-anchored so dropdown grows to fit content, stays aligned.
 type DropdownPosition = { top: number; right: number };
+
+function resultHref(result: GlobalSearchResult): string {
+	if (result.kind === "media") return `/media/${result.id}`;
+	if (result.kind === "person") return `/credits/person/${result.id}`;
+	return `/credits/company/${result.id}`;
+}
+
+function searchPageHref(query: string): string {
+	return `/search?q=${encodeURIComponent(query.trim())}`;
+}
 
 // Media-agnostic navbar search: trigger expands inline with animated width.
 // iconSize: the mobile bar bumps it to match its hamburger.
@@ -52,6 +62,9 @@ export function NavSearch({ iconSize = 18 }: { iconSize?: number }) {
 	const overlayRef = useRef<HTMLDivElement>(null);
 	const dropdownRef = useRef<HTMLDivElement>(null);
 	const [dropdownPos, setDropdownPos] = useState<DropdownPosition | null>(null);
+	// Keyboard highlight within results; -1 means none (Enter opens the full search page).
+	const [activeIndex, setActiveIndex] = useState(-1);
+	const listboxId = useId();
 
 	// Dropdown is portaled apart from the wrapper (see below), so a click
 	// inside it must count as "inside" too, same as PosterQuickEditButton.
@@ -100,6 +113,7 @@ export function NavSearch({ iconSize = 18 }: { iconSize?: number }) {
 				})
 				.then((results) => {
 					setResults(results);
+					setActiveIndex(-1);
 					setIsSearching(false);
 				})
 				.catch(() => {
@@ -130,8 +144,36 @@ export function NavSearch({ iconSize = 18 }: { iconSize?: number }) {
 	function collapseSearch() {
 		setInput("");
 		setResults([]);
+		setActiveIndex(-1);
 		setIsOpen(false);
 		setIsExpanded(false);
+	}
+
+	function handleKeyDown(e: React.KeyboardEvent<HTMLInputElement>) {
+		if (e.key === "Escape") {
+			e.preventDefault();
+			collapseSearch();
+			return;
+		}
+		if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+			if (!results.length) return;
+			e.preventDefault();
+			setIsOpen(true);
+			const step = e.key === "ArrowDown" ? 1 : -1;
+			setActiveIndex((i) => {
+				const next = i + step;
+				if (next < -1) return results.length - 1;
+				if (next >= results.length) return -1;
+				return next;
+			});
+			return;
+		}
+		if (e.key === "Enter" && input.trim()) {
+			e.preventDefault();
+			const active = results[activeIndex];
+			router.push(active ? resultHref(active) : searchPageHref(input));
+			collapseSearch();
+		}
 	}
 
 	// Portaled to document.body (not inside .overlay) so can render wider than search bar and isn't clipped by navbar's overflow/stacking context.
@@ -140,6 +182,9 @@ export function NavSearch({ iconSize = 18 }: { iconSize?: number }) {
 			? createPortal(
 					<div
 						ref={dropdownRef}
+						id={listboxId}
+						role="listbox"
+						aria-label={dict.nav.search.ariaLabel}
 						className={styles.dropdown}
 						style={{
 							top: dropdownPos.top,
@@ -148,17 +193,15 @@ export function NavSearch({ iconSize = 18 }: { iconSize?: number }) {
 						{error ? (
 							<div className={styles.status}>{error}</div>
 						) : results.length > 0 ? (
-							results.map((result) => (
+							results.map((result, index) => (
 								<Link
-									href={
-										result.kind === "media"
-											? `/media/${result.id}`
-											: result.kind === "person"
-												? `/credits/person/${result.id}`
-												: `/credits/company/${result.id}`
-									}
+									href={resultHref(result)}
 									key={`${result.kind}-${result.id}`}
+									id={`${listboxId}-${index}`}
+									role="option"
+									aria-selected={index === activeIndex}
 									className={styles.result}
+									data-active={index === activeIndex}
 									onClick={collapseSearch}>
 									{result.kind === "media" ? (
 										<Image
@@ -216,6 +259,14 @@ export function NavSearch({ iconSize = 18 }: { iconSize?: number }) {
 									: dict.nav.search.noMatches}
 							</div>
 						)}
+						{!error && input.trim() && (
+							<Link
+								href={searchPageHref(input)}
+								className={styles.see_all}
+								onClick={collapseSearch}>
+								{dict.nav.search.seeAllResults}
+							</Link>
+						)}
 					</div>,
 					document.body,
 				)
@@ -233,6 +284,15 @@ export function NavSearch({ iconSize = 18 }: { iconSize?: number }) {
 					type="text"
 					className={styles.input}
 					placeholder={dict.nav.search.placeholder}
+					aria-label={dict.nav.search.ariaLabel}
+					role="combobox"
+					aria-expanded={isExpanded && isOpen}
+					aria-controls={listboxId}
+					aria-autocomplete="list"
+					aria-activedescendant={
+						activeIndex >= 0 ? `${listboxId}-${activeIndex}` : undefined
+					}
+					onKeyDown={handleKeyDown}
 					value={input}
 					tabIndex={isExpanded ? 0 : -1}
 					aria-hidden={!isExpanded}

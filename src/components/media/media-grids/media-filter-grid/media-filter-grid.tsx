@@ -14,6 +14,7 @@ import {
 import { MediaCardDisplayProvider } from "@/components/media/media-card-display-context";
 import {
 	applyMediaFilterToSearchParams,
+	EMPTY_MEDIA_FILTER,
 	FILTER_DEBOUNCE_MS,
 	mediaFilterFromSearchParams,
 	MediaFilterState,
@@ -21,6 +22,8 @@ import {
 import { MediaSelectionProvider } from "@/components/media/media-grids/media-selection/media-selection-context";
 import { MediaSelectToggle } from "@/components/media/media-grids/media-selection/media-select-toggle";
 import { MediaSelectionBar } from "@/components/media/media-grids/media-selection/media-selection-bar";
+import { Clickable } from "@/components/ui/clickable";
+import { useDictionary } from "@/lib/i18n/i18n-context";
 import styles from "./media-filter-grid.module.sass";
 
 // Avoids React's "useLayoutEffect does nothing on the server" warning; no scroll position to restore on a server render anyway.
@@ -60,6 +63,7 @@ export function MediaFilterGrid(props: Props) {
 // Rating-tiered grid with a genre/rating/runtime filter popover. Text search moved to the navbar (nav-search.tsx); this only owns filtering now.
 // Filter/sort live in the URL (not React state alone) so navigating to a detail page and back restores the exact same view — the browser's own history does the work, no client-side restore logic needed.
 function MediaFilterGridInner({ media, showRating, showTitle }: Props) {
+	const dict = useDictionary();
 	const pathname = usePathname();
 	const searchParams = useSearchParams();
 	const { filter, setFilter, filteredMedia } = useMediaFilter(media, () =>
@@ -134,7 +138,18 @@ function MediaFilterGridInner({ media, showRating, showTitle }: Props) {
 							onChange={handleFilterChange}
 						/>
 					</MediaGridControls>
-					<MediaSortedGrid media={filteredMedia} sort={sort} />
+					{filteredMedia.length === 0 && media.length > 0 ? (
+						<div className={styles.empty}>
+							<p>{dict.media.filter.noMatches}</p>
+							<Clickable
+								className={styles.clear_button}
+								onClick={() => handleFilterChange(EMPTY_MEDIA_FILTER)}>
+								{dict.media.filter.clearFilters}
+							</Clickable>
+						</div>
+					) : (
+						<MediaSortedGrid media={filteredMedia} sort={sort} />
+					)}
 				</div>
 				<MediaSelectionBar visibleMedia={filteredMedia} />
 			</MediaSelectionProvider>

@@ -87,8 +87,17 @@ $result-height: 5.7rem
   color: inherit
   text-decoration: none
 
-  &:hover
+  &:hover,
+  &[data-active="true"]
     background: var(--surface-border)
+
+.see_all
+  padding: 0.5rem
+  color: var(--brand)
+  font-size: 0.85rem
+
+  &:hover
+    color: var(--brand-hover)
 
 .result_poster
   width: 64px

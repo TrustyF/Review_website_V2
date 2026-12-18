@@ -1,6 +1,7 @@
 import { Link } from "@/components/ui/link";
 import { isNavActive } from "@/lib/nav-active";
 import type { LucideIcon, NavIcon } from "@/components/navbar/nav-types";
+import { Tooltip } from "@/components/ui/tooltip";
 import style from "./nav-bar.module.sass";
 
 type NavLinkProps = {
@@ -26,6 +27,8 @@ type NavLinkProps = {
 	// Main nav passes 18 (desktop) / 20 (mobile); the 14px default is left
 	// for the admin links and sign-in button.
 	iconSize?: number;
+	// Shows the label in a Tooltip on hover instead of the slower native title.
+	tooltip?: boolean;
 };
 
 // Every plain top-level nav item goes through here so the icon stays
@@ -41,10 +44,13 @@ export function NavLink({
 	target,
 	activeHrefs,
 	iconSize = 14,
+	tooltip = false,
 }: NavLinkProps) {
-	const isActive = (activeHrefs ?? [href]).some((h) => isNavActive(pathname, h));
+	const isActive = (activeHrefs ?? [href]).some((h) =>
+		isNavActive(pathname, h),
+	);
 	const label = typeof children === "string" ? children : undefined;
-	return (
+	const link = (
 		<Link
 			href={href}
 			prefetch={prefetch}
@@ -53,7 +59,7 @@ export function NavLink({
 			rel={target === "_blank" ? "noopener noreferrer" : undefined}
 			aria-current={isActive ? "page" : undefined}
 			aria-label={label}
-			title={iconOnly ? label : undefined}>
+			title={iconOnly && !tooltip ? label : undefined}>
 			{/* Lucide ships outline-only icons, so "filled" is just a fill color. */}
 			{Icon && (
 				<Icon
@@ -62,9 +68,16 @@ export function NavLink({
 					// fill={isActive ? "currentColor" : "none"}
 				/>
 			)}
-			<span className={iconOnly ? style.link_label_icon_only : style.link_label}>
+			<span
+				className={iconOnly ? style.link_label_icon_only : style.link_label}>
 				{children}
 			</span>
 		</Link>
+	);
+	if (!tooltip || !label) return link;
+	return (
+		<Tooltip content={label} side="bottom" className={style.tooltip_wrapper}>
+			{link}
+		</Tooltip>
 	);
 }

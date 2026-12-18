@@ -104,16 +104,17 @@ export function AccountSettingsForm({ initial }: Props) {
 				<label className={styles.checkbox_field}>
 					<input
 						type="checkbox"
-						checked={showSpoilers}
+						// Shown as "Hide spoilers", so it's the inverse of the stored showSpoilers.
+						checked={!showSpoilers}
 						onChange={(e) => {
-							setShowSpoilers(e.target.checked);
+							setShowSpoilers(!e.target.checked);
 							setSaved(false);
 						}}
 					/>
 					<span className={styles.option_text}>
-						<span>{dict.account.showSpoilers}</span>
+						<span>{dict.account.hideSpoilers}</span>
 						<span className={styles.option_description}>
-							{dict.account.showSpoilersDescription}
+							{dict.account.hideSpoilersDescription}
 						</span>
 					</span>
 				</label>

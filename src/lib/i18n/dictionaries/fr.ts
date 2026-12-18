@@ -12,6 +12,8 @@ export const fr = {
 		continue: "Continuer",
 		close: "Fermer",
 		use: "Utiliser",
+		undo: "Annuler",
+		goBack: "Revenir en arrière",
 	},
 	errors: {
 		dismiss: "Fermer",
@@ -54,6 +56,7 @@ export const fr = {
 			searching: "Recherche…",
 			noMatches: "Aucun résultat.",
 			searchFailed: "La recherche a échoué. Réessayez.",
+			seeAllResults: "Voir tous les résultats",
 			credit: "crédit",
 			credits: "crédits",
 			typeLabels: {
@@ -77,7 +80,8 @@ export const fr = {
 		useGoogleInstead:
 			"Ce compte se connecte avec Google. Utilisez le bouton Google ci-dessus.",
 		signingIn: "Connexion…",
-		needAccount: "Pas encore de compte ? Inscrivez-vous",
+		noAccountPrompt: "Pas encore de compte ?",
+		createAccountLink: "Créer un compte",
 		createAccountTitle: "Créer un compte",
 		name: "Nom",
 		createAccountButton: "Créer le compte",
@@ -89,7 +93,33 @@ export const fr = {
 			passwordTooLong: "Le mot de passe doit contenir au maximum 72 caractères",
 			emailTaken: "Un compte existe déjà avec cet e-mail",
 		},
-		haveAccount: "Déjà un compte ? Connectez-vous",
+		haveAccountPrompt: "Déjà un compte ?",
+		signUpWithGoogle: "S'inscrire avec Google",
+		signInFailed:
+			"Impossible de se connecter. Vérifiez votre connexion internet et réessayez.",
+		passwordHint: "Au moins 8 caractères.",
+		forgotPassword: "Mot de passe oublié ?",
+		forgotPasswordTitle: "Réinitialiser votre mot de passe",
+		forgotPasswordBody:
+			"Saisissez l'e-mail de votre compte et je vous enverrai un lien pour définir un nouveau mot de passe.",
+		sendResetLink: "Envoyer le lien de réinitialisation",
+		sendingResetLink: "Envoi…",
+		resetRequestFailed: "Impossible d'envoyer le lien. Réessayez.",
+		resetEmailSent:
+			"Si un compte avec mot de passe utilise cet e-mail, un lien de réinitialisation vient de vous être envoyé. Il expire dans une heure.",
+		backToSignIn: "Retour à la connexion",
+		resetPasswordTitle: "Choisissez un nouveau mot de passe",
+		newPassword: "Nouveau mot de passe",
+		setNewPassword: "Définir le nouveau mot de passe",
+		resetDone:
+			"Votre mot de passe a été modifié. Vous pouvez maintenant l'utiliser pour vous connecter.",
+		resetFailed: "Impossible de modifier votre mot de passe. Réessayez.",
+		resetErrors: {
+			passwordTooShort: "Le mot de passe doit contenir au moins 8 caractères",
+			passwordTooLong: "Le mot de passe doit contenir au maximum 72 caractères",
+			invalidLink:
+				"Ce lien de réinitialisation est invalide ou a expiré. Demandez-en un nouveau depuis la page de connexion.",
+		},
 	},
 	account: {
 		username: "Nom d'utilisateur",
@@ -99,9 +129,9 @@ export const fr = {
 		newsletterOptInDescription:
 			"Un récap hebdomadaire de ce qu'Arthur a noté et critiqué.",
 		readingSection: "Lecture",
-		showSpoilers: "Ne jamais masquer les spoilers",
-		showSpoilersDescription:
-			"Afficher les spoilers des critiques comme du texte normal au lieu de les masquer.",
+		hideSpoilers: "Masquer les spoilers",
+		hideSpoilersDescription:
+			"Les spoilers restent masqués jusqu'à ce que vous les touchiez pour les afficher.",
 		listAddEmailOptIn: "Suivi des recommandations",
 		listAddEmailOptInDescription:
 			"Un e-mail quand Arthur ajoute un titre à une liste faite pour vous.",
@@ -112,6 +142,9 @@ export const fr = {
 		emailsSection: "E-mails",
 		backToAccount: "← Compte",
 		watchlistCard: "Liste à voir",
+		memberSince: (date: string) => `Membre depuis ${date}`,
+		yourMix: "Votre répartition",
+		topGenres: "Genres favoris",
 		signOut: "Se déconnecter",
 		changeProfilePicture: "Changer de photo de profil",
 		chooseProfilePicture: "Choisir une photo de profil",
@@ -134,6 +167,15 @@ export const fr = {
 		deleting: "Suppression…",
 		permanentlyDeleteAccount: "Supprimer définitivement le compte",
 		deleteAccountFailed: "Échec de la suppression du compte.",
+		passwordSection: "Mot de passe",
+		currentPassword: "Mot de passe actuel",
+		changePassword: "Changer de mot de passe",
+		passwordChanged: "Mot de passe modifié.",
+		changePasswordErrors: {
+			passwordTooShort: "Le mot de passe doit contenir au moins 8 caractères",
+			passwordTooLong: "Le mot de passe doit contenir au maximum 72 caractères",
+			currentPasswordWrong: "Votre mot de passe actuel est incorrect",
+		},
 	},
 	onboarding: {
 		steps: {
@@ -184,6 +226,9 @@ export const fr = {
 			},
 		},
 		finish: "Terminer",
+		skip: "Passer pour l'instant",
+		stepOf: (step: number, total: number, label: string) =>
+			`Étape ${step} sur ${total} : ${label}`,
 	},
 	tips: {
 		title: "Astuce",
@@ -221,6 +266,7 @@ export const fr = {
 		spoilerLabel: "Spoilers, cliquez pour afficher",
 		recentSuffix: "récents",
 		recentBackToRating: "Par note",
+		hasReview: "Avec critique",
 		filter: {
 			rating: "Note",
 			runtime: "Durée",
@@ -229,6 +275,7 @@ export const fr = {
 			hideSeen: "Masquer ce que j'ai vu",
 			allTypes: "Tous",
 			clearFilters: "Effacer les filtres",
+			ariaLabel: "Filtrer",
 			noMatches: "Aucun média ne correspond au filtre actuel.",
 			difficultyLevels: {
 				easy: "Facile",
@@ -243,6 +290,7 @@ export const fr = {
 			title: "Titre",
 			dateAdded: "Date d'ajout",
 			dateSeen: "Vu le",
+			ariaLabel: "Trier",
 		},
 		selection: {
 			select: "Sélection multiple",
@@ -434,6 +482,9 @@ export const fr = {
 		addToWatchlist: "Ajouter à la liste à voir",
 		removeFromWatchlist: (title: string) =>
 			`Retirer ${title} de la liste à voir`,
+		removed: (title: string) => `${title} retiré de votre liste à voir`,
+		signInToSave: "Connectez-vous pour ajouter ce titre à votre liste à voir",
+		signInToMarkSeen: "Connectez-vous pour marquer ce titre comme vu",
 	},
 	seen: {
 		title: "Vus",
@@ -441,6 +492,7 @@ export const fr = {
 		empty:
 			"Rien n'est encore marqué comme vu — utilisez le bouton en forme d'œil sur n'importe quel titre.",
 		unmark: (title: string) => `Marquer ${title} comme non vu`,
+		unmarked: (title: string) => `${title} marqué comme non vu`,
 		cardTitle: "Vus",
 		cardCount: (n: number) => (n === 1 ? "1 titre" : `${n} titres`),
 	},
@@ -583,6 +635,8 @@ export const fr = {
 		deletedBanner:
 			"Cet élément est mis à la corbeille — masqué de toutes les listes. Ouvrez l'éditeur pour le restaurer ou le supprimer définitivement.",
 		openOriginalSource: "Ouvrir la source d'origine",
+		releasing: (date: string) => `Sortie prévue : ${date}`,
+		notYetReleased: "Pas encore sorti",
 		trailer: "Bande-annonce",
 		detailsHeading: "Détails",
 		reviewHeading: "Critique",
@@ -822,5 +876,13 @@ export const fr = {
 		moreItems: (count: number) => `+${count} autre${count === 1 ? "" : "s"}`,
 		footer:
 			"Vous recevez cet e-mail car les notifications de recommandations sont activées dans vos paramètres.",
+	},
+	passwordResetEmail: {
+		subject: "Réinitialisation de votre mot de passe",
+		intro:
+			"Quelqu'un a demandé à réinitialiser le mot de passe de votre compte. Utilisez le bouton ci-dessous pour en choisir un nouveau. Le lien expire dans une heure.",
+		button: "Choisir un nouveau mot de passe",
+		ignore:
+			"Si vous n'êtes pas à l'origine de cette demande, vous pouvez ignorer cet e-mail ; votre mot de passe reste inchangé.",
 	},
 } satisfies Dictionary;

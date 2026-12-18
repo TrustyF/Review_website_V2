@@ -118,7 +118,9 @@ export function FeaturedReviewCardMobile({
 								<div className={styles.rating}>
 									{review.rating}
 									<StarIcon size={13} />
-									{review.liked && <HeartIcon size={14} title="Liked" />}
+									{review.liked && (
+										<HeartIcon size={14} title={dict.mediaDetail.facts.liked} />
+									)}
 								</div>
 							)}
 						</div>

@@ -181,12 +181,6 @@ export function MediaReview({
 	);
 }
 
-const ReleaseDateFormatter = new Intl.DateTimeFormat("en-GB", {
-	year: "numeric",
-	month: "short",
-	day: "numeric",
-});
-
 // A confirmed future date, or an announced title with no date yet — see
 // isUpcomingRelease in app/media/[id]/page.tsx for the actual rule.
 function UpcomingReviewPlaceholder({
@@ -194,11 +188,19 @@ function UpcomingReviewPlaceholder({
 }: {
 	date: Date | null | undefined;
 }) {
+	const dict = useDictionary();
+	const locale = useLocale();
 	return (
 		<div className={styles.upcoming}>
 			{date
-				? `Releasing ${ReleaseDateFormatter.format(date)}`
-				: "Not yet released"}
+				? dict.mediaDetail.releasing(
+						new Intl.DateTimeFormat(locale === "fr" ? "fr-FR" : "en-GB", {
+							year: "numeric",
+							month: "short",
+							day: "numeric",
+						}).format(date),
+					)
+				: dict.mediaDetail.notYetReleased}
 		</div>
 	);
 }

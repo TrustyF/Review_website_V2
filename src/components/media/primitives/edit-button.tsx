@@ -35,6 +35,7 @@ export function MediaEditButton({
 		<Hitbox
 			className={className}
 			onClick={() => open(media)}
+			aria-label="Edit media"
 			padding={hitboxPadding}>
 			<Image
 				src={"/ui/edit_pen_1.svg"}

@@ -81,6 +81,12 @@
   --tier-d: #7cc4a0
   --on-tier: #1a1a1a
 
+  // Google's "G" mark on the sign-in buttons; brand guidelines require its own colors.
+  --google-blue: #4285f4
+  --google-green: #34a853
+  --google-yellow: #fbbc05
+  --google-red: #ea4335
+
 
   --navbar-height: 3rem
   --footer-margin: 3rem
@@ -146,4 +152,9 @@ main
 a
   color: inherit
   text-decoration: none
+
+// Keyboard focus ring everywhere; mouse clicks don't trigger :focus-visible.
+:focus-visible
+  outline: 2px solid var(--brand)
+  outline-offset: 2px
 

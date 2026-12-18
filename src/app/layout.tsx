@@ -15,8 +15,6 @@ import { AvatarProvider } from "@/components/account/avatar-context";
 import { WatchlistProvider } from "@/components/watchlist/watchlist-context";
 import { WatchedProvider } from "@/components/watched/watched-context";
 import { TipsProvider } from "@/components/tips/tips-context";
-import { SpeedInsights } from "@vercel/speed-insights/next";
-import { Analytics } from "@vercel/analytics/next";
 import { I18nProvider } from "@/lib/i18n/i18n-context";
 import { getLocale } from "@/lib/i18n/get-locale";
 import { getShowSpoilers } from "@/lib/spoilers/get-show-spoilers";
@@ -114,8 +112,6 @@ export default async function RootLayout({
 					</ShowSpoilersProvider>
 				</I18nProvider>
 			</body>
-			<SpeedInsights />
-			<Analytics />
 		</html>
 	);
 }

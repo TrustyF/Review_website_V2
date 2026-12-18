@@ -1,4 +1,3 @@
-import { Link } from "@/components/ui/link";
 import { dbPublic } from "@/server/db/client";
 import { MediaFilterGrid } from "@/components/media/media-grids/media-filter-grid/media-filter-grid";
 import { MediaTypeSwitcher } from "@/components/media/media-pages/media-type-switcher/media-type-switcher";
@@ -12,8 +11,6 @@ type Props = {
 	type: MediaKind;
 	// The type-specific relation to load (e.g. { movie: true }); review is always included for RatedTierGrid's tiers.
 	include: Prisma.MediaInclude;
-	// Link to this type's flat, recency-sorted sibling (RecentMediaListPage) — omitted for types that don't have one yet.
-	recentHref?: string;
 	// Sibling types under the same navbar group (e.g. movies/tv/shorts under "Media") — omitted for a type with no siblings (games).
 	switcher?: { href: string; label: string }[];
 };
@@ -23,7 +20,6 @@ export async function MediaTypeListPage({
 	title,
 	type,
 	include,
-	recentHref,
 	switcher,
 }: Props) {
 	// dbPublic (not db) — soft-deleted media is excluded automatically.
@@ -42,6 +38,8 @@ export async function MediaTypeListPage({
 
 	return (
 		<div className={styles.wrapper}>
+			{/* Hidden: the switcher tabs already name the page visually. */}
+			<h1 className={styles.title}>{title}</h1>
 			{switcher && <MediaTypeSwitcher items={switcher} />}
 			<MediaFilterGrid media={media} showRating={false} showTitle={false} />
 		</div>

@@ -43,6 +43,8 @@ type StepProps = {
 	children: ReactNode;
 	leftAction?: StepAction;
 	rightAction: StepAction;
+	// Jumps straight to the end of the wizard.
+	skipAction?: StepAction;
 };
 
 // Every step stays mounted, stacked in one grid cell, so the wizard is as tall as its
@@ -54,11 +56,17 @@ function OnboardingStep({
 	children,
 	leftAction,
 	rightAction,
+	skipAction,
 }: StepProps) {
 	return (
-		<div
+		// A form so Enter in a field moves on, like the Continue button.
+		<form
 			className={`${styles.step} ${active ? "" : styles.step_hidden}`}
-			inert={!active}>
+			inert={!active}
+			onSubmit={(e) => {
+				e.preventDefault();
+				if (!rightAction.disabled) rightAction.onClick();
+			}}>
 			<div className={styles.header}>
 				<h1 className={styles.title}>{title}</h1>
 				{subtitle && <p className={styles.subtitle}>{subtitle}</p>}
@@ -73,14 +81,23 @@ function OnboardingStep({
 						{leftAction.label}
 					</Clickable>
 				)}
-				<Clickable
-					className={styles.next_button}
-					disabled={rightAction.disabled ?? false}
-					onClick={rightAction.onClick}>
-					{rightAction.label}
-				</Clickable>
+				<div className={styles.actions_right}>
+					{skipAction && (
+						<Clickable
+							className={styles.back_button}
+							onClick={skipAction.onClick}>
+							{skipAction.label}
+						</Clickable>
+					)}
+					<Clickable
+						className={styles.next_button}
+						disabled={rightAction.disabled ?? false}
+						onClick={rightAction.onClick}>
+						{rightAction.label}
+					</Clickable>
+				</div>
 			</div>
-		</div>
+		</form>
 	);
 }
 
@@ -200,6 +217,12 @@ export function OnboardingWizard({
 		}
 	}
 
+	function finish() {
+		router.push(returnTo ?? "/account");
+	}
+	// Steps after language are optional; the language save already happened.
+	const skipAction = { label: dict.onboarding.skip, onClick: finish };
+
 	async function handlePreferencesNext() {
 		setIsSubmitting(true);
 		try {
@@ -217,7 +240,17 @@ export function OnboardingWizard({
 
 	return (
 		<div className={styles.wrapper}>
-			<div className={styles.progress}>
+			<div
+				className={styles.progress}
+				role="progressbar"
+				aria-valuemin={1}
+				aria-valuemax={STEPS.length}
+				aria-valuenow={step + 1}
+				aria-valuetext={dict.onboarding.stepOf(
+					step + 1,
+					STEPS.length,
+					STEPS[step] ?? "",
+				)}>
 				{STEPS.map((label, i) => (
 					<span
 						key={label}
@@ -265,12 +298,14 @@ export function OnboardingWizard({
 						label: dict.common.continue,
 						onClick: handleUsernameNext,
 						disabled: isSubmitting,
-					}}>
+					}}
+					skipAction={skipAction}>
 					<input
 						className={styles.input}
 						type="text"
 						value={username}
 						placeholder={dict.onboarding.usernameStep.placeholder}
+						aria-label={dict.account.username}
 						onChange={(e) => setUsername(e.target.value)}
 						ref={usernameInputRef}
 					/>
@@ -284,7 +319,8 @@ export function OnboardingWizard({
 					rightAction={{
 						label: dict.common.continue,
 						onClick: () => goForward(3),
-					}}>
+					}}
+					skipAction={skipAction}>
 					<div className={styles.avatar_picker}>
 						<AvatarPicker
 							initialSrc={initial.image}
@@ -303,7 +339,8 @@ export function OnboardingWizard({
 						label: isSubmitting ? dict.common.saving : dict.common.continue,
 						onClick: handlePreferencesNext,
 						disabled: isSubmitting,
-					}}>
+					}}
+					skipAction={skipAction}>
 					<label className={styles.checkbox_field}>
 						<input
 							type="checkbox"
@@ -339,7 +376,7 @@ export function OnboardingWizard({
 					leftAction={{ label: dict.common.back, onClick: goBack }}
 					rightAction={{
 						label: dict.onboarding.finish,
-						onClick: () => router.push(returnTo ?? "/account"),
+						onClick: finish,
 					}}>
 					{/* Same stroke handling as the navbar, so lucide and custom icons match. */}
 					<LucideProvider strokeWidth={1.5} absoluteStrokeWidth>

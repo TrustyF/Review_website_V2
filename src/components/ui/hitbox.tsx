@@ -11,6 +11,9 @@ type Props = {
 	padding?: number;
 	className?: string | undefined;
 	style?: CSSProperties | undefined;
+	// The hit area is an empty button, so it needs its own accessible name.
+	"aria-label"?: string | undefined;
+	"aria-expanded"?: boolean | undefined;
 };
 
 // Sized box with invisible hit area inset by padding for easier click/hover. Renders <button> only when onClick; <div> otherwise (key: <button> without handler inside <a> is invalid).
@@ -23,6 +26,8 @@ export function Hitbox({
 	padding = 0,
 	className,
 	style,
+	"aria-label": ariaLabel,
+	"aria-expanded": ariaExpanded,
 }: Props) {
 	return (
 		<div className={[className].filter(Boolean).join(" ")} style={style}>
@@ -32,6 +37,8 @@ export function Hitbox({
 					type="button"
 					className={styles.hit_area}
 					style={{ inset: -padding }}
+					aria-label={ariaLabel}
+					aria-expanded={ariaExpanded}
 					onClick={onClick}
 					onMouseEnter={onMouseEnter}
 					onMouseLeave={onMouseLeave}

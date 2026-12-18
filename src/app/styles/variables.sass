@@ -50,6 +50,15 @@ $navbar-real-height-mobile: 2.5rem
   @media (max-width: $max-width)
     padding-inline: 1.25rem
 
+// Present for screen readers and crawlers, invisible on screen.
+@mixin visually-hidden
+  position: absolute
+  width: 1px
+  height: 1px
+  overflow: hidden
+  clip-path: inset(50%)
+  white-space: nowrap
+
 // Empty-state text treatment — was redefined in 4 files, now centralized
 @mixin empty-text
   color: var(--accent1)

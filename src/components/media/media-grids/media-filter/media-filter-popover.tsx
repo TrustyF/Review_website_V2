@@ -62,7 +62,10 @@ export function MediaFilterPopover({
 	const availableGenres = useMemo(() => collectGenres(media), [media]);
 	const availableFields = useMemo(() => availableFilterFields(media), [media]);
 
-	useOutsideClick(containerRef, () => setIsOpen(false), { enabled: isOpen });
+	useOutsideClick(containerRef, () => setIsOpen(false), {
+		enabled: isOpen,
+		escapeToo: true,
+	});
 
 	const activeCount =
 		filter.includedGenres.size +
@@ -92,6 +95,8 @@ export function MediaFilterPopover({
 			<Hitbox
 				className={styles.trigger_hitbox}
 				onClick={() => setIsOpen((v) => !v)}
+				aria-label={dict.media.filter.ariaLabel}
+				aria-expanded={isOpen}
 				padding={15}>
 				<div
 					className={

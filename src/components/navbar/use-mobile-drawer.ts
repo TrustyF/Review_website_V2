@@ -19,7 +19,10 @@ export function useMobileDrawer() {
 
 	// The dropdown no longer covers the screen, so a tap elsewhere on the
 	// page — not just a nav link — should dismiss it too.
-	useOutsideClick(navRef, () => setMobileOpen(false), { enabled: mobileOpen });
+	useOutsideClick(navRef, () => setMobileOpen(false), {
+		enabled: mobileOpen,
+		escapeToo: true,
+	});
 
 	// Locks the background page's scroll while the drawer's open — otherwise
 	// the page scrolls .wrapper's own fixed anchor out from under it. Body

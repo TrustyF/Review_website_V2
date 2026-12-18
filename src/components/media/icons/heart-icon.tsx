@@ -20,7 +20,8 @@ export function HeartIcon({ style, size = 15, title, ...props }: Props) {
 			width={size}
 			height={size}
 			viewBox="0 0 51 50"
-			aria-label="♥"
+			aria-label={title}
+			aria-hidden={title ? undefined : true}
 			style={{ ...DEFAULT_STYLE, ...style }}
 			{...props}>
 			{title && <title>{title}</title>}

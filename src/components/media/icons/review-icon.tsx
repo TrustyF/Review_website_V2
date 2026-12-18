@@ -21,7 +21,8 @@ export function ReviewIcon({ style, size = 15, title, ...props }: Props) {
 			width={size}
 			height={size}
 			viewBox="0 0 10 10"
-			aria-label="Review"
+			aria-label={title}
+			aria-hidden={title ? undefined : true}
 			style={{ ...DEFAULT_STYLE, ...style }}
 			{...props}>
 			{title && <title>{title}</title>}

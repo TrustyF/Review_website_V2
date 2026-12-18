@@ -11,6 +11,8 @@ export const en = {
 		continue: "Continue",
 		close: "Close",
 		use: "Use",
+		undo: "Undo",
+		goBack: "Go back",
 	},
 	// Messages for the shared error notice (see notice-store.ts).
 	errors: {
@@ -52,6 +54,7 @@ export const en = {
 			searching: "Searching…",
 			noMatches: "No matches.",
 			searchFailed: "Search failed. Try again.",
+			seeAllResults: "See all results",
 			credit: "credit",
 			credits: "credits",
 			typeLabels: {
@@ -76,7 +79,8 @@ export const en = {
 		useGoogleInstead:
 			"This account signs in with Google. Use the Google button above.",
 		signingIn: "Signing in…",
-		needAccount: "Need an account? Sign up",
+		noAccountPrompt: "New here?",
+		createAccountLink: "Create an account",
 		createAccountTitle: "Create an account",
 		name: "Name",
 		createAccountButton: "Create account",
@@ -88,7 +92,31 @@ export const en = {
 			passwordTooLong: "Password must be at most 72 characters",
 			emailTaken: "An account with this email already exists",
 		},
-		haveAccount: "Already have an account? Sign in",
+		haveAccountPrompt: "Already have an account?",
+		signUpWithGoogle: "Sign up with Google",
+		signInFailed: "Couldn't sign in. Check your connection and try again.",
+		passwordHint: "At least 8 characters.",
+		forgotPassword: "Forgot your password?",
+		forgotPasswordTitle: "Reset your password",
+		forgotPasswordBody:
+			"Enter your account's email and I'll send you a link to set a new password.",
+		sendResetLink: "Send reset link",
+		sendingResetLink: "Sending…",
+		resetRequestFailed: "Couldn't send the link. Try again.",
+		resetEmailSent:
+			"If an account with a password uses that email, a reset link is on its way. It expires in an hour.",
+		backToSignIn: "Back to sign in",
+		resetPasswordTitle: "Choose a new password",
+		newPassword: "New password",
+		setNewPassword: "Set new password",
+		resetDone: "Your password has been changed. You can sign in with it now.",
+		resetFailed: "Couldn't change your password. Try again.",
+		resetErrors: {
+			passwordTooShort: "Password must be at least 8 characters",
+			passwordTooLong: "Password must be at most 72 characters",
+			invalidLink:
+				"This reset link is invalid or has expired. Ask for a new one from the sign-in page.",
+		},
 	},
 	account: {
 		username: "Username",
@@ -98,9 +126,9 @@ export const en = {
 		newsletterOptInDescription:
 			"A weekly recap of what Arthur rated and reviewed.",
 		readingSection: "Reading",
-		showSpoilers: "Never hide spoilers",
-		showSpoilersDescription:
-			"Show spoilers in reviews as normal text instead of hiding them.",
+		hideSpoilers: "Hide spoilers",
+		hideSpoilersDescription:
+			"Spoilers are blocked until you tap to reveal them.",
 		listAddEmailOptIn: "Recommendation updates",
 		listAddEmailOptInDescription:
 			"An email when Arthur adds media to a list made for you.",
@@ -111,6 +139,9 @@ export const en = {
 		emailsSection: "Emails",
 		backToAccount: "← Account",
 		watchlistCard: "Watchlist",
+		memberSince: (date: string) => `Member since ${date}`,
+		yourMix: "Your mix",
+		topGenres: "Top genres",
 		signOut: "Sign out",
 		changeProfilePicture: "Change profile picture",
 		chooseProfilePicture: "Choose a profile picture",
@@ -133,6 +164,15 @@ export const en = {
 		deleting: "Deleting…",
 		permanentlyDeleteAccount: "Permanently delete account",
 		deleteAccountFailed: "Failed to delete account.",
+		passwordSection: "Password",
+		currentPassword: "Current password",
+		changePassword: "Change password",
+		passwordChanged: "Password changed.",
+		changePasswordErrors: {
+			passwordTooShort: "Password must be at least 8 characters",
+			passwordTooLong: "Password must be at most 72 characters",
+			currentPasswordWrong: "Your current password is incorrect",
+		},
 	},
 	onboarding: {
 		steps: {
@@ -182,6 +222,9 @@ export const en = {
 			},
 		},
 		finish: "Finish",
+		skip: "Skip for now",
+		stepOf: (step: number, total: number, label: string) =>
+			`Step ${step} of ${total}: ${label}`,
 	},
 	tips: {
 		title: "Tip",
@@ -220,6 +263,8 @@ export const en = {
 		spoilerLabel: "Spoilers, click to reveal",
 		recentSuffix: "recent",
 		recentBackToRating: "By rating",
+		// Tooltip on the small lines icon under a poster.
+		hasReview: "Has review",
 		filter: {
 			rating: "Rating",
 			runtime: "Runtime",
@@ -229,6 +274,7 @@ export const en = {
 			// First of the media-type tabs on the watchlist and Seen pages.
 			allTypes: "All",
 			clearFilters: "Clear filters",
+			ariaLabel: "Filter",
 			noMatches: "No media matches the current filter.",
 			difficultyLevels: { easy: "Easy", medium: "Medium", hard: "Hard" },
 		},
@@ -239,6 +285,7 @@ export const en = {
 			title: "Title",
 			dateAdded: "Date added",
 			dateSeen: "Date seen",
+			ariaLabel: "Sort",
 		},
 		selection: {
 			select: "Select multiple",
@@ -432,6 +479,10 @@ export const en = {
 		inWatchlist: "In watchlist",
 		addToWatchlist: "Add to watchlist",
 		removeFromWatchlist: (title: string) => `Remove ${title} from watchlist`,
+		removed: (title: string) => `Removed ${title} from your watchlist`,
+		// Signed-out stand-ins for the watchlist/seen buttons on a media page.
+		signInToSave: "Sign in to save this to your watchlist",
+		signInToMarkSeen: "Sign in to mark this as seen",
 	},
 	// /seen: everything the user has marked as seen.
 	seen: {
@@ -439,6 +490,7 @@ export const en = {
 		backToAccount: "← Account",
 		empty: "Nothing marked as seen yet — use the eye button on any title.",
 		unmark: (title: string) => `Unmark ${title} as seen`,
+		unmarked: (title: string) => `Unmarked ${title} as seen`,
 		// Account page card linking to /seen.
 		cardTitle: "Seen",
 		cardCount: (n: number) => (n === 1 ? "1 title" : `${n} titles`),
@@ -587,6 +639,9 @@ export const en = {
 		deletedBanner:
 			"This item is soft-deleted — hidden from every list. Open the editor to restore it or delete it permanently.",
 		openOriginalSource: "Open original source",
+		// Stands in for the review on titles that aren't out yet.
+		releasing: (date: string) => `Releasing ${date}`,
+		notYetReleased: "Not yet released",
 		// Button that opens the film or show's video trailer.
 		trailer: "Trailer",
 		detailsHeading: "Details",
@@ -827,6 +882,14 @@ export const en = {
 		moreItems: (count: number) => `+${count} more`,
 		footer:
 			"You're getting this because recommendation updates are turned on in your settings.",
+	},
+	passwordResetEmail: {
+		subject: "Reset your password",
+		intro:
+			"Someone asked to reset the password for your account. Use the button below to choose a new one. The link expires in an hour.",
+		button: "Choose a new password",
+		ignore:
+			"If you didn't ask for this, you can ignore this email; your password stays the same.",
 	},
 };
 

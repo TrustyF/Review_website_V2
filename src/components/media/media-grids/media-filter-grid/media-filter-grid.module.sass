@@ -1,3 +1,5 @@
+@use "@/app/styles/variables" as *
+
 // position: relative anchors MediaGridControls's overlay variant to this box's top-right corner.
 .wrapper
   position: relative
@@ -5,3 +7,20 @@
   flex-flow: column
   gap: 1rem
   margin-top: 1rem
+
+.empty
+  @include empty-text
+  display: flex
+  flex-flow: column
+  align-items: flex-start
+  gap: 0.6rem
+  // Clears the overlaid sort/filter controls in the top-right corner.
+  padding-top: 2.5rem
+
+.clear_button
+  color: var(--brand)
+  font-size: 0.85rem
+  cursor: pointer
+
+  &:hover
+    color: var(--brand-hover)

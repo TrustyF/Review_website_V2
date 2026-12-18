@@ -13,6 +13,7 @@ import { AddToListButtonSection } from "@/components/lists/add-to-list-button/ad
 import { BackButton } from "@/components/ui/back-button/back-button";
 import { AddToWatchlistButtonSection } from "@/components/watchlist/add-to-watchlist-button/add-to-watchlist-button-section";
 import { WatchedButtonSection } from "@/components/watched/watched-button/watched-button-section";
+import { SignedOutMediaActions } from "@/components/watchlist/add-to-watchlist-button/signed-out-media-actions";
 import { MediaDirectorCredit } from "./credits-section";
 import type { Session } from "next-auth";
 import type { Dictionary } from "@/lib/i18n/dictionaries/en";
@@ -69,17 +70,15 @@ export function MediaDetailHeaderMobile({
 						/>
 					</Suspense>
 				</div>
-				{(session?.user || media.sourceUrl) && (
-					<div className={styles.controls_bar}>
-						{session?.user && (
+				<div className={styles.controls_bar}>
+					{session?.user ? (
+						<>
 							<Suspense fallback={null}>
 								<AddToWatchlistButtonSection
 									mediaId={media.id}
 									userId={session.user.id}
 								/>
 							</Suspense>
-						)}
-						{session?.user && (
 							<Suspense fallback={null}>
 								<WatchedButtonSection
 									mediaId={media.id}
@@ -87,20 +86,22 @@ export function MediaDetailHeaderMobile({
 									userId={session.user.id}
 								/>
 							</Suspense>
-						)}
-						{media.sourceUrl && (
-							<a
-								href={media.sourceUrl}
-								target="_blank"
-								rel="noopener noreferrer"
-								className={styles.source_link_button}
-								title={dict.mediaDetail.openOriginalSource}
-								aria-label={dict.mediaDetail.openOriginalSource}>
-								<ExternalLink size={16} />
-							</a>
-						)}
-					</div>
-				)}
+						</>
+					) : (
+						<SignedOutMediaActions mediaId={media.id} dict={dict} />
+					)}
+					{media.sourceUrl && (
+						<a
+							href={media.sourceUrl}
+							target="_blank"
+							rel="noopener noreferrer"
+							className={styles.source_link_button}
+							title={dict.mediaDetail.openOriginalSource}
+							aria-label={dict.mediaDetail.openOriginalSource}>
+							<ExternalLink size={16} />
+						</a>
+					)}
+				</div>
 				{quickFacts.length > 0 && (
 					<div className={styles.quick_facts}>{quickFacts.join(" · ")}</div>
 				)}

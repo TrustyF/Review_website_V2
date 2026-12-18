@@ -2,11 +2,14 @@
 import { FormEvent, useState } from "react";
 import { signIn } from "next-auth/react";
 import { useSearchParams } from "next/navigation";
+import { ArrowRight } from "lucide-react";
 import { Link } from "@/components/ui/link";
+import { Clickable } from "@/components/ui/clickable";
+import { GoogleIcon } from "@/components/icons/google-icon";
 import { signUp } from "@/components/auth/auth-actions";
 import { useDictionary } from "@/lib/i18n/i18n-context";
 import { loginHref, safeReturnPath } from "@/lib/auth/return-to";
-import styles from "./signup-page.module.sass";
+import styles from "@/components/auth/auth-form.module.sass";
 
 export function SignupPage() {
 	const dict = useDictionary();
@@ -29,12 +32,22 @@ export function SignupPage() {
 				setIsSubmitting(false);
 				return;
 			}
-			// Signs in immediately (see auth-actions.ts's note) so they don't bounce to /login.
-			await signIn("credentials", { email, password, redirect: false });
-			// Hard navigation, not router.push/refresh — see login-page.tsx's comment.
-			window.location.href = returnTo
+			const onboarding = returnTo
 				? `/onboarding?next=${encodeURIComponent(returnTo)}`
 				: "/onboarding";
+			// Signs in immediately (see auth-actions.ts's note) so they don't bounce to /login.
+			const signInResult = await signIn("credentials", {
+				email,
+				password,
+				redirect: false,
+			});
+			// Account exists but sign-in failed: send them to log in rather than retrying signup.
+			if (signInResult?.error) {
+				window.location.href = loginHref(onboarding);
+				return;
+			}
+			// Hard navigation, not router.push/refresh — see login-page.tsx's comment.
+			window.location.href = onboarding;
 		} catch (err) {
 			console.error(err);
 			setError(dict.auth.signupFailed);
@@ -45,6 +58,14 @@ export function SignupPage() {
 	return (
 		<div className={styles.wrapper}>
 			<h1>{dict.auth.createAccountTitle}</h1>
+			{/* New Google accounts land on /onboarding via auth.ts's pages.newUser. */}
+			<Clickable
+				className={styles.google_button}
+				onClick={() => signIn("google", { callbackUrl: returnTo ?? "/" })}>
+				<GoogleIcon />
+				{dict.auth.signUpWithGoogle}
+			</Clickable>
+			<div className={styles.divider}>{dict.auth.orDivider}</div>
 			<form className={styles.form} onSubmit={handleSubmit}>
 				<label className={styles.field}>
 					{dict.auth.name}
@@ -81,9 +102,17 @@ export function SignupPage() {
 						onChange={(e) => setPassword(e.target.value)}
 						required
 						minLength={8}
+						aria-describedby="signup-password-hint"
 					/>
+					<span id="signup-password-hint" className={styles.hint}>
+						{dict.auth.passwordHint}
+					</span>
 				</label>
-				{error && <div className={styles.error}>{error}</div>}
+				{error && (
+					<div className={styles.error} role="alert">
+						{error}
+					</div>
+				)}
 				<button
 					type="submit"
 					className={styles.submit_button}
@@ -93,9 +122,13 @@ export function SignupPage() {
 						: dict.auth.createAccountButton}
 				</button>
 			</form>
-			<Link href={loginHref(returnTo)} className={styles.switch_link}>
-				{dict.auth.haveAccount}
-			</Link>
+			<div className={styles.footer}>
+				{dict.auth.haveAccountPrompt}
+				<Link href={loginHref(returnTo)} className={styles.footer_link}>
+					{dict.auth.signIn}
+					<ArrowRight size={14} />
+				</Link>
+			</div>
 		</div>
 	);
 }

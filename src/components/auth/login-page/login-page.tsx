@@ -2,10 +2,13 @@
 import { FormEvent, useState } from "react";
 import { signIn } from "next-auth/react";
 import { useSearchParams } from "next/navigation";
+import { ArrowRight } from "lucide-react";
 import { Link } from "@/components/ui/link";
+import { Clickable } from "@/components/ui/clickable";
+import { GoogleIcon } from "@/components/icons/google-icon";
 import { useDictionary } from "@/lib/i18n/i18n-context";
 import { safeReturnPath, signupHref } from "@/lib/auth/return-to";
-import styles from "./login-page.module.sass";
+import styles from "@/components/auth/auth-form.module.sass";
 
 export function LoginPage() {
 	const dict = useDictionary();
@@ -22,17 +25,24 @@ export function LoginPage() {
 		setIsSubmitting(true);
 		setError(null);
 
-		const result = await signIn("credentials", {
-			email,
-			password,
-			redirect: false,
-		});
-		if (result?.error) {
-			setError(
-				result.code === "google_only"
-					? dict.auth.useGoogleInstead
-					: dict.auth.invalidCredentials,
-			);
+		try {
+			const result = await signIn("credentials", {
+				email,
+				password,
+				redirect: false,
+			});
+			if (result?.error) {
+				setError(
+					result.code === "google_only"
+						? dict.auth.useGoogleInstead
+						: dict.auth.invalidCredentials,
+				);
+				setIsSubmitting(false);
+				return;
+			}
+		} catch (err) {
+			console.error(err);
+			setError(dict.auth.signInFailed);
 			setIsSubmitting(false);
 			return;
 		}
@@ -45,12 +55,12 @@ export function LoginPage() {
 	return (
 		<div className={styles.wrapper}>
 			<h1>{dict.auth.signIn}</h1>
-			<button
-				type="button"
+			<Clickable
 				className={styles.google_button}
 				onClick={() => signIn("google", { callbackUrl })}>
+				<GoogleIcon />
 				{dict.auth.signInWithGoogle}
-			</button>
+			</Clickable>
 			<div className={styles.divider}>{dict.auth.orDivider}</div>
 			<form className={styles.form} onSubmit={handleSubmit}>
 				<label className={styles.field}>
@@ -66,9 +76,15 @@ export function LoginPage() {
 						autoFocus
 					/>
 				</label>
-				<label className={styles.field}>
-					{dict.auth.password}
+				<div className={styles.field}>
+					<div className={styles.label_row}>
+						<label htmlFor="login-password">{dict.auth.password}</label>
+						<Link href="/forgot-password" className={styles.small_link}>
+							{dict.auth.forgotPassword}
+						</Link>
+					</div>
 					<input
+						id="login-password"
 						className={styles.input}
 						type="password"
 						name="password"
@@ -77,8 +93,12 @@ export function LoginPage() {
 						onChange={(e) => setPassword(e.target.value)}
 						required
 					/>
-				</label>
-				{error && <div className={styles.error}>{error}</div>}
+				</div>
+				{error && (
+					<div className={styles.error} role="alert">
+						{error}
+					</div>
+				)}
 				<button
 					type="submit"
 					className={styles.submit_button}
@@ -86,9 +106,13 @@ export function LoginPage() {
 					{isSubmitting ? dict.auth.signingIn : dict.auth.signIn}
 				</button>
 			</form>
-			<Link href={signupHref(callbackUrl)} className={styles.switch_link}>
-				{dict.auth.needAccount}
-			</Link>
+			<div className={styles.footer}>
+				{dict.auth.noAccountPrompt}
+				<Link href={signupHref(callbackUrl)} className={styles.footer_link}>
+					{dict.auth.createAccountLink}
+					<ArrowRight size={14} />
+				</Link>
+			</div>
 		</div>
 	);
 }

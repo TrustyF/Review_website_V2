@@ -115,3 +115,7 @@ $body-edge-gap: calc((100vw - #{$content-width}) / 2)
 @media (min-width: 600px)
   [data-quick-links] .link_label_icon_only
     display: inline
+
+// Tooltip's wrapper around an icon-only link; flex keeps the link's own alignment.
+.tooltip_wrapper
+  display: flex

@@ -1,0 +1,153 @@
+@use "@/app/styles/variables" as *
+
+// Shared by login, signup, forgot-password and reset-password.
+.wrapper
+  width: 24rem
+  max-width: 100%
+  margin: 2rem auto 3rem auto
+  padding-inline: 1.25rem
+  display: flex
+  flex-flow: column
+  gap: 1.5rem
+
+.intro
+  color: var(--accent2)
+  font-size: 0.9rem
+  line-height: 1.4
+
+.google_button
+  width: 100%
+  display: flex
+  align-items: center
+  justify-content: center
+  gap: 0.6rem
+  padding: 0.7rem 1rem
+  border: 1px solid var(--surface-border)
+  border-radius: 2rem
+  color: var(--foreground)
+  font-family: $font-body
+  font-size: 0.95rem
+  font-weight: 500
+  text-align: center
+  cursor: pointer
+  transition: border-color 150ms ease
+
+  &:hover
+    border-color: var(--accent2)
+
+  @media (prefers-reduced-motion: reduce)
+    transition: none
+
+// "or" between two hairlines.
+.divider
+  display: flex
+  align-items: center
+  gap: 0.8rem
+  color: var(--accent1)
+  font-size: 0.75rem
+  text-transform: uppercase
+  letter-spacing: 0.05em
+
+  &::before,
+  &::after
+    content: ""
+    flex: 1
+    height: 1px
+    background: var(--surface-border)
+
+.form
+  display: flex
+  flex-flow: column
+  gap: 1.1rem
+
+.field
+  display: flex
+  flex-flow: column
+  gap: 0.4rem
+  color: var(--accent2)
+  font-size: 0.85rem
+
+// Label on the left, a link (Forgot your password?) on the right.
+.label_row
+  display: flex
+  justify-content: space-between
+  align-items: baseline
+  gap: 1rem
+
+.input
+  padding: 0.6rem 0.75rem
+  border: 1px solid var(--surface-border)
+  border-radius: 0.4rem
+  background: transparent
+  color: var(--foreground)
+  font-family: $font-body
+  font-size: 1rem
+  transition: border-color 150ms ease
+
+  &:focus
+    border-color: var(--brand)
+    outline: none
+
+  @media (prefers-reduced-motion: reduce)
+    transition: none
+
+.hint
+  color: var(--accent1)
+  font-size: 0.75rem
+
+.small_link
+  color: var(--accent2)
+  font-size: 0.8rem
+
+  &:hover
+    color: var(--foreground)
+
+.error
+  color: var(--danger)
+  font-size: 0.85rem
+
+// The page's one solid brand pill, same look as the home page's primary CTA.
+.submit_button
+  width: 100%
+  margin-top: 0.4rem
+  padding: 0.7rem 1.4rem
+  border: none
+  border-radius: 2rem
+  background: var(--brand)
+  color: var(--background)
+  font-family: $font-body
+  font-size: 1rem
+  font-weight: 600
+  cursor: pointer
+  transition: background 150ms ease
+
+  &:hover
+    background: var(--brand-hover)
+
+  &:disabled
+    background: var(--surface-border)
+    color: var(--accent1)
+    cursor: default
+
+  @media (prefers-reduced-motion: reduce)
+    transition: none
+
+// Separate from the form above: switching to the other page.
+.footer
+  display: flex
+  flex-flow: row wrap
+  align-items: center
+  gap: 0.4rem
+  padding-top: 1.25rem
+  border-top: 1px solid var(--surface-border)
+  color: var(--accent2)
+  font-size: 0.9rem
+
+.footer_link
+  display: inline-flex
+  align-items: center
+  gap: 0.25rem
+  color: var(--brand)
+
+  &:hover
+    color: var(--brand-hover)

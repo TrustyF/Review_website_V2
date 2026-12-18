@@ -1,6 +1,6 @@
 "use client";
 import type { ReactNode } from "react";
-import { useDictionary } from "@/lib/i18n/i18n-context";
+import { useDictionary, useLocale } from "@/lib/i18n/i18n-context";
 import type { StatsData } from "@/components/stats/stats-types";
 import styles from "./stat-tiles.module.sass";
 
@@ -21,13 +21,14 @@ function valueWithUnit(value: string | number, unit: string): ReactNode {
 
 export function StatTiles({ totals }: Props) {
 	const dict = useDictionary();
+	const locale = useLocale();
 	const movieHours = Math.round(totals.movieMinutesWatched / 60);
 
 	const tiles: { key: string; label: string; value: ReactNode }[] = [
 		{
 			key: "titles",
 			label: dict.stats.tiles.titles,
-			value: totals.titles.toLocaleString(),
+			value: totals.titles.toLocaleString(locale),
 		},
 		{
 			key: "longestStreak",
@@ -40,7 +41,7 @@ export function StatTiles({ totals }: Props) {
 		{
 			key: "reviewsWritten",
 			label: dict.stats.tiles.reviewsWritten,
-			value: totals.reviewsWritten.toLocaleString(),
+			value: totals.reviewsWritten.toLocaleString(locale),
 		},
 		{
 			key: "avgRating",
@@ -52,7 +53,7 @@ export function StatTiles({ totals }: Props) {
 			key: "movieTime",
 			label: dict.stats.tiles.movieTimeWatched,
 			value: valueWithUnit(
-				movieHours.toLocaleString(),
+				movieHours.toLocaleString(locale),
 				dict.stats.tiles.hoursUnit,
 			),
 		},

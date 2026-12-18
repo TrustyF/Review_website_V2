@@ -32,16 +32,22 @@ export function SortPopover<T extends string>({
 	options,
 	defaultValue,
 }: SortPopoverProps<T>) {
+	const dict = useDictionary();
 	const [isOpen, setIsOpen] = useState(false);
 	const containerRef = useRef<HTMLDivElement>(null);
 
-	useOutsideClick(containerRef, () => setIsOpen(false), { enabled: isOpen });
+	useOutsideClick(containerRef, () => setIsOpen(false), {
+		enabled: isOpen,
+		escapeToo: true,
+	});
 
 	return (
 		<div className={styles.wrapper} ref={containerRef}>
 			<Hitbox
 				className={styles.trigger_hitbox}
 				onClick={() => setIsOpen((v) => !v)}
+				aria-label={dict.media.sort.ariaLabel}
+				aria-expanded={isOpen}
 				padding={15}>
 				<div
 					className={
