@@ -19,6 +19,7 @@ import {
 	AddableType,
 	MediaSearchResult,
 } from "@/components/media/media-management/media-add/addable-types";
+import { PageHeader } from "@/components/ui/page-header/page-header";
 import styles from "./add-media.module.sass";
 
 // Covers every kind, not just AddableType, since manual entry needs no provider (e.g. SHORT).
@@ -115,7 +116,7 @@ export default function AddMediaPage() {
 
 	return (
 		<div className={styles.wrapper}>
-			<h1>Add media</h1>
+			<PageHeader className={styles.header} title="Add media" />
 
 			<div className={styles.type_tabs}>
 				{ADDABLE_TYPES.map((t) => (

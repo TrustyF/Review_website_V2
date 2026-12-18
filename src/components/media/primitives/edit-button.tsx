@@ -1,8 +1,7 @@
 "use client";
 
 import { useReviewEditorStore } from "@/components/media/media-management/media-editor/review-editor-store";
-import { useIsAdmin } from "@/lib/use-is-admin";
-import { useIsMobileViewport } from "@/lib/use-is-mobile-viewport";
+import { useIsDesktopAdmin } from "@/lib/use-is-desktop-admin";
 import { MediaCardRecord } from "@/components/media/types";
 import { Hitbox } from "@/components/ui/hitbox";
 import Image from "next/image";
@@ -21,10 +20,7 @@ export function MediaEditButton({
 }: Props) {
 	const open = useReviewEditorStore((s) => s.open);
 	const editingMediaId = useReviewEditorStore((s) => s.media?.id ?? null);
-	const sessionIsAdmin = useIsAdmin();
-	const isMobileViewport = useIsMobileViewport();
-	// Mobile admin edits are intentionally unsupported (same rule as nav-admin-links.tsx).
-	const isAdmin = sessionIsAdmin && !isMobileViewport;
+	const isAdmin = useIsDesktopAdmin();
 
 	if (!media.id) return null;
 	if (!isAdmin) return null;

@@ -6,6 +6,7 @@ import { db } from "@/server/db/client";
 import { Link } from "@/components/ui/link";
 import { getCronJobHealth } from "@/server/maintenance/cron/cron-schedule";
 import { LogsSeenMarker } from "./logs-seen-marker";
+import { PageHeader } from "@/components/ui/page-header/page-header";
 import styles from "./logs.module.sass";
 
 export const metadata: Metadata = { title: "Cron job logs" };
@@ -74,7 +75,7 @@ export default async function AdminLogsPage({
 	return (
 		<div className={styles.wrapper}>
 			<LogsSeenMarker />
-			<h1>Cron job logs</h1>
+			<PageHeader className={styles.header} title="Cron job logs" />
 
 			<table className={styles.health}>
 				<thead>

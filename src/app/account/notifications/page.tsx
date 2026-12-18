@@ -1,13 +1,12 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { loginHref } from "@/lib/auth/return-to";
-import { Link } from "@/components/ui/link";
 import { auth } from "@/auth";
 import { getNotifications } from "@/components/notifications/notification-actions";
 import { NotificationFeed } from "@/components/notifications/notification-feed";
 import { getDictionary } from "@/lib/i18n/get-dictionary";
+import { PageHeader } from "@/components/ui/page-header/page-header";
 import styles from "./notifications.module.sass";
-import { InlineChevron } from "@/components/ui/inline-chevron";
 import { Bell } from "lucide-react";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -26,14 +25,12 @@ export default async function AccountNotificationsPage() {
 
 	return (
 		<div className={styles.wrapper}>
-			<Link href="/account" className={styles.back_link}>
-				<InlineChevron direction="left" />
-				{dict.notifications.backToAccount}
-			</Link>
-			<h1 className={styles.title}>
-				<Bell size={20} className={styles.title_icon} />
-				{dict.notifications.title}
-			</h1>
+			<PageHeader
+				className={styles.header}
+				back={{ href: "/account", label: dict.notifications.backToAccount }}
+				icon={Bell}
+				title={dict.notifications.title}
+			/>
 			<NotificationFeed notifications={notifications} />
 		</div>
 	);

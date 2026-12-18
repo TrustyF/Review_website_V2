@@ -2,8 +2,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Clickable } from "@/components/ui/clickable";
-import { useIsAdmin } from "@/lib/use-is-admin";
-import { useIsMobileViewport } from "@/lib/use-is-mobile-viewport";
+import { useIsDesktopAdmin } from "@/lib/use-is-desktop-admin";
 import {
 	publishMediaEdits,
 	saveReview,
@@ -23,10 +22,7 @@ type Props = {
 // Edits stage into media-publish-store instead of hitting the DB, so an admin can preview
 // options live. This button commits the draft with one shared revalidation instead of many.
 export function MediaPublishButton({ mediaId }: Props) {
-	const sessionIsAdmin = useIsAdmin();
-	const isMobileViewport = useIsMobileViewport();
-	// Mobile admin edits are intentionally unsupported.
-	const isAdmin = sessionIsAdmin && !isMobileViewport;
+	const isAdmin = useIsDesktopAdmin();
 	const draft = useMediaPublishStore((s) => s.draft);
 	const clear = useMediaPublishStore((s) => s.clear);
 	const router = useRouter();

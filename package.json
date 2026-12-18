@@ -11,6 +11,7 @@
 		"lint": "eslint && npm run lint:colors && npm run lint:styles",
 		"lint:colors": "node scripts/check-color-literals.mjs",
 		"lint:styles": "stylelint \"src/**/*.sass\"",
+		"check:dupes": "node scripts/check-duplicates.mjs",
 		"format": "biome check --write .",
 		"format:check": "biome check .",
 		"prepare": "husky",

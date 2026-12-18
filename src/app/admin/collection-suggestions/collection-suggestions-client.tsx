@@ -12,6 +12,7 @@ import {
 	dismissCollectionSuggestion,
 } from "@/components/collections/collection-admin-actions";
 import type { CollectionSuggestion } from "@/server/collections/collection-suggestions";
+import { PageHeader } from "@/components/ui/page-header/page-header";
 import styles from "./collection-suggestions.module.sass";
 import { Checkbox } from "@/components/ui/checkbox/checkbox";
 
@@ -35,18 +36,11 @@ export function CollectionSuggestionsClient({
 	).length;
 	return (
 		<div className={styles.wrapper}>
-			<div className={styles.header}>
-				<div>
-					<h1 className={styles.title}>Collection suggestions</h1>
-					<p className={styles.subtitle}>
-						Titles sharing a name that aren&apos;t grouped yet. Untick the ones
-						that don&apos;t belong, then create or dismiss.
-					</p>
-				</div>
-				<span className={styles.count}>
-					{suggestions.length} groups · {mixed} mixing types
-				</span>
-			</div>
+			<PageHeader
+				title="Collection suggestions"
+				subtitle="Titles sharing a name that aren't grouped yet. Untick the ones that don't belong, then create or dismiss."
+				count={`${suggestions.length} groups · ${mixed} mixing types`}
+			/>
 			{suggestions.length === 0 ? (
 				<p className={styles.empty}>Nothing left to suggest.</p>
 			) : (

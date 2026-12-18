@@ -4,8 +4,7 @@ import { createPortal } from "react-dom";
 import { ImageIcon } from "lucide-react";
 import { MediaCardRecord } from "@/components/media/types";
 import { Hitbox } from "@/components/ui/hitbox";
-import { useIsAdmin } from "@/lib/use-is-admin";
-import { useIsMobileViewport } from "@/lib/use-is-mobile-viewport";
+import { useIsDesktopAdmin } from "@/lib/use-is-desktop-admin";
 import { useImageEditPopover } from "@/components/media/media-management/media-detail-inline-editor/use-image-edit-popover";
 import { EditImagePopover } from "@/components/media/media-management/media-detail-inline-editor/edit-image-popover";
 import {
@@ -35,10 +34,7 @@ export function PosterQuickEditButton({
 	onPosterChange,
 	hitboxPadding = 15,
 }: Props) {
-	const sessionIsAdmin = useIsAdmin();
-	const isMobileViewport = useIsMobileViewport();
-	// Mobile admin edits are intentionally unsupported (same rule as MediaEditButton).
-	const isAdmin = sessionIsAdmin && !isMobileViewport;
+	const isAdmin = useIsDesktopAdmin();
 
 	const [popoverStyle, setPopoverStyle] = useState<CSSProperties | null>(null);
 	// The portaled popover's own root — see the outside-click comment below.

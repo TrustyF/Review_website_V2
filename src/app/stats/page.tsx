@@ -3,6 +3,7 @@ import { ChartNoAxesCombined } from "lucide-react";
 import { getStats } from "@/components/stats/stats-actions";
 import { StatsPageClient } from "@/components/stats/stats-page-client";
 import { getDictionary } from "@/lib/i18n/get-dictionary";
+import { PageHeader } from "@/components/ui/page-header/page-header";
 import styles from "./stats.module.sass";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -20,12 +21,7 @@ export default async function StatsPage() {
 
 	return (
 		<div className={styles.wrapper}>
-			<div className={styles.header}>
-				<h1 className={styles.title}>
-					<ChartNoAxesCombined size={20} className={styles.title_icon} />
-					{dict.stats.title}
-				</h1>
-			</div>
+			<PageHeader icon={ChartNoAxesCombined} title={dict.stats.title} />
 			<StatsPageClient initialStats={stats} />
 		</div>
 	);

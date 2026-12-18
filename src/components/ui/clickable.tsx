@@ -6,7 +6,7 @@ type Props = {
 	className?: string | undefined;
 	style?: CSSProperties | undefined;
 	title?: string | undefined;
-	disabled?: boolean;
+	disabled?: boolean | undefined;
 	ref?: Ref<HTMLDivElement>;
 	"aria-label"?: string | undefined;
 	"aria-pressed"?: boolean | undefined;

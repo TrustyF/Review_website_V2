@@ -1,10 +1,10 @@
-import { Link } from "@/components/ui/link";
 import { dbPublic } from "@/server/db/client";
 import { toMediaCardRecord, toMediaRecord } from "@/components/media/types";
 import { LazyMediaGrid } from "@/components/media/media-grids/lazy-media-grid/lazy-media-grid";
 import { EnrichmentStatus, Prisma } from "@prisma/client";
 import { type MediaKind, mediaKindWhere } from "@/lib/media-kind";
 import { getDictionary } from "@/lib/i18n/get-dictionary";
+import { PageHeader } from "@/components/ui/page-header/page-header";
 import styles from "./recent-media-list-page.module.sass";
 
 type Props = {
@@ -39,12 +39,11 @@ export async function RecentMediaListPage({
 
 	return (
 		<div className={styles.wrapper}>
-			<div className={styles.header}>
-				<h1 className={styles.title}>{title}</h1>
-				<Link href={backHref} className={styles.back_link}>
-					{dict.media.recentBackToRating}
-				</Link>
-			</div>
+			<PageHeader
+				className={styles.header}
+				back={{ href: backHref, label: dict.media.recentBackToRating }}
+				title={title}
+			/>
 			<LazyMediaGrid items={mediaList} />
 		</div>
 	);

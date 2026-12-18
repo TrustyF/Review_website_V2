@@ -2,15 +2,14 @@
 import { MediaCardRecord, MediaRecord } from "@/components/media/types";
 import { RatedTierGrid } from "@/components/media/media-grids/rated-tier-grid/rated-tier-grid";
 import { LazyMediaGrid } from "@/components/media/media-grids/lazy-media-grid/lazy-media-grid";
-import { useIsAdmin } from "@/lib/use-is-admin";
-import { useIsMobileViewport } from "@/lib/use-is-mobile-viewport";
+import { useIsDesktopAdmin } from "@/lib/use-is-desktop-admin";
 import { useListItemRemoval } from "@/components/lists/use-list-item-removal";
 import { useMediaFilter } from "@/components/media/media-grids/media-filter/use-media-filter";
 import { SeenBadge } from "@/components/watched/seen-badge/seen-badge";
 import { useDictionary } from "@/lib/i18n/i18n-context";
 import { MediaCardDisplayProvider } from "@/components/media/media-card-display-context";
 import styles from "./list-media-view.module.sass";
-import { Clickable } from "@/components/ui/clickable";
+import { CornerRemoveButton } from "@/components/media/media-grids/corner-remove-button/corner-remove-button";
 
 type Props = {
 	listId: number;
@@ -28,10 +27,7 @@ export function ListMediaView({
 	seenMediaIds,
 }: Props) {
 	const dict = useDictionary();
-	const sessionIsAdmin = useIsAdmin();
-	const isMobileViewport = useIsMobileViewport();
-	// Mobile admin edits are intentionally unsupported.
-	const isAdmin = sessionIsAdmin && !isMobileViewport;
+	const isAdmin = useIsDesktopAdmin();
 	const { removingId, handleRemove } = useListItemRemoval(listId);
 	const { filteredMedia } = useMediaFilter(media);
 
@@ -41,14 +37,11 @@ export function ListMediaView({
 				<SeenBadge type={item.type} className={styles.seen_badge} />
 			)}
 			{isAdmin && (
-				<Clickable
-					className={styles.remove_button}
-					data-reveal-on-hover
+				<CornerRemoveButton
 					aria-label={`Remove ${item.title} from list`}
 					disabled={removingId === item.id}
-					onClick={() => handleRemove(item.id)}>
-					×
-				</Clickable>
+					onClick={() => handleRemove(item.id)}
+				/>
 			)}
 		</>
 	);

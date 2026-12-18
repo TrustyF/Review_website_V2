@@ -4,4 +4,4 @@ focus: trace
 weight: 1
 ---
 
-The control is gated with useIsAdmin and useIsMobileViewport
+The control is gated with useIsDesktopAdmin (admin and not mobile)

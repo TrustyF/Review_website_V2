@@ -5,6 +5,7 @@ import { toMediaCardRecord, toMediaRecord } from "@/components/media/types";
 import { LazyMediaGrid } from "@/components/media/media-grids/lazy-media-grid/lazy-media-grid";
 import { MediaCardDisplayProvider } from "@/components/media/media-card-display-context";
 import { getDictionary } from "@/lib/i18n/get-dictionary";
+import { PageHeader } from "@/components/ui/page-header/page-header";
 import styles from "./genre-media-list-page.module.sass";
 
 type Props = {
@@ -42,12 +43,7 @@ export async function GenreMediaListPage({ name }: Props) {
 
 	return (
 		<div className={styles.wrapper}>
-			<div className={styles.header}>
-				<h1 className={styles.title}>{name}</h1>
-				<span className={styles.count}>
-					{dict.stats.titleCount(media.length)}
-				</span>
-			</div>
+			<PageHeader title={name} count={dict.stats.titleCount(media.length)} />
 			{media.length === 0 ? (
 				<p className={styles.empty}>{dict.lists.emptyMedia}</p>
 			) : (

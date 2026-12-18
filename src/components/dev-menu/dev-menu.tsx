@@ -1,8 +1,7 @@
 "use client";
 import { useTransition } from "react";
 import { Link } from "@/components/ui/link";
-import { useIsAdmin } from "@/lib/use-is-admin";
-import { useIsMobileViewport } from "@/lib/use-is-mobile-viewport";
+import { useIsDesktopAdmin } from "@/lib/use-is-desktop-admin";
 import { useDictionary } from "@/lib/i18n/i18n-context";
 import { forceRevalidateAll } from "./dev-menu-actions";
 import styles from "./dev-menu.module.sass";
@@ -14,11 +13,7 @@ const isDev = process.env.NODE_ENV === "development";
 // Dev routes dev-only; Tools work in production for admins.
 export function DevMenu() {
 	const dict = useDictionary();
-	const sessionIsAdmin = useIsAdmin();
-	const isMobileViewport = useIsMobileViewport();
-	// Mobile admin edits are intentionally unsupported (see nav-admin-links.tsx
-	// for the same rule applied to the navbar's own admin links).
-	const isAdmin = sessionIsAdmin && !isMobileViewport;
+	const isAdmin = useIsDesktopAdmin();
 	const [isPending, startTransition] = useTransition();
 
 	if (!isAdmin) return null;

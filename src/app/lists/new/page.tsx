@@ -2,6 +2,7 @@
 import { useRouter } from "next/navigation";
 import { ListForm } from "@/components/lists/list-form/list-form";
 import { createList } from "@/components/lists/list-actions";
+import { PageHeader } from "@/components/ui/page-header/page-header";
 import styles from "./new-list.module.sass";
 
 export default function NewListPage() {
@@ -9,7 +10,7 @@ export default function NewListPage() {
 
 	return (
 		<div className={styles.wrapper}>
-			<h1>New list</h1>
+			<PageHeader className={styles.header} title="New list" />
 			<ListForm
 				initial={{
 					title: "",

@@ -13,8 +13,7 @@ import {
 	ReviewBody,
 	ReviewSpoilerProvider,
 } from "@/components/media/media-cards/media-card/review-body";
-import { useIsAdmin } from "@/lib/use-is-admin";
-import { useIsMobileViewport } from "@/lib/use-is-mobile-viewport";
+import { useIsDesktopAdmin } from "@/lib/use-is-desktop-admin";
 import { useFeaturedManagerStore } from "@/components/home/featured-review/featured-manager/featured-manager-store";
 import { FeaturedReviewCardMobile } from "./featured-review-card-mobile";
 import { FeaturedReviewPicker } from "./featured-review-picker";
@@ -36,10 +35,7 @@ type Props = {
 
 // The homepage's hero, plus a filmstrip of other recent reviews below it — clicking one swaps it into the hero instead of linking away. Not a MediaCardShell variant: this wants a full-width banner backdrop and a body teaser, which the grid-oriented cards don't do.
 export function FeaturedReview({ items }: Props) {
-	const sessionIsAdmin = useIsAdmin();
-	const isMobileViewport = useIsMobileViewport();
-	// Mobile admin edits are intentionally unsupported (same rule as nav-admin-links.tsx).
-	const isAdmin = sessionIsAdmin && !isMobileViewport;
+	const isAdmin = useIsDesktopAdmin();
 	const openFeaturedManager = useFeaturedManagerStore((s) => s.open);
 	const [index, setIndex] = useState(0);
 	// Which way the picker selection last moved, so the next card slides in from the right side.

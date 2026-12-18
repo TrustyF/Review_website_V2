@@ -4,6 +4,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { ListForm } from "@/components/lists/list-form/list-form";
 import { createList } from "@/components/lists/list-actions";
 import { linkRecommendationRequestToList } from "@/components/recommendations/recommendation-request-actions";
+import { PageHeader } from "@/components/ui/page-header/page-header";
 import styles from "./new-list.module.sass";
 
 // Also reachable via ?requestId=… (recommendation-requests-panel.tsx's
@@ -64,7 +65,7 @@ export default function NewUserListPage({
 
 	return (
 		<div className={styles.wrapper}>
-			<h1>New list</h1>
+			<PageHeader className={styles.header} title="New list" />
 			<Suspense>
 				<NewUserListForm id={id} />
 			</Suspense>

@@ -1,13 +1,12 @@
 import { redirect } from "next/navigation";
 import { loginHref } from "@/lib/auth/return-to";
 import { auth } from "@/auth";
-import { Link } from "@/components/ui/link";
 import { db } from "@/server/db/client";
 import { ListPreviewCard } from "@/components/lists/list-preview-card/list-preview-card";
 import { getDictionary } from "@/lib/i18n/get-dictionary";
 import { getLocale } from "@/lib/i18n/get-locale";
+import { PageHeader } from "@/components/ui/page-header/page-header";
 import styles from "./my-lists-page.module.sass";
-import { InlineChevron } from "@/components/ui/inline-chevron";
 import { LayoutGrid } from "lucide-react";
 
 // Server Component for /account/lists: every recommendation list targeting the signed-in user; the click-through for account/page.tsx's recommendations panel.
@@ -25,16 +24,12 @@ export async function MyListsPage() {
 
 	return (
 		<div className={styles.wrapper}>
-			<Link href="/account" className={styles.back_link}>
-				<InlineChevron direction="left" />
-				{dict.account.backToAccount}
-			</Link>
-			<div className={styles.header}>
-				<h1 className={styles.title}>
-					<LayoutGrid size={20} className={styles.title_icon} />
-					{dict.account.recommendations}
-				</h1>
-			</div>
+			<PageHeader
+				className={styles.header}
+				back={{ href: "/account", label: dict.account.backToAccount }}
+				icon={LayoutGrid}
+				title={dict.account.recommendations}
+			/>
 
 			{lists.length === 0 ? (
 				<p className={styles.empty}>{dict.account.recommendationsEmpty}</p>

@@ -1,15 +1,14 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { loginHref } from "@/lib/auth/return-to";
-import { Link } from "@/components/ui/link";
 import { auth } from "@/auth";
 import { db } from "@/server/db/client";
 import { getDictionary } from "@/lib/i18n/get-dictionary";
 import { AccountSettingsForm } from "@/components/account/account-settings-form/account-settings-form";
 import { ChangePasswordSection } from "@/components/account/change-password-section/change-password-section";
 // import { DeleteAccountSection } from "@/components/account/delete-account-section/delete-account-section";
+import { PageHeader } from "@/components/ui/page-header/page-header";
 import styles from "./settings.module.sass";
-import { InlineChevron } from "@/components/ui/inline-chevron";
 import { Settings } from "lucide-react";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -40,14 +39,12 @@ export default async function AccountSettingsPage() {
 
 	return (
 		<div className={styles.wrapper}>
-			<Link href="/account" className={styles.back_link}>
-				<InlineChevron direction="left" />
-				{dict.account.backToAccount}
-			</Link>
-			<h1 className={styles.title}>
-				<Settings size={20} className={styles.title_icon} />
-				{dict.account.settingsTitle}
-			</h1>
+			<PageHeader
+				className={styles.header}
+				back={{ href: "/account", label: dict.account.backToAccount }}
+				icon={Settings}
+				title={dict.account.settingsTitle}
+			/>
 			<AccountSettingsForm
 				initial={{
 					preferredLanguage: user.preferredLanguage,

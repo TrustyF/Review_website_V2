@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { getDictionary } from "@/lib/i18n/get-dictionary";
-import { WatchlistPage } from "@/components/watchlist/watchlist-page/watchlist-page";
+import { PersonalMediaPage } from "@/components/account/personal-media-page/personal-media-page";
 
 export async function generateMetadata(): Promise<Metadata> {
 	const dict = await getDictionary();
@@ -8,5 +8,5 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default function Watchlist() {
-	return <WatchlistPage />;
+	return <PersonalMediaPage kind="watchlist" />;
 }

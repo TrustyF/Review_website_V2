@@ -24,7 +24,7 @@ Sections are separated by **whitespace, not boxes**. Home sections have no backg
 - One centred column of `$content-width` (950px). At 1440px the content starts at x=245. Things align to that left edge; nothing is centred within it except deliberately centred moments (the explore mood picker, the hero dots).
 - Home sections sit roughly 340-390px apart (top to top) at desktop, which leaves a lot of air between them. A new section should not be tighter than its neighbours.
 - Grids are 6 posters across at desktop, with `$mini-card-gap` (1.25rem) between them.
-- Page tops (Lists, Stats, Reviews, Activity) start with the `page-header` mixin: a dim icon, then the page title. Content starts about 2.5rem below.
+- Page tops (Lists, Stats, Reviews, Activity) start with `PageHeader`: an optional back link, a dim icon, then the page title, with any count or action on the right. Content starts about 2.5rem below.
 
 ## Type
 
@@ -40,7 +40,7 @@ Hierarchy, as rendered:
 |---|---|---|
 | Hero title | 2rem / 700 | `--foreground` |
 | Home section title | 1.65rem / 600 | `--foreground` |
-| Page title | 1.5rem (`page-title-icon`) | `--foreground` |
+| Page title | 1.5rem (`PageHeader`) | `--foreground` |
 | Media page section title ("Details", "More like this") | ~1.25rem / 600, hairline rule under | `--foreground` |
 | Card title (list card) | 0.95rem / 600 | `--foreground` |
 | Section subtitle, secondary links | 0.85rem / 400 | `--accent2` |

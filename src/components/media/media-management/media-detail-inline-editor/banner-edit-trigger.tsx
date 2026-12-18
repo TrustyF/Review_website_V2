@@ -3,8 +3,7 @@ import { useRef, useState } from "react";
 import { MediaRecord } from "@/components/media/types";
 import { MediaBanner } from "@/components/media/primitives/banner";
 import { getAlternativeBanners } from "@/components/media/media-management/media-editor/media-image-actions";
-import { useIsAdmin } from "@/lib/use-is-admin";
-import { useIsMobileViewport } from "@/lib/use-is-mobile-viewport";
+import { useIsDesktopAdmin } from "@/lib/use-is-desktop-admin";
 import { useImageEditPopover } from "@/components/media/media-management/media-detail-inline-editor/use-image-edit-popover";
 import { EditImagePopover } from "@/components/media/media-management/media-detail-inline-editor/edit-image-popover";
 import { useMediaPublishStore } from "@/components/media/media-management/media-detail-inline-editor/media-publish-store";
@@ -35,10 +34,7 @@ export function BannerEditTrigger({
 	backdropClassName,
 	grainOpacity,
 }: Props) {
-	const sessionIsAdmin = useIsAdmin();
-	const isMobileViewport = useIsMobileViewport();
-	// Mobile admin edits are intentionally unsupported.
-	const isAdmin = sessionIsAdmin && !isMobileViewport;
+	const isAdmin = useIsDesktopAdmin();
 	const draft = useMediaPublishStore((s) => s.draft);
 	const stageBanner = useMediaPublishStore((s) => s.stageBanner);
 	const stageBannerFocus = useMediaPublishStore((s) => s.stageBannerFocus);

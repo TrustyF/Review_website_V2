@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { db } from "@/server/db/client";
 import { EditListForm } from "@/components/lists/edit-list-form/edit-list-form";
+import { PageHeader } from "@/components/ui/page-header/page-header";
 import styles from "./edit-list.module.sass";
 
 export const metadata: Metadata = { title: "Edit list" };
@@ -20,7 +21,7 @@ export default async function EditListPage({
 
 	return (
 		<div className={styles.wrapper}>
-			<h1>Edit list</h1>
+			<PageHeader className={styles.header} title="Edit list" />
 			<EditListForm
 				listId={list.id}
 				initial={{

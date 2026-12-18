@@ -22,8 +22,7 @@ import type { ListTier } from "@prisma/client";
 import { MediaRecord } from "@/components/media/types";
 import { setListTiers } from "@/components/lists/list-actions";
 import { useListItemRemoval } from "@/components/lists/use-list-item-removal";
-import { useIsAdmin } from "@/lib/use-is-admin";
-import { useIsMobileViewport } from "@/lib/use-is-mobile-viewport";
+import { useIsDesktopAdmin } from "@/lib/use-is-desktop-admin";
 import { useMediaFilter } from "@/components/media/media-grids/media-filter/use-media-filter";
 import { isFilterActive } from "@/components/media/media-grids/media-filter/media-filter";
 import { useDictionary } from "@/lib/i18n/i18n-context";
@@ -65,10 +64,7 @@ function rowOf(rows: Rows, id: UniqueIdentifier): RowKey | undefined {
 // Lettered S–D rows plus an unplaced pool; admins drag posters between and within rows. Dragging is disabled while a filter is active or for non-admins.
 export function TierList({ listId, media, tiers, seenMediaIds }: Props) {
 	const dict = useDictionary();
-	const sessionIsAdmin = useIsAdmin();
-	const isMobileViewport = useIsMobileViewport();
-	// Mobile admin edits are intentionally unsupported.
-	const isAdmin = sessionIsAdmin && !isMobileViewport;
+	const isAdmin = useIsDesktopAdmin();
 	const { removingId, handleRemove } = useListItemRemoval(listId);
 	const [saveError, setSaveError] = useState<string | null>(null);
 	const { filter, filteredMedia } = useMediaFilter(media);

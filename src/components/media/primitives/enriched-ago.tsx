@@ -1,7 +1,6 @@
 "use client";
 
-import { useIsAdmin } from "@/lib/use-is-admin";
-import { useIsMobileViewport } from "@/lib/use-is-mobile-viewport";
+import { useIsDesktopAdmin } from "@/lib/use-is-desktop-admin";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -13,7 +12,7 @@ function formatDaysAgo(date: Date): string {
 	return `${days} days ago`;
 }
 
-// Admin-only. Same client-side useIsAdmin gate as MediaEditButton, since this sits inside a server-rendered page rather than behind its own route.
+// Admin-only. Same client-side useIsDesktopAdmin gate as MediaEditButton, since this sits inside a server-rendered page rather than behind its own route.
 export function EnrichedAgo({
 	lastEnrichedAt,
 	className,
@@ -21,10 +20,7 @@ export function EnrichedAgo({
 	lastEnrichedAt: Date | null;
 	className?: string | undefined;
 }) {
-	const sessionIsAdmin = useIsAdmin();
-	const isMobileViewport = useIsMobileViewport();
-	// Mobile admin edits are intentionally unsupported (same rule as nav-admin-links.tsx).
-	const isAdmin = sessionIsAdmin && !isMobileViewport;
+	const isAdmin = useIsDesktopAdmin();
 	if (!isAdmin) return null;
 
 	return (

@@ -2,14 +2,13 @@
 import type { MediaKind } from "@/lib/media-kind";
 import { Eye } from "lucide-react";
 import { useWatched } from "@/components/watched/watched-context";
-import { Clickable } from "@/components/ui/clickable";
+import { MediaActionButton } from "@/components/media/media-action-button/media-action-button";
 import { Tip } from "@/components/tips/tip/tip";
 import {
 	alreadyWatchedLabel,
 	markAsWatchedLabel,
 } from "@/components/media/media-verb-labels";
 import { useDictionary } from "@/lib/i18n/i18n-context";
-import styles from "./watched-button.module.sass";
 
 type Props = {
 	mediaId: number;
@@ -38,17 +37,14 @@ export function WatchedButton({
 
 	return (
 		<Tip id="watched" text={dict.tips.watched} after="watchlist">
-			<Clickable
-				className={
-					className ? `${styles.trigger} ${className}` : styles.trigger
-				}
+			<MediaActionButton
+				icon={<Eye size={16} />}
+				label={label}
+				pressed={isWatched}
 				disabled={!watched.ready}
-				aria-pressed={isWatched}
-				title={label}
-				aria-label={label}
-				onClick={() => watched.toggle(mediaId)}>
-				<Eye size={16} />
-			</Clickable>
+				className={className}
+				onClick={() => watched.toggle(mediaId)}
+			/>
 		</Tip>
 	);
 }

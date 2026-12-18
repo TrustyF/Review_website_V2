@@ -98,28 +98,6 @@ $navbar-real-height-mobile: 2.5rem
   transform: translateX(-0.5rem)
   transition: top 0.25s ease
 
-// h1 + nav icon flex pairing — separate from page-header which positions the row
-@mixin page-title-icon
-  display: flex
-  flex-flow: row
-  align-items: center
-  gap: 0.6rem
-  font-size: 1.5rem
-
-// Applied to icon only — h1 keeps inherited foreground color
-@mixin page-title-icon-color
-  color: var(--accent1)
-  flex-shrink: 0
-
-// Shared h1 + optional action row (wraps on narrow); was per-page, now centralized
-@mixin page-header
-  display: flex
-  flex-flow: row wrap
-  align-items: baseline
-  justify-content: space-between
-  gap: 0.75rem
-  margin-bottom: 2rem
-
 // Feed-entry mount animation — @keyframes are scoped per CSS Module file, so this
 // must be @include'd at each file's top level (not nested in a selector) to give
 // that file its own local "entry-enter" name matching feed-entry-shell's reference.

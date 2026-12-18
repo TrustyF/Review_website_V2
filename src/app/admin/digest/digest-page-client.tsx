@@ -1,6 +1,7 @@
 "use client";
 import { SyntheticEvent, useEffect, useRef, useState } from "react";
 import { Clickable } from "@/components/ui/clickable";
+import { PageHeader } from "@/components/ui/page-header/page-header";
 import styles from "./digest.module.sass";
 import { DigestBannerForm } from "./digest-banner-form";
 import { DigestBannerOverride } from "./digest-banner-actions";
@@ -56,7 +57,7 @@ export function DigestPageClient({ initial, initialRun }: Props) {
 	return (
 		<div className={styles.layout}>
 			<div className={styles.column}>
-				<h1>Digest</h1>
+				<PageHeader className={styles.header} title="Digest" />
 				<DigestReviewsPanel refreshSignal={reviewsKey} />
 				<h2 className={styles.section_heading}>Banner</h2>
 				<DigestBannerForm

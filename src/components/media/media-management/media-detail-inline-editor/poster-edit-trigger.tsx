@@ -3,8 +3,7 @@ import { MediaRecord } from "@/components/media/types";
 import { MediaPoster } from "@/components/media/primitives/poster";
 import { Hitbox } from "@/components/ui/hitbox";
 import { getAlternativePosters } from "@/components/media/media-management/media-editor/media-image-actions";
-import { useIsAdmin } from "@/lib/use-is-admin";
-import { useIsMobileViewport } from "@/lib/use-is-mobile-viewport";
+import { useIsDesktopAdmin } from "@/lib/use-is-desktop-admin";
 import { useImageEditPopover } from "@/components/media/media-management/media-detail-inline-editor/use-image-edit-popover";
 import { EditImagePopover } from "@/components/media/media-management/media-detail-inline-editor/edit-image-popover";
 import { useMediaPublishStore } from "@/components/media/media-management/media-detail-inline-editor/media-publish-store";
@@ -18,10 +17,7 @@ type Props = {
 // Drop-in replacement for a plain <MediaPoster> — click to open a picker anchored below it.
 // Every type has some way to browse alternates, so unlike BannerEditTrigger this never gates on type.
 export function PosterEditTrigger({ media, ratio }: Props) {
-	const sessionIsAdmin = useIsAdmin();
-	const isMobileViewport = useIsMobileViewport();
-	// Mobile admin edits are intentionally unsupported.
-	const isAdmin = sessionIsAdmin && !isMobileViewport;
+	const isAdmin = useIsDesktopAdmin();
 	const draft = useMediaPublishStore((s) => s.draft);
 	const stagePoster = useMediaPublishStore((s) => s.stagePoster);
 	const draftPreviewSrc =

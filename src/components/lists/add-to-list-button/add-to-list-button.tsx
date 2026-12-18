@@ -9,8 +9,7 @@ import {
 } from "@/components/lists/list-actions";
 import { UserPicker } from "@/components/lists/list-form/user-picker";
 import { Plus } from "lucide-react";
-import { useIsAdmin } from "@/lib/use-is-admin";
-import { useIsMobileViewport } from "@/lib/use-is-mobile-viewport";
+import { useIsDesktopAdmin } from "@/lib/use-is-desktop-admin";
 import { useOutsideClick } from "@/lib/use-outside-click";
 import { fuzzySearch } from "@/lib/fuzzy-search";
 import { Clickable } from "@/components/ui/clickable";
@@ -39,10 +38,7 @@ const LIST_FUSE_OPTIONS = {
 
 // Toggles list membership optimistically, rolling back on failure rather than waiting on the round trip.
 export function AddToListButton({ mediaId, memberLists, className }: Props) {
-	const sessionIsAdmin = useIsAdmin();
-	const isMobileViewport = useIsMobileViewport();
-	// Mobile admin edits are intentionally unsupported.
-	const isAdmin = sessionIsAdmin && !isMobileViewport;
+	const isAdmin = useIsDesktopAdmin();
 	const [isOpen, setIsOpen] = useState(false);
 	const [memberIds, setMemberIds] = useState(
 		() => new Set(memberLists.map((l) => l.id)),

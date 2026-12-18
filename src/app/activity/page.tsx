@@ -3,6 +3,7 @@ import { getActivityFeed } from "@/components/activity/activity-actions";
 import { ActivityFeed } from "@/components/activity/activity-feed/activity-feed";
 import { ActivityIcon } from "@/components/icons/activity-icon";
 import { getDictionary } from "@/lib/i18n/get-dictionary";
+import { PageHeader } from "@/components/ui/page-header/page-header";
 import styles from "./activity.module.sass";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -18,12 +19,7 @@ export default async function ActivityPage() {
 
 	return (
 		<div className={styles.wrapper}>
-			<div className={styles.header}>
-				<h1 className={styles.title}>
-					<ActivityIcon size={20} className={styles.title_icon} />
-					{dict.nav.activity}
-				</h1>
-			</div>
+			<PageHeader icon={ActivityIcon} title={dict.nav.activity} />
 			<ActivityFeed entries={entries} rowGap="1.25rem" />
 		</div>
 	);

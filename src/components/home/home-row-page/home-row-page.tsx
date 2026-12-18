@@ -6,6 +6,7 @@ import { MediaCardDisplayProvider } from "@/components/media/media-card-display-
 import { groupByYear } from "@/components/media/media-grids/media-sort/media-sort";
 import { MediaSortIcon } from "@/components/media/media-grids/media-sort/media-sort-icon";
 import { getDictionary } from "@/lib/i18n/get-dictionary";
+import { PageHeader } from "@/components/ui/page-header/page-header";
 import styles from "./home-row-page.module.sass";
 
 // Year sections by any date, like the catalog pages' date sorts.
@@ -45,18 +46,12 @@ export async function HomeRowPage({
 	const dict = await getDictionary();
 	return (
 		<div className={styles.wrapper}>
-			<div className={styles.header}>
-				<div>
-					<h1 className={styles.title}>
-						<Icon size={20} className={styles.title_icon} />
-						{title}
-					</h1>
-					<p className={styles.subtitle}>{subtitle}</p>
-				</div>
-				<span className={styles.count}>
-					{dict.stats.titleCount(media.length)}
-				</span>
-			</div>
+			<PageHeader
+				icon={Icon}
+				title={title}
+				subtitle={subtitle}
+				count={dict.stats.titleCount(media.length)}
+			/>
 			{media.length === 0 ? (
 				<p className={styles.empty}>{dict.lists.emptyMedia}</p>
 			) : (

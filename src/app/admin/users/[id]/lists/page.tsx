@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { auth } from "@/auth";
-import { Link } from "@/components/ui/link";
 import { db } from "@/server/db/client";
 import { getRecommendationTarget } from "@/components/lists/list-actions";
 import { ListPreviewCard } from "@/components/lists/list-preview-card/list-preview-card";
 import { displayName } from "@/lib/display-name";
 import { getLocale } from "@/lib/i18n/get-locale";
+import { PageHeader } from "@/components/ui/page-header/page-header";
+import { AdminListLink } from "@/components/lists/admin-list-link/admin-list-link";
 import styles from "./user-lists.module.sass";
 
 // Full grid of one user's recommendation lists, reached from /admin/users/[id]. "New list"
@@ -45,12 +46,15 @@ export default async function AdminUserListsPage({
 
 	return (
 		<div className={styles.wrapper}>
-			<div className={styles.header}>
-				<h1>Made for {displayName(target)}</h1>
-				<Link href={`/admin/users/${id}/lists/new`} className={styles.new_link}>
-					New list
-				</Link>
-			</div>
+			<PageHeader
+				className={styles.header}
+				title={`Made for ${displayName(target)}`}
+				action={
+					<AdminListLink href={`/admin/users/${id}/lists/new`}>
+						New list
+					</AdminListLink>
+				}
+			/>
 
 			{lists.length === 0 ? (
 				<p className={styles.empty}>Nothing recommended to this user yet.</p>

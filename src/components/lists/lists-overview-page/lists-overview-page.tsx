@@ -2,9 +2,10 @@ import { CSSProperties } from "react";
 import { LayoutGrid } from "lucide-react";
 import { db } from "@/server/db/client";
 import { ListPreviewCard } from "@/components/lists/list-preview-card/list-preview-card";
-import { NewListLink } from "@/components/lists/new-list-link/new-list-link";
+import { AdminListLink } from "@/components/lists/admin-list-link/admin-list-link";
 import { getDictionary } from "@/lib/i18n/get-dictionary";
 import { getLocale } from "@/lib/i18n/get-locale";
+import { PageHeader } from "@/components/ui/page-header/page-header";
 import styles from "./lists-overview-page.module.sass";
 
 // Server Component for /lists: every list, newest first.
@@ -22,13 +23,11 @@ export async function ListsOverviewPage() {
 
 	return (
 		<div className={styles.wrapper}>
-			<div className={styles.header}>
-				<h1 className={styles.title}>
-					<LayoutGrid size={20} className={styles.title_icon} />
-					{dict.nav.lists}
-				</h1>
-				<NewListLink />
-			</div>
+			<PageHeader
+				icon={LayoutGrid}
+				title={dict.nav.lists}
+				action={<AdminListLink href="/lists/new">New list</AdminListLink>}
+			/>
 
 			{lists.length === 0 ? (
 				<p className={styles.empty}>{dict.lists.empty}</p>

@@ -6,7 +6,7 @@ import { toMediaRecord } from "@/components/media/types";
 import { AddMediaToList } from "@/components/lists/add-media-to-list/add-media-to-list";
 import { TierList } from "@/components/lists/tier-list/tier-list";
 import { ListMediaView } from "@/components/lists/list-media-view/list-media-view";
-import { EditListLink } from "@/components/lists/edit-list-link/edit-list-link";
+import { AdminListLink } from "@/components/lists/admin-list-link/admin-list-link";
 import { ListIdBadge } from "@/components/lists/list-id-badge/list-id-badge";
 import { ListWatchedProgress } from "@/components/lists/list-watched-progress/list-watched-progress";
 import { BackButton } from "@/components/ui/back-button/back-button";
@@ -112,7 +112,7 @@ export async function ListDetailPage({ id }: Props) {
 								For {displayName(list.targetUser)}
 							</span>
 						)}
-						<EditListLink listId={list.id} />
+						<AdminListLink href={`/lists/${list.id}/edit`}>Edit</AdminListLink>
 					</div>
 					{description && <p className={styles.description}>{description}</p>}
 				</div>

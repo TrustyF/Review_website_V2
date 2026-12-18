@@ -21,7 +21,7 @@ Dark and quiet, with the imagery doing the talking. There's a warm near-black ba
 4. **Match the page around it.** A new home section should read like its neighbours: same header, spacing and poster treatment. Check what icons and labels are already on the same page so nothing is duplicated.
 5. **Picture it on the page.** Compare your piece against the "Smells" list in `references/visual-look.md`: a second colour, a box around a section, a filled pill, a plain-text CTA.
 6. **Check the gaps:** mobile (`$mobile-breakpoint`, 830px), reduced motion, the French strings, and the admin-only path.
-7. **Keep shared pieces shared.** If you're about to write a second copy of something (a button block, a modal shell, a dropdown), make it a component in `components/ui/` or a mixin in `variables.sass` instead, move the first copy onto it, and add it to the tables below in the same change. A shared piece missing from this guide gets rebuilt next time.
+7. **Keep shared pieces shared.** If you're about to write a second copy of something (a button block, a modal shell, a dropdown), make it a component in `components/ui/` or a mixin in `variables.sass` instead, move the first copy onto it, and add it to the tables below in the same change. A shared piece missing from this guide gets rebuilt next time. `npm run check:dupes -- <files>` lists near-copies of the files you touched.
 
 ## What to reuse
 
@@ -30,6 +30,7 @@ Dark and quiet, with the imagery doing the talking. There's a warm near-black ba
 | A media poster (any size) | `MediaPoster` (`components/media/primitives/poster.tsx`): frame, shadow, link, "new" dot, difficulty notch, load fade | a hand-made `<Image>` + border-radius |
 | A poster with rating/title below | `MediaMiniCardResolver`, configured with `MediaCardDisplayProvider` (`showTitle`, `showRating`, `showReviewIcon`, `fade`) | conditionally hiding parts by CSS |
 | A row/grid of posters | `OneRowMediaGrid` (fixed rows, columns by container width), `LazyMediaGrid`, `RatedTierGrid`, `MediaFilterGrid` | a custom flex row of posters |
+| A page's title row | `PageHeader` (`components/ui/page-header/page-header.tsx`): back link, dim icon, h1, subtitle, and a right-hand count or action. The title-row styles live only inside it | a hand-built `<h1>` + header div |
 | A home section | `HomeSectionHeader` (title, icon, subtitle, `seeAll`, `action`) inside `home-section.module.sass`'s `.wrapper`; `HomeMediaRow` for header + one poster row | a custom `<h2>` row |
 | A list (the collection kind) | `ListPreviewCard`: thumbnail, count badge, title, description, already linked | a new thumbnail tile |
 | Any click target that isn't a link | `Clickable` (`components/ui/clickable.tsx`, a `div role=button` with keyboard support). Use `Hitbox` for small icons that need a bigger hit area | `<button>`: only form `type="submit"` buttons stay native (Enter-to-submit, password managers), styled with `cta-button` |
@@ -43,13 +44,15 @@ Dark and quiet, with the imagery doing the talking. There's a warm near-black ba
 | Loading | `Spinner` for a page or panel; `<Spinner inline />` inside a list, modal or field; a route's `loading.tsx` just returns `<Spinner />` | skeletons, "Loading…" text, another spin keyframe |
 | A modal or overlay | `modal-sheet` (full-screen editor) or `modal-backdrop` + `modal-panel` (centred dialog) mixins, plus `useScrollLock(isOpen)` from `lib/use-scroll-lock.ts` | a copied fixed shell, setting `body` overflow by hand |
 | A text field | `text-input` mixin; `search-input` for search bars | a hand-written border/focus block |
-| Back navigation | `BackButton` (browser history). A link up to the parent page ("← Account") is a `Link` with `InlineChevron` and the `back-link` mixin | a hardcoded link styled by hand |
+| Back navigation | `BackButton` (browser history). A link up to the parent page ("← Account") is `PageHeader`'s `back` prop | a hardcoded link styled by hand |
+| A round icon toggle beside a media title | `MediaActionButton` (`components/media/media-action-button/`), as the watchlist and seen toggles use | another 1.6rem circle |
+| A remove × on a grid item | `CornerRemoveButton` (`media-grids/corner-remove-button/`), revealed on hover by `LazyMediaGrid` | a copied corner badge |
 | An empty state | `empty-text` mixin; `empty-overlay` centred over a chart | new grey text styles |
 | Media metadata | `MediaTitle`, `MediaReleaseDate`, `MediaRuntime`, `MediaPlatform`, etc. in `components/media/primitives/` | re-formatting dates/runtimes |
 
 A call to action should look like one. A link that matters goes into a component's existing slot (`seeAll`, a card's own link, a section's `action`) or is styled as a CTA (see Buttons below). Text dropped loosely under a row looks like a bug.
 
-**Lint enforces part of this.** `no-restricted-syntax` in `eslint.config.mjs` rejects a native `<button>` (except `type="submit"`), `<select>`, a checkbox or radio `<input>`, `alert()` / `confirm()`, and setting `body` / `documentElement` overflow by hand, everywhere outside `src/app/dev/`. Don't silence it: use the shared piece. When a new shared component replaces a native element, add a selector there too.
+**Lint enforces part of this.** `no-restricted-syntax` in `eslint.config.mjs` rejects a native `<button>` (except `type="submit"`), `<select>`, a checkbox or radio `<input>`, `alert()` / `confirm()`, setting `body` / `documentElement` overflow by hand, and a hand-written admin gate (`isAdmin && !isMobileViewport`), everywhere outside `src/app/dev/`. Don't silence it: use the shared piece. When a new shared component replaces a native element, add a selector there too.
 
 ## Design tokens
 
@@ -62,7 +65,7 @@ A call to action should look like one. A link that matters goes into a component
 
 **Sass variables and mixins** live in `src/app/styles/variables.sass` (`@use "@/app/styles/variables" as *` at the top of each module). Check the mixins before writing a block by hand; each exists because a pattern was copied and drifted:
 
-- Layout: `content-wrapper`, `page-header`, `page-title-icon` (+ `-color`), `card-section`, `sticky-group-header`, `visually-hidden`.
+- Layout: `content-wrapper`, `card-section`, `sticky-group-header`, `visually-hidden`. (A page's title row is the `PageHeader` component, not a mixin.)
 - Buttons: `cta-button` (primary pill; `cta-button(small)` in forms and panels), `compact-button` (small tinted action), `toggle-pill` (choice pill).
 - Fields: `text-input`, `search-input`.
 - Overlays: `modal-sheet($z)`, `modal-backdrop($z)`, `modal-panel($width)`.
@@ -91,7 +94,7 @@ Add your own overrides after the `@include` (width, margin, a smaller padding); 
 - **Gear (`Settings`, 16px) plus modal:** for choosing or managing a set of things that the public UI only displays (the home page's featured reviews and highlight). The gear goes in the section's header `action` slot.
 
 Either way:
-- Gate on the client with `useIsAdmin() && !useIsMobileViewport()`, because mobile admin editing is intentionally unsupported.
+- Gate on the client with `useIsDesktopAdmin()` (`lib/use-is-desktop-admin.ts`), because mobile admin editing is intentionally unsupported. A small admin text link ("New list", "Edit") is `AdminListLink`.
 - A modal is a zustand open/close store plus a component mounted once in `app/layout.tsx`.
 - Build the shell from the `modal-sheet` mixin (as `featured-manager-modal.module.sass` does), or `modal-backdrop` + `modal-panel` for a small dialog, and call `useScrollLock(isOpen)`. For a yes/no question use `confirmDialog()`, not a new modal.
 - Data comes from `"use server"` actions that start with `await requireAdmin()` and end with `revalidatePath(...)`.
@@ -113,11 +116,11 @@ Every visitor-facing string goes in `src/lib/i18n/dictionaries/en.ts`, read with
 
 ## Before calling it done
 
-Run `npx tsc --noEmit -p .`, `npx eslint <changed paths>`, `npx biome check <changed paths>`, `node scripts/check-color-literals.mjs`, and `npm run i18n:check` if strings changed. Run `npx next build` for anything non-trivial. Then reread the diff against this list:
+Run `npx tsc --noEmit -p .`, `npx eslint <changed paths>`, `npx biome check <changed paths>`, `node scripts/check-color-literals.mjs`, and `npm run i18n:check` if strings changed, and `npm run check:dupes -- <changed files>`. Run `npx next build` for anything non-trivial. Then reread the diff against this list:
 
 - Did I rebuild something that exists (poster, card, header, link, select, checkbox, modal shell, button, input, spinner)?
 - Any literal color, new radius/shadow value, or a hand-written block where a mixin exists?
-- Did I add a shared piece without listing it in this guide?
+- Did I add a shared piece without listing it in this guide? Does `check:dupes` show a near-copy of something that exists?
 - Does the section's icon or label duplicate another one on the same page?
 - Is every link or CTA styled as one, inside an existing slot?
 - Visitor-facing text in `en.ts` + French generated; admin text in English?

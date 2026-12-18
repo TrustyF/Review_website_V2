@@ -4,8 +4,7 @@ import { addMediaToList } from "@/components/lists/list-actions";
 import { MediaBrowser } from "@/components/media/media-browser/media-browser";
 import { MediaBrowserSearchResult } from "@/components/media/media-browser/media-browser-actions";
 import { Clickable } from "@/components/ui/clickable";
-import { useIsAdmin } from "@/lib/use-is-admin";
-import { useIsMobileViewport } from "@/lib/use-is-mobile-viewport";
+import { useIsDesktopAdmin } from "@/lib/use-is-desktop-admin";
 import styles from "./add-media-to-list.module.sass";
 
 type Props = {
@@ -17,10 +16,7 @@ type Props = {
 };
 
 export function AddMediaToList({ listId, excludeMediaIds, seenMediaIds }: Props) {
-	const sessionIsAdmin = useIsAdmin();
-	const isMobileViewport = useIsMobileViewport();
-	// Mobile admin edits are intentionally unsupported.
-	const isAdmin = sessionIsAdmin && !isMobileViewport;
+	const isAdmin = useIsDesktopAdmin();
 	const [isBrowserOpen, setIsBrowserOpen] = useState(false);
 	const [error, setError] = useState<string | null>(null);
 

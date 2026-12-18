@@ -7,6 +7,7 @@ import { MediaCardDisplayProvider } from "@/components/media/media-card-display-
 import { WORLD_MAP_COUNTRIES } from "@/components/stats/world-map/world-map-paths.generated";
 import { countryFlagEmoji } from "@/lib/country-flag";
 import { getDictionary } from "@/lib/i18n/get-dictionary";
+import { PageHeader } from "@/components/ui/page-header/page-header";
 import styles from "./country-media-list-page.module.sass";
 
 export const COUNTRY_NAME_BY_CODE = new Map(
@@ -48,17 +49,17 @@ export async function CountryMediaListPage({ code }: Props) {
 
 	return (
 		<div className={styles.wrapper}>
-			<div className={styles.header}>
-				<h1 className={styles.title}>
-					<span className={styles.flag}>
-						{countryFlagEmoji(country.countryCode2)}
-					</span>
-					{name}
-				</h1>
-				<span className={styles.count}>
-					{dict.stats.titleCount(media.length)}
-				</span>
-			</div>
+			<PageHeader
+				title={
+					<>
+						<span className={styles.flag}>
+							{countryFlagEmoji(country.countryCode2)}
+						</span>
+						{name}
+					</>
+				}
+				count={dict.stats.titleCount(media.length)}
+			/>
 			{media.length === 0 ? (
 				<p className={styles.empty}>{dict.lists.emptyMedia}</p>
 			) : (

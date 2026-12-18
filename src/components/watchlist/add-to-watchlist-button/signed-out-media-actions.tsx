@@ -2,8 +2,7 @@ import { Clock, Eye } from "lucide-react";
 import { Link } from "@/components/ui/link";
 import { loginHref } from "@/lib/auth/return-to";
 import type { Dictionary } from "@/lib/i18n/dictionaries/en";
-import watchlistStyles from "./add-to-watchlist-button.module.sass";
-import watchedStyles from "@/components/watched/watched-button/watched-button.module.sass";
+import styles from "@/components/media/media-action-button/media-action-button.module.sass";
 
 type Props = {
 	mediaId: number;
@@ -20,14 +19,14 @@ export function SignedOutMediaActions({ mediaId, dict }: Props) {
 		<>
 			<Link
 				href={href}
-				className={watchlistStyles.trigger}
+				className={styles.trigger}
 				title={watchlistLabel}
 				aria-label={watchlistLabel}>
 				<Clock size={16} />
 			</Link>
 			<Link
 				href={href}
-				className={watchedStyles.trigger}
+				className={styles.trigger}
 				title={watchedLabel}
 				aria-label={watchedLabel}>
 				<Eye size={16} />

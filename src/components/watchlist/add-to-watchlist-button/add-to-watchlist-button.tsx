@@ -1,10 +1,9 @@
 "use client";
 import { Clock } from "lucide-react";
 import { useWatchlist } from "@/components/watchlist/watchlist-context";
-import { Clickable } from "@/components/ui/clickable";
+import { MediaActionButton } from "@/components/media/media-action-button/media-action-button";
 import { Tip } from "@/components/tips/tip/tip";
 import { useDictionary } from "@/lib/i18n/i18n-context";
-import styles from "./add-to-watchlist-button.module.sass";
 
 type Props = {
 	mediaId: number;
@@ -32,17 +31,14 @@ export function AddToWatchlistButton({
 
 	return (
 		<Tip id="watchlist" text={dict.tips.watchlist}>
-			<Clickable
-				className={
-					className ? `${styles.trigger} ${className}` : styles.trigger
-				}
+			<MediaActionButton
+				icon={<Clock size={16} />}
+				label={label}
+				pressed={isInWatchlist}
 				disabled={!watchlist.ready}
-				aria-pressed={isInWatchlist}
-				title={label}
-				aria-label={label}
-				onClick={() => watchlist.toggle(mediaId)}>
-				<Clock size={16} />
-			</Clickable>
+				className={className}
+				onClick={() => watchlist.toggle(mediaId)}
+			/>
 		</Tip>
 	);
 }

@@ -1,18 +1,15 @@
 "use client";
 import { Settings } from "lucide-react";
 import { Clickable } from "@/components/ui/clickable";
-import { useIsAdmin } from "@/lib/use-is-admin";
-import { useIsMobileViewport } from "@/lib/use-is-mobile-viewport";
+import { useIsDesktopAdmin } from "@/lib/use-is-desktop-admin";
 import { useHomeHighlightStore } from "./home-highlight-store";
 import styles from "./finder-section.module.sass";
 
 // Admin-only gear in the section header; opens HomeHighlightModal.
 export function HomeHighlightGear() {
-	const sessionIsAdmin = useIsAdmin();
-	const isMobileViewport = useIsMobileViewport();
+	const isAdmin = useIsDesktopAdmin();
 	const open = useHomeHighlightStore((s) => s.open);
-	// Mobile admin edits are intentionally unsupported.
-	if (!sessionIsAdmin || isMobileViewport) return null;
+	if (!isAdmin) return null;
 
 	return (
 		<Clickable

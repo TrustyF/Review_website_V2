@@ -79,6 +79,16 @@ const eslintConfig = defineConfig([
 						"AssignmentExpression[left.property.name='overflow'][left.object.property.name='style'][left.object.object.property.name=/^(body|documentElement)$/]",
 					message: 'Use useScrollLock() from "@/lib/use-scroll-lock".',
 				},
+				{
+					selector:
+						"LogicalExpression[operator='&&'][left.name=/[aA]dmin/][right.operator='!'][right.argument.name=/[mM]obile/]",
+					message: 'Use useIsDesktopAdmin() from "@/lib/use-is-desktop-admin".',
+				},
+				{
+					selector:
+						"LogicalExpression[operator='||'][left.operator='!'][left.argument.name=/[aA]dmin/][right.name=/[mM]obile/]",
+					message: 'Use useIsDesktopAdmin() from "@/lib/use-is-desktop-admin".',
+				},
 			],
 		},
 	},
@@ -88,9 +98,13 @@ const eslintConfig = defineConfig([
 			"no-restricted-imports": "off",
 		},
 	},
-	// Dev playgrounds aren't site UI; use-scroll-lock owns the overflow writes.
+	// Dev playgrounds aren't site UI; the two hooks own what the rules forbid elsewhere.
 	{
-		files: ["src/app/dev/**", "src/lib/use-scroll-lock.ts"],
+		files: [
+			"src/app/dev/**",
+			"src/lib/use-scroll-lock.ts",
+			"src/lib/use-is-desktop-admin.ts",
+		],
 		rules: {
 			"no-restricted-syntax": "off",
 		},

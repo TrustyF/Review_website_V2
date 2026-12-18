@@ -1,7 +1,6 @@
 "use client";
 import { ReactNode, useState, useTransition } from "react";
-import { useIsAdmin } from "@/lib/use-is-admin";
-import { useIsMobileViewport } from "@/lib/use-is-mobile-viewport";
+import { useIsDesktopAdmin } from "@/lib/use-is-desktop-admin";
 import { useDictionary } from "@/lib/i18n/i18n-context";
 import { deleteChangeLogEntry } from "./change-log-actions";
 import styles from "./change-log-list.module.sass";
@@ -21,10 +20,7 @@ export function ChangeLogEntryRow({ id, initialDeletedAt, children, alt }: Props
 	const dict = useDictionary();
 	const [deletedAt, setDeletedAt] = useState(initialDeletedAt);
 	const [isPending, startTransition] = useTransition();
-	const sessionIsAdmin = useIsAdmin();
-	const isMobileViewport = useIsMobileViewport();
-	// Mobile admin edits are intentionally unsupported.
-	const isAdmin = sessionIsAdmin && !isMobileViewport;
+	const isAdmin = useIsDesktopAdmin();
 
 	function handleDelete() {
 		startTransition(async () => {

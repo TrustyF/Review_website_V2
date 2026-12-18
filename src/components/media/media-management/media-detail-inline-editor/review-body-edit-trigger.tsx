@@ -8,8 +8,7 @@ import {
 import { Clickable } from "@/components/ui/clickable";
 import { ReviewBodyModal } from "@/components/media/media-management/media-editor/components/review-body-modal";
 import { useMediaPublishStore } from "@/components/media/media-management/media-detail-inline-editor/media-publish-store";
-import { useIsAdmin } from "@/lib/use-is-admin";
-import { useIsMobileViewport } from "@/lib/use-is-mobile-viewport";
+import { useIsDesktopAdmin } from "@/lib/use-is-desktop-admin";
 import styles from "./review-body-edit-trigger.module.sass";
 
 type Props = {
@@ -23,10 +22,7 @@ type Props = {
 // Drop-in <MediaReview> replacement: a small top-right control opens the body editor with AI diff.
 // Done stages the edit to media-publish-store (not save); Close just keeps the DB draft.
 export function ReviewBodyEditTrigger({ media, overview, isUpcoming }: Props) {
-	const sessionIsAdmin = useIsAdmin();
-	const isMobileViewport = useIsMobileViewport();
-	// Mobile admin edits are intentionally unsupported.
-	const isAdmin = sessionIsAdmin && !isMobileViewport;
+	const isAdmin = useIsDesktopAdmin();
 	const review = media.review;
 
 	const draft = useMediaPublishStore((s) => s.draft);

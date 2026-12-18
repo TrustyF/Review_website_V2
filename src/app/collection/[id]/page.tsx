@@ -7,6 +7,7 @@ import {
 } from "@/components/collections/collection-media";
 import { CollectionGrid } from "@/components/collections/collection-grid";
 import { generateCollectionMetadata } from "./metadata";
+import { PageHeader } from "@/components/ui/page-header/page-header";
 import styles from "./collection-page.module.sass";
 
 export const generateMetadata = generateCollectionMetadata;
@@ -30,15 +31,10 @@ export default async function CollectionPage({
 
 	return (
 		<div className={styles.wrapper}>
-			<div className={styles.header}>
-				<h1 className={styles.title}>
-					{localizedCollectionName(collection, locale)}
-				</h1>
-				<span className={styles.count}>
-					{dict.mediaDetail.collectionWatchOrder} ·{" "}
-					{dict.stats.titleCount(collection.items.length)}
-				</span>
-			</div>
+			<PageHeader
+				title={localizedCollectionName(collection, locale)}
+				count={`${dict.mediaDetail.collectionWatchOrder} · ${dict.stats.titleCount(collection.items.length)}`}
+			/>
 			<CollectionGrid items={collection.items} />
 		</div>
 	);
