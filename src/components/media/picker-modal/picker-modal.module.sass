@@ -3,7 +3,7 @@
 .backdrop
   @include modal-backdrop(100)
 
-  // Kept mounted while closed (preserves state); hidden needs explicit rule
+  // Kept mounted while closed (preserves state); hidden needs an explicit rule.
   &[hidden]
     display: none
 
@@ -25,6 +25,12 @@
   cursor: pointer
   font-size: 1.2rem
   line-height: 1
+
+.search
+  display: flex
+  flex-flow: column
+  gap: 0.75rem
+  min-height: 0
 
 .search_input
   @include text-input
@@ -52,25 +58,26 @@
   &:hover
     background: var(--surface)
 
-.result_poster_slot
+.poster_slot
   position: relative
   flex-shrink: 0
 
-.result_poster
+.poster
+  display: block
   width: 2rem
   aspect-ratio: 2 / 3
   object-fit: cover
-  border-radius: 0.2rem
+  border-radius: 0.25rem
 
-// SeenBadge is sized for a card-scale poster; scaled down here to fit this small result thumb.
-.result_seen_badge
+// Badges are sized for card-scale posters; scaled down to fit this small thumb.
+.badge
   position: absolute
   bottom: -0.2rem
   right: -0.2rem
   transform: scale(0.7)
   transform-origin: bottom right
 
-.result_title
+.title
   min-width: 0
   overflow: hidden
   white-space: nowrap

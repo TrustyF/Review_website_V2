@@ -1,0 +1,113 @@
+@use "@/app/styles/variables" as *
+
+// Same mount-only fade+slide as activity-feed.module.sass's own .entry.
+@include feed-entry-keyframes
+
+.card
+  @include feed-entry-shell
+  @include feed-unread-background
+
+.card_link
+  display: flex
+  flex-flow: column
+  gap: 0.6rem
+  color: inherit
+  text-decoration: none
+
+.header
+  display: grid
+  align-items: center
+  column-gap: 0.75rem
+
+  // Fixed poster column, like a plain activity row.
+  &[data-shape="poster"]
+    grid-template-columns: 4rem 1fr
+    height: 6rem
+
+  // Auto-width column, so the 16:9 thumbnail is sized to the row height.
+  &[data-shape="banner"]
+    grid-template-columns: auto 1fr
+    height: 4rem
+
+.content
+  @include feed-entry-content
+
+.title_row
+  @include feed-entry-title-row
+
+.title
+  @include feed-entry-title-text
+  font-weight: 500
+
+.caption
+  color: var(--accent3)
+  font-size: 0.85rem
+
+.date
+  @include feed-entry-date
+
+.items_wrap
+  position: relative
+  padding-left: 1.75rem
+
+// Sharp-cornered "L" from the header into the grid: these belong to the row above.
+.connector
+  position: absolute
+  left: 1rem
+  top: 0.5rem
+  width: 1.6rem
+  height: 2rem
+  color: var(--accent1)
+  overflow: visible
+
+.items
+  display: grid
+  grid-template-columns: repeat(auto-fill, minmax(var(--item-min), 1fr))
+  gap: 0.5rem
+  margin-left: 1.6rem
+
+.poster,
+.list_thumb,
+.list_thumb_placeholder
+  border-radius: 0.25rem
+
+.list_thumb,
+.list_thumb_placeholder
+  aspect-ratio: 16 / 9
+
+.list_thumb_placeholder
+  display: flex
+  align-items: center
+  justify-content: center
+  background: var(--surface)
+  font-size: 1rem
+  font-weight: 600
+  color: var(--accent1)
+  text-transform: uppercase
+
+// In the header: sized to the row height.
+.header > .poster,
+.header > .list_thumb,
+.header > .list_thumb_placeholder
+  min-width: 0
+  min-height: 0
+  height: 100%
+  width: auto
+  object-fit: contain
+
+.header > .list_thumb_placeholder
+  font-size: 1.5rem
+
+// In the grid: fill the column.
+.items > .poster,
+.items > .list_thumb,
+.items > .list_thumb_placeholder
+  width: 100%
+  object-fit: cover
+
+.items > .poster
+  height: auto
+  aspect-ratio: 93 / 140
+
+.unread_dot
+  @include feed-unread-dot

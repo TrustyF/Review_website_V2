@@ -566,7 +566,7 @@ export const fr = {
 	},
 	activity: {
 		empty: "Aucune activité enregistrée pour l'instant.",
-		reviewed: "Critiqué",
+		reviewed: "A écrit une critique",
 		watchlisted: "Ajouté à la liste à voir",
 		rated: "Noté",
 		createdList: "Liste créée",
