@@ -31,9 +31,11 @@ import { buildProxiedImageUrl } from "@/server/resolvers/image-proxy";
 import { posterUrlFor } from "@/server/resolvers/poster-resolver";
 import {
 	AddableType,
+	MediaSearchPage,
 	MediaSearchResult,
 } from "@/components/media/media-management/media-add/addable-types";
 import { invalidateSearchIndex } from "@/server/lib/search-index-version";
+import { SEARCH_PAGE_SIZE } from "@/server/lib/search-page-size";
 import { requireAdmin } from "@/lib/auth/require-admin";
 import { db } from "@/server/db/client";
 import { revalidateMediaPaths } from "@/server/cache/revalidate-media";
@@ -66,11 +68,12 @@ const LIBRARY_TYPES: Record<AddableType, MediaType[]> = {
 export async function searchMediaSources(
 	type: AddableType,
 	query: string,
-): Promise<MediaSearchResult[]> {
+	page: number,
+): Promise<MediaSearchPage> {
 	await requireAdmin();
-	if (!query.trim()) return [];
+	if (!query.trim()) return { results: [], hasMore: false };
 
-	const results = await searchProvider(type, query);
+	const results = await searchProvider(type, query, page);
 	const existing = await db.media.findMany({
 		where: {
 			externalId: { in: results.map((r) => r.externalId) },
@@ -84,7 +87,7 @@ export async function searchMediaSources(
 		},
 	});
 	const byExternalId = new Map(existing.map((m) => [m.externalId, m]));
-	return results.map((r) => {
+	const withLibrary = results.map((r) => {
 		const media = byExternalId.get(r.externalId);
 		return {
 			...r,
@@ -97,15 +100,21 @@ export async function searchMediaSources(
 				: null,
 		};
 	});
+	// A full page means there may be another; providers don't share a usable total.
+	return {
+		results: withLibrary,
+		hasMore: results.length >= SEARCH_PAGE_SIZE,
+	};
 }
 
 async function searchProvider(
 	type: AddableType,
 	query: string,
+	page: number,
 ): Promise<ProviderResult[]> {
 	switch (type) {
 		case MediaType.MOVIE: {
-			const results = await fetchTmdbByName(query, MediaType.MOVIE, 1);
+			const results = await fetchTmdbByName(query, MediaType.MOVIE, page);
 			return results.map((r) => ({
 				externalId: String(r.id),
 				title: r.title,
@@ -123,7 +132,7 @@ async function searchProvider(
 			}));
 		}
 		case MediaType.TVSHOW: {
-			const results = await fetchTvShowByName(query, 1);
+			const results = await fetchTvShowByName(query, page);
 			return results.map((r) => ({
 				externalId: String(r.id),
 				title: r.name,
@@ -141,7 +150,7 @@ async function searchProvider(
 			}));
 		}
 		case MediaType.MANGA: {
-			const results = await searchMangaDex(query);
+			const results = await searchMangaDex(query, page);
 			return results.map((r) => {
 				const fileName = r.relationships.find((rel) => rel.type === "cover_art")
 					?.attributes?.fileName;
@@ -160,7 +169,7 @@ async function searchProvider(
 			});
 		}
 		case MediaType.GAME: {
-			const results = await searchIgdbGames(query);
+			const results = await searchIgdbGames(query, page);
 			return results.map((r) => ({
 				externalId: String(r.id),
 				title: r.name,
@@ -180,7 +189,7 @@ async function searchProvider(
 			}));
 		}
 		case MediaType.COMIC: {
-			const results = await searchComicVine(query);
+			const results = await searchComicVine(query, page);
 			return results.map((r) => ({
 				externalId: String(r.id),
 				title: r.name,
@@ -192,7 +201,7 @@ async function searchProvider(
 			}));
 		}
 		case MediaType.BOOK: {
-			const results = await searchGoogleBooks(query);
+			const results = await searchGoogleBooks(query, page);
 			return results.map((r) => ({
 				externalId: r.id,
 				title: r.volumeInfo.title,

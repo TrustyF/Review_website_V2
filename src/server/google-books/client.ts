@@ -6,6 +6,7 @@ import {
 import { parseOrThrow } from "@/lib/arktype/parse-or-throw";
 import { createRateLimiter } from "@/server/lib/rate-limited-fetch";
 import { cachedJson } from "@/server/lib/response-cache";
+import { SEARCH_PAGE_SIZE } from "@/server/lib/search-page-size";
 
 const GOOGLE_BOOKS_BASE = "https://www.googleapis.com/books/v1";
 
@@ -58,11 +59,13 @@ export async function fetchGoogleBooksById(
 
 export async function searchGoogleBooks(
 	query: string,
+	page: number,
 ): Promise<GoogleBooksVolume[]> {
 	const url = new URL(`${GOOGLE_BOOKS_BASE}/volumes`);
 	url.searchParams.set("key", apiKey());
 	url.searchParams.set("q", query);
-	url.searchParams.set("maxResults", "20");
+	url.searchParams.set("maxResults", String(SEARCH_PAGE_SIZE));
+	url.searchParams.set("startIndex", String((page - 1) * SEARCH_PAGE_SIZE));
 
 	const json = await googleBooksFetch(url);
 	const parsed = parseOrThrow(GoogleBooksSearchResponseSchema, json);

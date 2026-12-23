@@ -9,6 +9,7 @@ import {
 import { parseOrThrow } from "@/lib/arktype/parse-or-throw";
 import { createRateLimiter } from "@/server/lib/rate-limited-fetch";
 import { cachedJson } from "@/server/lib/response-cache";
+import { SEARCH_PAGE_SIZE } from "@/server/lib/search-page-size";
 
 const IGDB_BASE = "https://api.igdb.com/v4";
 const TWITCH_TOKEN_URL = "https://id.twitch.tv/oauth2/token";
@@ -121,10 +122,11 @@ function escapeApicalypseString(value: string): string {
 
 export async function searchIgdbGames(
 	query: string,
+	page: number,
 ): Promise<IgdbGameSearchResult[]> {
 	const json = await igdbFetch(
 		"games",
-		`search "${escapeApicalypseString(query)}"; fields name, first_release_date, cover.image_id; limit 20;`,
+		`search "${escapeApicalypseString(query)}"; fields name, first_release_date, cover.image_id; limit ${SEARCH_PAGE_SIZE}; offset ${(page - 1) * SEARCH_PAGE_SIZE};`,
 	);
 	return parseOrThrow(IgdbGameSearchResponseSchema, json);
 }

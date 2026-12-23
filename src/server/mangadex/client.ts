@@ -11,6 +11,7 @@ import {
 import { parseOrThrow } from "@/lib/arktype/parse-or-throw";
 import { createRateLimiter } from "@/server/lib/rate-limited-fetch";
 import { cachedJson } from "@/server/lib/response-cache";
+import { SEARCH_PAGE_SIZE } from "@/server/lib/search-page-size";
 
 const MANGADEX_BASE = "https://api.mangadex.org";
 
@@ -79,10 +80,12 @@ export async function fetchMangaDexStatistics(
 
 export async function searchMangaDex(
 	query: string,
+	page: number,
 ): Promise<MangaDexMangaSearchResult[]> {
 	const params = new URLSearchParams({
 		title: query,
-		limit: "20",
+		limit: String(SEARCH_PAGE_SIZE),
+		offset: String((page - 1) * SEARCH_PAGE_SIZE),
 		"order[relevance]": "desc",
 	});
 	params.append("includes[]", "cover_art");

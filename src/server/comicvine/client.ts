@@ -8,6 +8,7 @@ import {
 import { parseOrThrow } from "@/lib/arktype/parse-or-throw";
 import { createRateLimiter } from "@/server/lib/rate-limited-fetch";
 import { cachedJson } from "@/server/lib/response-cache";
+import { SEARCH_PAGE_SIZE } from "@/server/lib/search-page-size";
 
 const COMICVINE_BASE = "https://comicvine.gamespot.com/api";
 
@@ -76,12 +77,14 @@ export async function fetchComicVineById(id: string): Promise<ComicVineVolume> {
 
 export async function searchComicVine(
 	query: string,
+	page: number,
 ): Promise<ComicVineVolume[]> {
 	const url = new URL(`${COMICVINE_BASE}/volumes/`);
 	url.searchParams.set("api_key", apiKey());
 	url.searchParams.set("format", "json");
 	url.searchParams.set("filter", `name:${query}`);
-	url.searchParams.set("limit", "20");
+	url.searchParams.set("limit", String(SEARCH_PAGE_SIZE));
+	url.searchParams.set("offset", String((page - 1) * SEARCH_PAGE_SIZE));
 	url.searchParams.set(
 		"field_list",
 		"id,name,start_year,image,publisher,count_of_issues",

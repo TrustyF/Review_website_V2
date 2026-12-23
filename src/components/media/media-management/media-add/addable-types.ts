@@ -25,3 +25,8 @@ export type MediaSearchResult = {
 		isDeleted: boolean;
 	} | null;
 };
+
+export type MediaSearchPage = {
+	results: MediaSearchResult[];
+	hasMore: boolean;
+};

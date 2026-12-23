@@ -1,5 +1,5 @@
 "use client";
-import { FormEvent, KeyboardEvent, useState } from "react";
+import { FormEvent, KeyboardEvent, useRef, useState } from "react";
 import { useAsyncAction } from "@/lib/use-async-action";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
@@ -46,8 +46,15 @@ export default function AddMediaPage() {
 	const [query, setQuery] = useState("");
 	const [results, setResults] = useState<MediaSearchResult[]>([]);
 	const search = useAsyncAction();
-	// The query a search actually ran for, so the "no results" message doesn't apply to unsearched typing.
-	const [searchedQuery, setSearchedQuery] = useState<string | null>(null);
+	// The search the results came from; paging repeats it even if the box was edited since.
+	const [searched, setSearched] = useState<{
+		type: AddableType;
+		query: string;
+		page: number;
+		hasMore: boolean;
+	} | null>(null);
+	// Bumped per search, so a slow older response can't replace newer results.
+	const searchId = useRef(0);
 	const [addingId, setAddingId] = useState<string | null>(null);
 	const [addError, setAddError] = useState<string | null>(null);
 
@@ -60,18 +67,39 @@ export default function AddMediaPage() {
 	const create = useAsyncAction();
 
 	// Fires on Enter, not on every keystroke — a manual trigger instead of a debounced effect.
-	function runSearch(searchType: AddableType, searchQuery: string) {
+	function runSearch(searchType: AddableType, searchQuery: string, page = 1) {
 		if (!searchQuery.trim()) return;
-		setSearchedQuery(searchQuery);
+		const id = ++searchId.current;
+		// A new search drops the old results; paging keeps them up until the next page lands.
+		if (page === 1) {
+			setResults([]);
+			setSearched(null);
+		}
 		void search.run(async () => {
-			setResults(await searchMediaSources(searchType, searchQuery));
+			const next = await searchMediaSources(searchType, searchQuery, page);
+			if (id !== searchId.current) return;
+			setResults(next.results);
+			setSearched({
+				type: searchType,
+				query: searchQuery,
+				page,
+				hasMore: next.hasMore,
+			});
 		}, "Search failed. Try again.");
+	}
+
+	function goToPage(page: number) {
+		if (!searched) return;
+		window.scrollTo({ top: 0 });
+		runSearch(searched.type, searched.query, page);
 	}
 
 	function handleQueryChange(value: string) {
 		setQuery(value);
 		if (!value.trim()) {
+			searchId.current++;
 			setResults([]);
+			setSearched(null);
 			search.setError(null);
 		}
 	}
@@ -269,14 +297,32 @@ export default function AddMediaPage() {
 					</div>
 
 					{!search.pending &&
-						query.trim() &&
-						searchedQuery === query &&
-						results.length === 0 &&
-						!search.error && (
+						!search.error &&
+						searched &&
+						results.length === 0 && (
 							<div className={styles.empty}>
-								No results for &quot;{query}&quot;.
+								{searched.page > 1 ? "No more results" : "No results"} for
+								&quot;{searched.query}&quot;.
 							</div>
 						)}
+
+					{searched && (searched.page > 1 || searched.hasMore) && (
+						<div className={styles.pager}>
+							<Clickable
+								className={styles.pager_button}
+								disabled={search.pending || searched.page === 1}
+								onClick={() => goToPage(searched.page - 1)}>
+								Previous
+							</Clickable>
+							<span className={styles.pager_page}>Page {searched.page}</span>
+							<Clickable
+								className={styles.pager_button}
+								disabled={search.pending || !searched.hasMore}
+								onClick={() => goToPage(searched.page + 1)}>
+								Next
+							</Clickable>
+						</div>
+					)}
 				</>
 			)}
 		</div>
