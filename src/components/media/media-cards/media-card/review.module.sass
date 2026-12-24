@@ -4,7 +4,8 @@
   display: flex
   flex-flow: column
   gap: 0.5rem
-  max-width: 30rem
+  // The media page widens this for its own column.
+  max-width: var(--review-max-width, 30rem)
 
 .rating
   display: flex

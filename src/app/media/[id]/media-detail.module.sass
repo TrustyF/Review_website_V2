@@ -115,7 +115,7 @@ $var_banner_width: 110%
 // breakpoint (both always in the DOM, like MediaCardShell/MediaCardShellMobile).
 .header
   display: grid
-  grid-template-columns: 220px 1fr auto
+  grid-template-columns: 150px 1fr auto
   // Explicit row track sizes (not the default implicit auto/auto) — poster
   // spans both rows, and with two auto tracks the grid algorithm splits its
   // extra height between them, inflating the headtext row past its own
@@ -240,18 +240,41 @@ $var_banner_width: 110%
 .review_col
   grid-area: review
   min-width: 0
+  // Fills the column instead of the card-sized default (review.module.sass).
+  --review-max-width: none
   margin-top: 0.5rem
 
-// Public rating + budget/revenue/ROI gauge, sitting beside the review
-// instead of down in the type-specific facts list.
-.secondary_facts
+// Holds .secondary_facts and the layout toggle.
+.facts_col
   grid-area: facts
   display: flex
   flex-flow: column
   gap: 0.75rem
-  padding: 0.75rem 1rem
-  border: 1px solid var(--surface-border)
-  border-radius: 0.5rem
+  min-width: 9rem
+
+// Release, runtime, ratings and financials.
+.secondary_facts
+  display: flex
+  flex-flow: column
+  gap: 0.75rem
+
+  // Label left, value right, so the list stays short.
+  .fact
+    flex-flow: row wrap
+    align-items: center
+    justify-content: space-between
+    gap: 0.25rem 0.5rem
+
+  // Amounts stay on their label's line.
+  .financials .fact
+    flex-wrap: nowrap
+    white-space: nowrap
+
+.profit
+  color: var(--success)
+
+.loss
+  color: var(--danger)
 
 .public_rating
   display: flex
@@ -301,9 +324,48 @@ $var_banner_width: 110%
     border-top: none
 
 .fact_group_list
+  flex: 1
+  min-width: 0
   display: flex
   flex-flow: column
   gap: 0.75rem
+
+// Opt-in trial layout: facts under a poster that follows the scroll, review fills the rest.
+.header_new
+  grid-template-columns: 180px minmax(0, 1fr)
+  grid-template-areas: "poster headtext" "poster review"
+
+  .poster_column
+    // Skipped on short screens, where the facts would be cut off.
+    @media (min-height: 700px)
+      position: sticky
+      // 3rem leaves room for .back_button, which hangs above the poster.
+      top: calc(var(--navbar-offset) + 3rem)
+      transition: top 0.25s ease
+      // Sticky makes a stacking context; keeps the list popover above the review.
+      z-index: 5
+
+  .facts_col
+    align-self: stretch
+    margin-top: 0.4rem
+
+// Zero width plus min-width: a long label wraps instead of widening the facts column.
+.layout_toggle
+  @include toggle-pill
+  display: flex
+  align-items: center
+  justify-content: center
+  gap: 0.4rem
+  width: 0
+  min-width: 100%
+  text-align: center
+
+  svg
+    flex-shrink: 0
+
+  &[aria-disabled="true"]
+    opacity: 0.5
+    cursor: default
 
 // Trailer beside the overview in Details.
 .overview_row

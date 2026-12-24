@@ -650,6 +650,9 @@ export const en = {
 		changeLogHeading: "Change log",
 		similarHeading: "More like this",
 		collectionWatchOrder: "Watch order",
+		// Button that switches the page between its current and trial design.
+		tryNewLayout: "Try new layout",
+		backToOldLayout: "Back to the old layout",
 		facts: {
 			network: "Network",
 			seasons: "Seasons",
@@ -662,8 +665,10 @@ export const en = {
 			runtime: "Runtime",
 			budget: "Budget",
 			revenue: "Revenue",
+			// Return on investment, shown as a multiple of the budget ("2.4x").
+			return: "Return",
 			releaseDate: "Release date",
-			rating: "Audience rating",
+			rating: "Audience",
 			difficulty: "Difficulty",
 			liked: "Liked",
 		},

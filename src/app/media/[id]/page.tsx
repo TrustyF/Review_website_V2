@@ -30,8 +30,9 @@ import { MediaChangeLogSection } from "./change-log-section";
 import { MediaSimilarSection } from "./similar-section";
 import { MediaCollectionSection } from "./collection-section";
 import { MediaDetailHeaderMobile } from "./media-detail-header-mobile";
+import { LayoutToggle } from "./layout-toggle";
+import { isNewMediaLayout } from "./media-layout";
 import styles from "./media-detail.module.sass";
-import { CircularGauge } from "@/components/ui/circular-gauge";
 import { Tooltip } from "@/components/ui/tooltip";
 import { Tip } from "@/components/tips/tip/tip";
 import { generateMediaMetadata } from "./metadata";
@@ -46,12 +47,21 @@ import { SITE_URL } from "@/lib/site-url";
 // about rendering the page, not also building link-preview tags.
 export const generateMetadata = generateMediaMetadata;
 
-function currencyFormatter(locale: string) {
+// Whole numbers, except billions, where rounding would hide too much ($1.4B).
+function formatCurrency(value: number, locale: string) {
 	return new Intl.NumberFormat(locale === "fr" ? "fr-FR" : "en-US", {
 		style: "currency",
 		currency: "USD",
 		notation: "compact",
+		maximumFractionDigits: value >= 1e9 ? 1 : 0,
+	}).format(value);
+}
+
+// "negative" keeps a tiny loss from showing as "-0".
+function returnFormatter(locale: string) {
+	return new Intl.NumberFormat(locale === "fr" ? "fr-FR" : "en-US", {
 		maximumFractionDigits: 1,
+		signDisplay: "negative",
 	});
 }
 
@@ -86,7 +96,7 @@ function MediaTypeFacts({
 }) {
 	const facts = dict.mediaDetail.facts;
 	switch (media.type) {
-		// Budget/revenue/ROI render in the financials box beside the review
+		// Budget/revenue/ROI render in the secondary facts
 		// instead — nothing left here for movies/shorts.
 		case "MOVIE":
 		case "SHORT":
@@ -152,6 +162,7 @@ export default async function MediaDetailPage({
 
 	const dict = await getDictionary();
 	const locale = await getLocale();
+	const isNewLayout = await isNewMediaLayout();
 	// auth() is JWT-only (src/auth.ts), never hits the DB, so it's free to await
 	// up front. Slower sections below run their own queries in their own <Suspense>.
 	const session = await auth();
@@ -196,13 +207,13 @@ export default async function MediaDetailPage({
 	// Desktop only (mobile has both elsewhere): trailer + overview unless both moved to the review column.
 	const overviewRowOnDesktop =
 		!overviewInReview && (!!trailerCard || !!overview);
-	// Same story for runtime — it now sits in the secondary-facts block
-	// beside the review instead of the type-specific facts list.
+	// Same story for runtime — it now sits in the secondary facts
+	// instead of the type-specific facts list.
 	const runtime = hasMovieSubmodel ? media.movie.runtime : null;
 	const runtimeLabel =
 		runtime != null ? (formatRuntime(runtime) ?? `${runtime}m`) : null;
-	// Same story for budget/revenue/ROI — they now sit in the financials box
-	// beside the review instead of the type-specific facts list.
+	// Same story for budget/revenue/ROI — they now sit in the secondary facts
+	// instead of the type-specific facts list.
 	const budget = hasMovieSubmodel ? media.movie.budget : null;
 	const revenue = hasMovieSubmodel ? media.movie.revenue : null;
 	const roi =
@@ -219,11 +230,146 @@ export default async function MediaDetailPage({
 	// Computed here (not inside ReviewBodyEditTrigger) since comparing against
 	// Date.now() during a client component's render trips react-hooks/purity.
 	const isUpcoming = isUpcomingRelease(media.releaseDate, raw.status);
-	const currency = currencyFormatter(locale);
 
 	const reviewJsonLd = buildMediaReviewJsonLd(
 		media,
 		media.posterSrc ? `${SITE_URL}${media.posterSrc}` : null,
+	);
+
+	const secondaryFacts = (media.releaseDate != null ||
+		runtimeLabel != null ||
+		publicRating != null ||
+		difficulty === 1 ||
+		difficulty === 2 ||
+		liked ||
+		budget != null ||
+		revenue != null ||
+		roi != null) && (
+		<div className={styles.secondary_facts}>
+			{(media.releaseDate != null ||
+				runtimeLabel != null ||
+				publicRating != null ||
+				difficulty === 1 ||
+				difficulty === 2 ||
+				liked) && (
+				<div className={styles.fact_group}>
+					<dl className={styles.fact_group_list}>
+						{media.releaseDate != null && (
+							<Fact
+								label={dict.mediaDetail.facts.releaseDate}
+								value={media.releaseDate.getFullYear()}
+							/>
+						)}
+						{runtimeLabel != null && (
+							<Fact
+								label={dict.mediaDetail.facts.runtime}
+								value={runtimeLabel}
+							/>
+						)}
+						{publicRating != null && (
+							<Fact
+								label={dict.mediaDetail.facts.rating}
+								value={
+									<span className={styles.public_rating}>
+										{publicRating.toFixed(1)}
+										<StarIcon style={{ color: "var(--link)" }} />
+									</span>
+								}
+							/>
+						)}
+						{(difficulty === 1 || difficulty === 2) && (
+							<Fact
+								label={dict.mediaDetail.facts.difficulty}
+								value={
+									<Tip
+										id="difficulty"
+										text={dict.tips.difficulty}
+										items={[
+											{
+												name: dict.tips.difficultyLevels.none,
+												description: dict.tips.difficultyLevels.noneDescription,
+											},
+											{
+												name: dict.mediaDetail.medium,
+												description:
+													dict.tips.difficultyLevels.mediumDescription,
+											},
+											{
+												name: dict.mediaDetail.hard,
+												description: dict.tips.difficultyLevels.hardDescription,
+											},
+										]}
+										after="watched">
+										<Tooltip
+											content={
+												difficulty === 1
+													? dict.mediaDetail.mediumDifficulty
+													: dict.mediaDetail.hardDifficulty
+											}>
+											<span className={styles.difficulty}>
+												<span
+													className={`${styles.difficulty_dot} ${difficulty === 1 ? styles.difficulty_dot_medium : styles.difficulty_dot_hard}`}
+												/>
+												{difficulty === 1
+													? dict.mediaDetail.medium
+													: dict.mediaDetail.hard}
+											</span>
+										</Tooltip>
+									</Tip>
+								}
+							/>
+						)}
+						{liked && (
+							<div className={styles.fact}>
+								<dd className={styles.fact_value}>
+									<span className={styles.liked}>
+										<HeartIcon size={12} />
+										{dict.mediaDetail.facts.liked}
+									</span>
+								</dd>
+							</div>
+						)}
+					</dl>
+				</div>
+			)}
+			{(budget != null || revenue != null || roi != null) && (
+				<div className={`${styles.fact_group} ${styles.financials}`}>
+					<dl className={styles.fact_group_list}>
+						{budget != null && (
+							<Fact
+								label={dict.mediaDetail.facts.budget}
+								value={formatCurrency(budget, locale)}
+							/>
+						)}
+						{revenue != null && (
+							<Fact
+								label={dict.mediaDetail.facts.revenue}
+								value={formatCurrency(revenue, locale)}
+							/>
+						)}
+						{roi != null && (
+							<Fact
+								label={dict.mediaDetail.facts.return}
+								value={
+									<Tooltip content={dict.mediaDetail.returnOnInvestment}>
+										<span className={roi >= 0 ? styles.profit : styles.loss}>
+											{returnFormatter(locale).format(roi)}x
+										</span>
+									</Tooltip>
+								}
+							/>
+						)}
+					</dl>
+				</div>
+			)}
+		</div>
+	);
+	// Beside the review, or under the poster in the new layout.
+	const factsColumn = (
+		<div className={styles.facts_col}>
+			{secondaryFacts}
+			<LayoutToggle isNew={isNewLayout} />
+		</div>
 	);
 
 	return (
@@ -261,7 +407,8 @@ export default async function MediaDetailPage({
 				{!media.bannerSrc && <div className={styles.no_banner_spacer} />}
 
 				<div className={styles.details_wrapper}>
-					<div className={styles.header}>
+					<div
+						className={`${styles.header} ${isNewLayout ? styles.header_new : ""}`}>
 						<div className={styles.poster_column}>
 							<BackButton className={styles.back_button} />
 							<div className={styles.poster}>
@@ -308,6 +455,7 @@ export default async function MediaDetailPage({
 									</a>
 								)}
 							</div>
+							{isNewLayout && factsColumn}
 						</div>
 						<div className={styles.header_info}>
 							<div className={styles.title_row}>
@@ -328,137 +476,7 @@ export default async function MediaDetailPage({
 							)}
 						</div>
 
-						{(media.releaseDate != null ||
-							runtimeLabel != null ||
-							publicRating != null ||
-							difficulty === 1 ||
-							difficulty === 2 ||
-							liked ||
-							budget != null ||
-							revenue != null ||
-							roi != null) && (
-							<div className={styles.secondary_facts}>
-								{(media.releaseDate != null ||
-									runtimeLabel != null ||
-									publicRating != null ||
-									difficulty === 1 ||
-									difficulty === 2 ||
-									liked) && (
-									<div className={styles.fact_group}>
-										<dl className={styles.fact_group_list}>
-											{media.releaseDate != null && (
-												<Fact
-													label={dict.mediaDetail.facts.releaseDate}
-													value={media.releaseDate.getFullYear()}
-												/>
-											)}
-											{runtimeLabel != null && (
-												<Fact
-													label={dict.mediaDetail.facts.runtime}
-													value={runtimeLabel}
-												/>
-											)}
-											{publicRating != null && (
-												<Fact
-													label={dict.mediaDetail.facts.rating}
-													value={
-														<span className={styles.public_rating}>
-															{publicRating.toFixed(1)}
-															<StarIcon style={{ color: "var(--link)" }} />
-														</span>
-													}
-												/>
-											)}
-											{(difficulty === 1 || difficulty === 2) && (
-												<Fact
-													label={dict.mediaDetail.facts.difficulty}
-													value={
-														<Tip
-															id="difficulty"
-															text={dict.tips.difficulty}
-															items={[
-																{
-																	name: dict.tips.difficultyLevels.none,
-																	description:
-																		dict.tips.difficultyLevels.noneDescription,
-																},
-																{
-																	name: dict.mediaDetail.medium,
-																	description:
-																		dict.tips.difficultyLevels
-																			.mediumDescription,
-																},
-																{
-																	name: dict.mediaDetail.hard,
-																	description:
-																		dict.tips.difficultyLevels.hardDescription,
-																},
-															]}
-															after="watched">
-															<Tooltip
-																content={
-																	difficulty === 1
-																		? dict.mediaDetail.mediumDifficulty
-																		: dict.mediaDetail.hardDifficulty
-																}>
-																<span className={styles.difficulty}>
-																	<span
-																		className={`${styles.difficulty_dot} ${difficulty === 1 ? styles.difficulty_dot_medium : styles.difficulty_dot_hard}`}
-																	/>
-																	{difficulty === 1
-																		? dict.mediaDetail.medium
-																		: dict.mediaDetail.hard}
-																</span>
-															</Tooltip>
-														</Tip>
-													}
-												/>
-											)}
-											{liked && (
-												<div className={styles.fact}>
-													<dd className={styles.fact_value}>
-														<span className={styles.liked}>
-															<HeartIcon size={12} />
-															{dict.mediaDetail.facts.liked}
-														</span>
-													</dd>
-												</div>
-											)}
-										</dl>
-									</div>
-								)}
-								{(budget != null || revenue != null || roi != null) && (
-									<div className={styles.fact_group}>
-										<dl className={styles.fact_group_list}>
-											{budget != null && (
-												<Fact
-													label={dict.mediaDetail.facts.budget}
-													value={currency.format(budget)}
-												/>
-											)}
-											{revenue != null && (
-												<Fact
-													label={dict.mediaDetail.facts.revenue}
-													value={currency.format(revenue)}
-												/>
-											)}
-										</dl>
-										{roi != null && (
-											<Tooltip content={dict.mediaDetail.returnOnInvestment}>
-												<CircularGauge
-													value={roi}
-													size={40}
-													strokeWidth={3}
-													max={1}
-													unit={"x"}
-													textScaling={0.35}
-												/>
-											</Tooltip>
-										)}
-									</div>
-								)}
-							</div>
-						)}
+						{!isNewLayout && factsColumn}
 
 						<div className={styles.review_col}>
 							<OverviewLeadProvider

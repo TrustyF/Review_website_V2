@@ -1147,6 +1147,10 @@
 		"en": "91a53f1fb3aefe7b",
 		"fr": "32a64a9d5ab46499"
 	},
+	"mediaDetail.backToOldLayout": {
+		"en": "0c8d641dfd04b72a",
+		"fr": "4c1eb674793cf277"
+	},
 	"mediaDetail.byCreditPrefix": {
 		"en": "26c0fb4158e973f8",
 		"fr": "e6b59dcc436b3d19"
@@ -1212,12 +1216,16 @@
 		"fr": "1929271c72d01da3"
 	},
 	"mediaDetail.facts.rating": {
-		"en": "4bae0e3d8f2c4bb1",
-		"fr": "946b7fa26038b6a6"
+		"en": "2c0c67abc50fafd9",
+		"fr": "ff2e96a9a68593ed"
 	},
 	"mediaDetail.facts.releaseDate": {
 		"en": "05bbbb0c58769ba3",
 		"fr": "2a66893fbb4933f9"
+	},
+	"mediaDetail.facts.return": {
+		"en": "2e0aa7113b021c67",
+		"fr": "f98ecd2f018b324a"
 	},
 	"mediaDetail.facts.revenue": {
 		"en": "0cd1908bc7c895f2",
@@ -1286,6 +1294,10 @@
 	"mediaDetail.trailer": {
 		"en": "44eb6adf0465eba6",
 		"fr": "83e9273a97b0e678"
+	},
+	"mediaDetail.tryNewLayout": {
+		"en": "910e8bb32d7912cb",
+		"fr": "3924d2ddb0641cc9"
 	},
 	"mediaVerb.alreadyLabel.BOOK": {
 		"en": "c20f377d38831d7f",
