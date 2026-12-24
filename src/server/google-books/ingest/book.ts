@@ -2,6 +2,7 @@ import { EnrichmentStatus, MediaStatus, MediaType } from "@prisma/client";
 import { GoogleBooksVolume } from "@/server/google-books/schema";
 import { db } from "@/server/db/client";
 import { syncBookCreditsAndGenres } from "@/server/google-books/ingest/book-credits";
+import { cleanHtmlOverview } from "@/server/lib/clean-overview";
 
 // publishedDate can be a bare year or a full ISO date; a bare year needs an explicit day-of-month
 // or some engines treat it as a UTC date-time string, shifting the local date by a day.
@@ -22,7 +23,8 @@ export function upgradeToHttps(url: string): string {
 }
 
 function buildOverview(volume: GoogleBooksVolume): string | null {
-	return volume.volumeInfo.description ?? null;
+	const { description } = volume.volumeInfo;
+	return description ? cleanHtmlOverview(description) : null;
 }
 
 // Fields other than status only fill in if existing has no value, preserving prior ingests/hand edits.

@@ -504,7 +504,7 @@ export default async function MediaDetailPage({
 						isUpcoming={isUpcoming}
 					/>
 
-					<section className={styles.section}>
+					<section className={`${styles.section} ${styles.details_section}`}>
 						<h2 className={styles.section_title}>
 							{dict.mediaDetail.detailsHeading}
 						</h2>

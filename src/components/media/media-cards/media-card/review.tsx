@@ -8,6 +8,7 @@ import {
 	ReviewBody,
 	ReviewSpoilerProvider,
 } from "@/components/media/media-cards/media-card/review-body";
+import { CollapsibleOverviewText } from "@/components/media/media-cards/media-card/collapsible-overview-text";
 import { useDictionary, useLocale } from "@/lib/i18n/i18n-context";
 import { listDateFormatterFor } from "@/lib/format-list-date";
 import styles from "./review.module.sass";
@@ -116,38 +117,32 @@ export function MediaReviewBody({
 }
 
 // Labeled, muted, bordered overview so it can't be mistaken for review text.
-// `inReview` when standing in for a missing review body; `bare` drops label and border.
+// `inReview` when standing in for a missing review body; `compact` (mobile) drops the label and collapses.
 export function MediaOverview({
 	overview,
 	inReview = false,
-	bare = false,
+	compact = false,
 	className,
-	textClassName,
 }: {
 	overview: string;
 	inReview?: boolean;
-	bare?: boolean;
+	compact?: boolean;
 	className?: string | undefined;
-	textClassName?: string | undefined;
 }) {
 	const dict = useDictionary();
-	if (bare) {
-		return (
-			<p
-				className={`${styles.overview_text} ${className ?? ""} ${textClassName ?? ""}`}>
-				{overview}
-			</p>
-		);
-	}
 	return (
 		<div
 			className={`${styles.overview} ${inReview ? styles.overview_in_review : ""} ${className ?? ""}`}>
-			<div className={styles.overview_label}>
-				{dict.mediaDetail.overviewLabel}
-			</div>
-			<p className={`${styles.overview_text} ${textClassName ?? ""}`}>
-				{overview}
-			</p>
+			{!compact && (
+				<div className={styles.overview_label}>
+					{dict.mediaDetail.overviewLabel}
+				</div>
+			)}
+			{compact ? (
+				<CollapsibleOverviewText text={overview} />
+			) : (
+				<p className={styles.overview_text}>{overview}</p>
+			)}
 		</div>
 	);
 }

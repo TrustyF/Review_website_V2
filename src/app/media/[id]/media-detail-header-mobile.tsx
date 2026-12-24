@@ -7,7 +7,9 @@ import { TrailerCard } from "@/components/media/trailer/trailer-card";
 import { MediaTitle } from "@/components/media/primitives/title";
 import {
 	MediaOverview,
+	MediaReviewBody,
 	MediaReviewDisplay,
+	MediaReviewMeta,
 } from "@/components/media/media-cards/media-card/review";
 import { AddToListButtonSection } from "@/components/lists/add-to-list-button/add-to-list-button-section";
 import { BackButton } from "@/components/ui/back-button/back-button";
@@ -24,7 +26,7 @@ type Props = {
 	media: MediaRecord;
 	dict: Dictionary;
 	session: Session | null;
-	// Without it, rating/date sit under the title (as on desktop) instead of in a Review section.
+	// Adds a Review section; the rating and date sit under the title either way.
 	hasReviewText: boolean;
 	overview: string | null;
 	trailerKey: string | null | undefined;
@@ -127,7 +129,17 @@ export function MediaDetailHeaderMobile({
 				{media.alternateTitle && (
 					<div className={styles.alt_title}>{media.alternateTitle}</div>
 				)}
-				{!hasReviewText && (
+				{hasReviewText ? (
+					<div className={styles.review_meta}>
+						<MediaReviewMeta
+							review={media.review}
+							watchedDate={media.watchedDate}
+							type={media.type}
+							ratingClassName={styles.review_rating}
+							dateClassName={styles.review_date}
+						/>
+					</div>
+				) : (
 					<MediaReviewDisplay
 						review={media.review}
 						watchedDate={media.watchedDate}
@@ -138,18 +150,17 @@ export function MediaDetailHeaderMobile({
 						dateClassName={styles.review_date}
 					/>
 				)}
-				{overview && (
-					<MediaOverview
-						overview={overview}
-						bare
-						textClassName={styles.overview}
-					/>
+				{/* Without a trailer, the overview fills the spot beside the poster. */}
+				{trailerKey ? (
+					<TrailerCard trailerKey={trailerKey} title={trailerTitle} wide />
+				) : (
+					overview && <MediaOverview overview={overview} compact />
 				)}
 			</div>
 
-			{trailerKey && (
-				<div className={styles.trailer}>
-					<TrailerCard trailerKey={trailerKey} title={trailerTitle} wide />
+			{trailerKey && overview && (
+				<div className={styles.overview}>
+					<MediaOverview overview={overview} compact />
 				</div>
 			)}
 
@@ -158,14 +169,8 @@ export function MediaDetailHeaderMobile({
 					<h2 className={pageStyles.section_title}>
 						{dict.mediaDetail.reviewHeading}
 					</h2>
-					<MediaReviewDisplay
+					<MediaReviewBody
 						review={media.review}
-						watchedDate={media.watchedDate}
-						type={media.type}
-						releaseDate={media.releaseDate}
-						isUpcoming={isUpcoming}
-						ratingClassName={styles.review_rating}
-						dateClassName={styles.review_date}
 						bodyClassName={styles.review_body}
 					/>
 				</div>

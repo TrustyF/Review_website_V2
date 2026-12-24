@@ -647,6 +647,8 @@ export const en = {
 		detailsHeading: "Details",
 		reviewHeading: "Review",
 		overviewLabel: "Overview",
+		// Expands an overview cut off after a few lines.
+		showAll: "Show all",
 		changeLogHeading: "Change log",
 		similarHeading: "More like this",
 		collectionWatchOrder: "Watch order",

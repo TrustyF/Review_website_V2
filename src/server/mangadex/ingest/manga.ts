@@ -18,6 +18,7 @@ import {
 	pickLocalized,
 	pickNativeTitle,
 } from "@/server/mangadex/localized";
+import { cleanMarkdownOverview } from "@/server/lib/clean-overview";
 
 type t_client = Prisma.TransactionClient;
 
@@ -78,6 +79,9 @@ async function buildMediaFields(
 		pickEnglishTitle(manga.attributes.title, manga.attributes.altTitles) ??
 		"Untitled";
 
+	const overview = pickLocalized(manga.attributes.description);
+	const overviewFr = manga.attributes.description.fr;
+
 	return {
 		title: existing?.title ?? title,
 		titleFr:
@@ -90,9 +94,11 @@ async function buildMediaFields(
 				manga.attributes.altTitles,
 				title,
 			),
-		overview: existing?.overview ?? pickLocalized(manga.attributes.description),
+		overview:
+			existing?.overview ?? (overview ? cleanMarkdownOverview(overview) : null),
 		overviewFr:
-			existing?.overviewFr ?? (manga.attributes.description.fr || null),
+			existing?.overviewFr ??
+			(overviewFr ? cleanMarkdownOverview(overviewFr) : null),
 		releaseDate:
 			existing?.releaseDate ??
 			(manga.attributes.year ? new Date(manga.attributes.year, 0, 1) : null),

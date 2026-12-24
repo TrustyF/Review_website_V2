@@ -14,6 +14,9 @@ $var_banner_width: 110%
   display: flex
   flex-flow: column
 
+  @media (max-width: 640px)
+    margin-bottom: 5rem
+
 .details_wrapper
   display: flex
   flex-flow: column
@@ -589,6 +592,18 @@ $var_banner_width: 110%
   font-weight: 600
   border-bottom: 1px solid var(--accent1)
   padding-bottom: 0.5rem
+
+// On mobile the overview and trailer aren't in here, which can leave little or nothing.
+.details_section
+  @media (max-width: 640px)
+    .facts:empty
+      display: none
+
+    &:not(:has(.facts:not(:empty), .cast_group)) .section_title
+      display: none
+
+    &:not(:has(.facts:not(:empty), .cast_group, .credits))
+      display: none
 
 // A .section_title that opens its own page (e.g. a movie's collection).
 .section_title_link

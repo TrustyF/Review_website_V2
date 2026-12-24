@@ -2,17 +2,17 @@ import { EnrichmentStatus, MediaStatus, MediaType } from "@prisma/client";
 import { ComicVineVolume } from "@/server/comicvine/schema";
 import { db } from "@/server/db/client";
 import { syncComicCreditsAndGenres } from "@/server/comicvine/ingest/comic-credits";
+import { decodeEntities } from "@/server/lib/clean-overview";
 
 // ComicVine's "description" is HTML, unlike the other sources' plain text.
 function stripHtml(html: string): string {
-	return html
-		.replace(/<[^>]*>/g, " ")
+	return decodeEntities(html.replace(/<[^>]*>/g, " "))
 		.replace(/\s+/g, " ")
 		.trim();
 }
 
 function buildOverview(volume: ComicVineVolume): string | null {
-	if (volume.deck) return volume.deck;
+	if (volume.deck) return decodeEntities(volume.deck);
 	if (volume.description) return stripHtml(volume.description) || null;
 	return null;
 }

@@ -639,6 +639,7 @@ export const fr = {
 		detailsHeading: "Détails",
 		reviewHeading: "Critique",
 		overviewLabel: "Résumé",
+		showAll: "Tout afficher",
 		changeLogHeading: "Historique des modifications",
 		similarHeading: "Dans le même genre",
 		collectionWatchOrder: "Ordre de visionnage",
